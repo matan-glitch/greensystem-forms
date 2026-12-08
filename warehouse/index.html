@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>דוח יומי למחסן</title>
+<meta name="claude:search" content="טופס דוח יומי למחסן בטלפון, בעברית. המחסנאי רושם שעות משמרת, עובדים שהצטרפו, וכל פעולה ביום (העמסה, סוחר, קבלת סחורה, משטחים, סלקציה ועוד) בלחיצות, עם זמן בערך. בסוף מתקבל סיכום שעות לפי פעולה ולפי עובד, שנשלח בוואטסאפ. דומה ליומן נוכחות ודוח פעילות של משמרת.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a practical shift sheet for a warehouse man, big buttons, no reading.
+   IDEA: the clipboard on the warehouse wall: one line per job, hours at the bottom.
+   PICTURE: the form itself; a big "hours accounted" meter is the one figure.
+   COLOUR and TYPE: paper white, ink, forklift yellow accent, WhatsApp green only on send; Heebo.
+   LAYOUT: one column, max 560px, sticky add bar at the thumb, summary last. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#15140f);--card:light-dark(#fff,#201e18);--ink:light-dark(#17150f,#f1eee6);--mute:light-dark(#6b665a,#a59f90);--line:light-dark(#e2ddd2,#36322a);--y:#f2b705;--yk:#1a1500;--soft:light-dark(#fff6d6,#3a3010);--wa:#1d9e50;--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip}
+main{max-width:560px;margin:0 auto;padding:16px 14px 120px}
+h1{font-size:30px;line-height:1.1;margin:6px 0 2px;font-weight:800}
+h2{font-size:19px;margin:0 0 10px;font-weight:700}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+label{display:block;font-size:14px;color:var(--mute);margin:8px 0 4px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:70px;resize:vertical}
+input:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--y);outline-offset:1px}
+.row{display:flex;gap:8px;align-items:end}.row>*{flex:1}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px}
+.pri{background:var(--y);color:var(--yk);border-color:var(--y);font-weight:700}
+.ghost{background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;padding:4px}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.types button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;font-size:14px;font-weight:500}
+.types button b{font-size:24px;line-height:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border-radius:999px;padding:6px 14px;min-height:40px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.act{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.act:first-child{border-top:0}
+.act .ic{font-size:22px;width:30px;text-align:center}
+.act .t{flex:1}.act .t div{font-size:14px;color:var(--mute)}
+.ops{display:flex;flex-direction:column;align-items:center}.del{min-width:44px;padding:4px;border:0;background:none;font-size:20px}
+#undo{position:fixed;bottom:74px;inset-inline:14px;max-width:532px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 6px 6px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}#undo[hidden]{display:none}#undo button{background:var(--y);color:var(--yk);border:0;font-weight:700}
+.act .t .when{color:var(--ink);font-weight:500;font-size:14px}
+.act .min{font-weight:700;white-space:nowrap}
+.meter{height:14px;background:var(--soft);border-radius:7px;overflow:hidden;margin:8px 0}
+.meter i{display:block;height:100%;background:var(--y)}
+.big{font-size:40px;font-weight:800;line-height:1}
+table{width:100%;border-collapse:collapse;font-size:15px}td{padding:6px 0;border-top:1px solid var(--line)}td:last-child{text-align:left;white-space:nowrap;font-weight:500}
+.warn{color:var(--bad);font-weight:500}
+.bar{position:fixed;inset-inline:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center}
+.bar>*{max-width:270px;flex:1}
+.wa{white-space:nowrap;background:var(--wa);color:#fff;border-color:var(--wa);font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:10px;min-height:44px}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,100vw);max-height:92vh;background:var(--card);color:var(--ink);margin:auto auto 0}
+dialog::backdrop{background:#0008}
+.dlg{padding:16px}.dlg h2{display:flex;gap:8px;align-items:center}
+.demo{font-size:13px;color:var(--mute);background:var(--soft);border-radius:8px;padding:6px 10px;margin:0 0 12px}
+.wk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.wk>input[type=text]{grid-column:1/-1}.wk>button{padding:0}
+@media(prefers-reduced-motion:no-preference){.meter i{transition:width .4s}}
+</style>
+</head>
+<body>
+<main>
+<h1>דוח יומי למחסן</h1>
+<p class="sub" id="dateLine"></p>
+<p class="demo" id="pv" hidden>תצוגה לדוגמה למנהל: <a href="report.html">דוח לדוגמה</a> · <a href="trends.html">מגמות לשנה</a></p>
+<p class="demo" id="demo" hidden>זה יום לדוגמה כדי לראות איך זה נראה. <button class="ghost" id="clearDemo">להתחיל יום נקי</button></p>
+
+<section class="card">
+  <h2>משמרת</h2>
+  <div><label for="keeper">מחסנאי: שם ושם משפחה</label><input id="keeper" type="text" autocomplete="name" placeholder="שם ושם משפחה"></div>
+  <div class="row">
+    <div><label for="from">משעה</label><input id="from" type="time" value="07:00"></div>
+    <div><label for="to">עד</label><input id="to" type="time" value="17:00"></div>
+  </div>
+  <label>עובדים שהצטרפו היום</label>
+  <div id="workers"></div>
+  <button class="ghost" id="addWorker">+ הוספת עובד</button>
+</section>
+
+<section class="card">
+  <h2>מה עשיתם? לחץ על פעולה</h2>
+  <div class="types" id="types"></div>
+</section>
+
+<section class="card">
+  <h2>פעולות היום</h2>
+  <div id="acts"></div>
+</section>
+
+<section class="card">
+  <h2>סיכום</h2>
+  <div id="sum"></div>
+  <label for="gap">על מה הלך שאר הזמן?</label>
+  <input id="gap" type="text" placeholder="למשל: חיכינו למשאית">
+  <label for="notes">משהו לדווח? תקלה, חוסר, משהו למחר (לא חובה)</label>
+  <textarea id="notes"></textarea>
+</section>
+</main>
+
+<div class="bar">
+  <button id="copy">העתקה</button>
+  <button class="wa" id="submit" type="button">שליחת הדוח</button>
+</div>
+<p id="need" class="warn" hidden style="position:fixed;bottom:70px;inset-inline:0;text-align:center;background:var(--card);margin:0;padding:6px"></p>
+<div hidden>
+</div>
+
+<div id="undo" hidden role="status"><span id="undoT"></span><button type="button" id="undoB">ביטול המחיקה</button></div>
+<dialog id="done"><div class="dlg"><h2 id="doneT">הדוח נשמר ✓</h2><p class="sub" id="doneS"></p><a class="wa" id="repLink" href="#" target="_blank" rel="noopener" style="margin:10px 0">פתיחת הדוח ושליחה כ-PDF</a><a id="waLink" href="#" target="_blank" rel="noopener" style="display:flex;justify-content:center;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none">או: שליחת קישור בוואטסאפ</a><button type="button" class="ghost" id="doneX" style="width:100%">חזרה לטופס</button></div></dialog>
+<dialog id="dlg"><form class="dlg" id="f" method="dialog"></form></dialog>
+
+<script>
+{
+const PHONE='972548326321';
+const T=[
+ {k:'load',i:'🚚',n:'העמסה',who:'איזה נהג / חברה?',what:true,qty:true,by:true},
+ {k:'trader',i:'🤝',n:'קונה מתכות',who:'איזה קונה?',line:'מה קנה? משפט אחד (למשל: מערכות ומצברים)'},
+ {k:'recv',i:'📥',n:'קבלת סחורה',who:'מאיזה ספק?',what:true,qty:true},
+ {k:'pallet',i:'🧱',n:'משטחי ייצור',what:true,qty:true,qn:'כמה משטחים?'},
+ {k:'sort',i:'🔍',n:'סלקציה',what:true,qty:true},
+ {k:'tidy',i:'🧹',n:'סידור מחסן',who:'איפה? (לא חובה)'},
+ {k:'fix',i:'🔧',n:'תקלה / תחזוקה',who:'מה התקלקל?'},
+ {k:'break',i:'☕',n:'הפסקה'},
+ {k:'wait',i:'⏳',n:'המתנה / אין עבודה',who:'למה? (לא חובה)'},
+ {k:'other',i:'✍️',n:'אחר',who:'מה עשית?',req:true}
+];
+const MAT=['קורנס','סחורה חדשה','נחושת','אלומיניום','ברזל','פלסטיק','קרטון'];
+const DUR=[15,30,45,60,90,120,180,240,300];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const KEY='wh-day-'+today(), MEM='wh-memory';
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const SAMPLE={demo:true,keeper:'משה',from:'07:00',to:'17:00',workers:[{name:'יוסי (שטח)',from:'10:00',to:'14:00'}],gap:'',notes:'המלגזה מושכת ימינה, צריך לבדוק',acts:[
+ {k:'load',s:'07:30',e:'08:00',who:'איציק',what:'קורנס',qty:'2 משטחים',by:'אנחנו',min:30,ppl:['משה']},
+ {k:'load',s:'08:00',e:'08:40',who:'דני הובלות',what:'סחורה חדשה',qty:'',by:'ביחד',min:40,ppl:['משה','יוסי (שטח)']},
+ {k:'load',s:'08:40',e:'08:55',who:'רפי',what:'ברזל',qty:'',by:'הנהג לבד',min:15,ppl:['משה']},
+ {k:'trader',s:'09:00',e:'10:30',who:'אבי',what:'מערכות ומצברים',min:90,ppl:['משה']},
+ {k:'pallet',s:'10:30',e:'12:30',what:'קורנס',qty:'12',min:120,ppl:['משה','יוסי (שטח)']},
+ {k:'sort',s:'12:30',e:'14:00',what:'פלסטיק',qty:'',min:90,ppl:['משה','יוסי (שטח)']},
+ {k:'tidy',s:'14:30',e:'15:15',who:'אזור הכניסה',min:45,ppl:['משה']},
+ {k:'break',s:'14:00',e:'14:30',min:30,ppl:['משה']}]};
+const GH=/github\.io$/.test(location.hostname)||/[?&]gh=1/.test(location.search);
+const MAIL='https://formsubmit.co/ajax/matan@greensystem.co.il';
+const LIVE=GH||(typeof google!=='undefined'&&!!google.script);
+const b64u=b=>{let t='';b.forEach(x=>t+=String.fromCharCode(x));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+async function packDay(o){const s=new TextEncoder().encode(JSON.stringify(o));if(window.CompressionStream){const z=new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());return 'z'+b64u(z)}return 'j'+b64u(s)}
+async function unpackDay(c){const b=Uint8Array.from(atob(c.slice(1).replace(/-/g,'+').replace(/_/g,'/')),ch=>ch.charCodeAt(0));const raw=c[0]==='z'?new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()):b;return JSON.parse(new TextDecoder().decode(raw))}
+
+let D=load(KEY)||(LIVE?{demo:false,keeper:(load('wh-last-keeper')||''),from:'07:00',to:'17:00',workers:[],acts:[],gap:'',notes:''}:JSON.parse(JSON.stringify(SAMPLE)));
+let M=load(MEM)||{names:{},mats:[]};
+const tm=s=>{const[h,m]=(s||'0:0').split(':').map(Number);return h*60+m};
+const hm=n=>{n=Math.max(0,Math.round(n));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
+const dur=m=>m<60?m+" דק'":hm(m)+' שע\'';
+const lastEnd=()=>D.acts.map(a=>a.e).filter(Boolean).sort().pop()||D.from;
+const span=a=>a.s&&a.e?a.s+'-'+a.e:'';
+const type=k=>T.find(t=>t.k===k);
+const people=()=>[D.keeper||'מחסנאי',...D.workers.filter(w=>w.name).map(w=>w.name)];
+function persist(){save(KEY,D);render()}
+
+function renderWorkers(){
+ $('#workers').innerHTML=D.workers.map((w,i)=>`<div class="wk"><input type="text" data-w="${i}" data-f="name" value="${esc(w.name)}" placeholder="שם העובד" aria-label="שם העובד"><input type="time" data-w="${i}" data-f="from" value="${esc(w.from)}" aria-label="משעה"><input type="time" data-w="${i}" data-f="to" value="${esc(w.to)}" aria-label="עד שעה"><button type="button" data-delw="${i}" aria-label="הסרת עובד">✕</button></div>`).join('');
+}
+function renderActs(){
+ if(!D.acts.length){$('#acts').innerHTML='<p class="sub">עוד לא נרשמה פעולה. לחץ על אחת הפעולות למעלה.</p>';return}
+ $('#acts').innerHTML=D.acts.map((a,i)=>{const t=type(a.k);const det=[a.what,a.qty,a.by&&('העמיס: '+a.by)].filter(Boolean).map(esc).join(' · ');
+  return `<div class="act"><span class="ic">${t.i}</span><div class="t">${span(a)?'<div class="when"><bdi>'+esc(span(a))+'</bdi></div>':''}<strong>${esc(t.n)}${a.who?' – '+esc(a.who):''}</strong>${det?`<div>${det}</div>`:''}<div>${esc(a.ppl.join(', '))}${a.note?' · '+esc(a.note):''}</div></div><span class="min">${dur(a.min)}</span><span class="ops"><button type="button" class="ghost" data-edit="${i}">עריכה</button><button type="button" class="del" data-del="${i}" aria-label="מחיקה">🗑</button></span></div>`}).join('');
+}
+function stats(){
+ const shift=tm(D.to)-tm(D.from);const keeper=D.keeper||'מחסנאי';
+ const byType={},byP={};
+ D.acts.forEach(a=>{byType[a.k]=(byType[a.k]||0)+a.min;a.ppl.forEach(p=>byP[p]=(byP[p]||0)+a.min)});
+ const mine=byP[keeper]||0;return{shift,keeper,byType,byP,mine,left:shift-mine};
+}
+function renderSum(){
+ const s=stats();const pct=s.shift>0?Math.min(100,s.mine/s.shift*100):0;
+ const rows=Object.entries(s.byType).sort((a,b)=>b[1]-a[1]).map(([k,m])=>`<tr><td>${type(k).i} ${esc(type(k).n)}</td><td>${hm(m)}</td></tr>`).join('');
+ const prow=Object.entries(s.byP).map(([p,m])=>`<tr><td>${esc(p)}</td><td>${hm(m)}</td></tr>`).join('');
+ $('#sum').innerHTML=`<div class="big">${hm(s.mine)} <small style="font-size:18px;font-weight:500">מתוך ${hm(s.shift)} שעות</small></div><div class="meter"><i style="width:${pct}%"></i></div>`+
+  (s.left>15?`<p class="warn">נשארו ${hm(s.left)} שעות לא רשומות.</p>`:s.left<-15?`<p class="sub">נרשם יותר מהמשמרת: עבודה במקביל, זה בסדר.</p>`:`<p class="sub">כל המשמרת רשומה ✓</p>`)+
+  `<table><tbody>${rows}</tbody></table><h2 style="margin-top:14px">לפי עובד</h2><table><tbody>${prow}</tbody></table>`;
+ $('#gap').closest('section').querySelector('label[for=gap]').hidden=$('#gap').hidden=!(s.left>15);
+}
+function report(){
+ const s=stats();const d=new Date();const L=[];
+ L.push(`📋 מחסן ${d.getDate()}.${d.getMonth()+1} | ${s.keeper} ${D.from}-${D.to}`);
+ D.workers.filter(w=>w.name).forEach(w=>L.push(`👷 ${w.name} ${w.from}-${w.to}`));
+ T.forEach(t=>{const list=D.acts.filter(a=>a.k===t.k);if(!list.length)return;
+  L.push('',`${t.i} ${t.n} (${list.length}, ${hm(list.reduce((x,a)=>x+a.min,0))})`);
+  list.forEach(a=>L.push('• '+[span(a),a.who,a.what,a.qty,a.by&&('העמיס: '+a.by),dur(a.min),a.note].filter(Boolean).join(', ')))});
+ L.push('',`⏱ רשום ${hm(s.mine)} מתוך ${hm(s.shift)}`);
+ if(s.left>15)L.push(`❓ לא רשום ${hm(s.left)}: ${D.gap||'לא הוסבר'}`);
+ L.push('👥 '+Object.entries(s.byP).map(([p,m])=>p+' '+hm(m)).join(' | '));
+ if(D.notes)L.push('','⚠ '+D.notes);
+ return L.join('\n');
+}
+function render(){
+ const d=new Date();$('#dateLine').textContent=d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
+ $('#demo').hidden=!D.demo;$('#keeper').value=D.keeper;$('#from').value=D.from;$('#to').value=D.to;$('#gap').value=D.gap;$('#notes').value=D.notes;
+ renderWorkers();renderActs();renderSum();
+ $('#need').hidden=true;
+}
+
+if(!LIVE)$('#pv').hidden=false;if(GH)document.querySelectorAll('[href="trends.html"]').forEach(a=>a.remove());
+$('#types').innerHTML=T.map(t=>`<button type="button" data-type="${t.k}"><b>${t.i}</b>${esc(t.n)}</button>`).join('');
+
+let cur=null,editIdx=-1,lastDel=null,undoTimer=0;
+function openDlg(k,idx){
+ const t=type(k);editIdx=idx;cur=idx>=0?JSON.parse(JSON.stringify(D.acts[idx])):{k,who:'',what:'',qty:'',by:t.by?'אנחנו':'',min:0,ppl:[],note:'',s:lastEnd(),e:''};
+ const names=(M.names[k]||[]);const mats=[...new Set([...(M.mats||[]),...MAT])];
+ $('#f').innerHTML=`<h2><span>${t.i}</span>${esc(t.n)}</h2>`+
+  (t.who?`<label for="fwho">${esc(t.who)}</label><input id="fwho" type="text" list="dlw" value="${esc(cur.who)}"><datalist id="dlw">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>${names.length?`<div class="chips" style="margin-top:6px">${names.slice(0,6).map(n=>`<button type="button" class="chip" data-pick="fwho">${esc(n)}</button>`).join('')}</div>`:''}`:'')+
+  (t.what?`<label>מה?</label><div class="chips">${mats.map(m=>`<button type="button" class="chip" data-mat aria-pressed="${cur.what===m}">${esc(m)}</button>`).join('')}</div><input id="fwhat" type="text" value="${esc(cur.what)}" placeholder="או לכתוב" style="margin-top:6px" aria-label="חומר">`:'')+
+  (t.line?`<label for="fwhat">${esc(t.line)}</label><input id="fwhat" type="text" maxlength="120" value="${esc(cur.what)}">`:'')+
+  (t.qty?`<label for="fqty">${esc(t.qn||'כמה? (לא חובה)')}</label><input id="fqty" type="text" inputmode="${t.qn?'numeric':'text'}" value="${esc(cur.qty)}" placeholder="משטחים / טון / שקים">`:'')+
+  (t.by?`<label>מי העמיס?</label><div class="chips">${['אנחנו','הנהג לבד','ביחד'].map(b=>`<button type="button" class="chip" data-by aria-pressed="${cur.by===b}">${b}</button>`).join('')}</div>`:'')+
+  `<label>מתי? (חובה)</label><div class="row"><div><label for="fs">משעה</label><input id="fs" type="time" value="${esc(cur.s||'')}"></div><div><label for="fe">עד שעה</label><input id="fe" type="time" value="${esc(cur.e||'')}"></div></div><label>כמה זמן בפועל? מתמלא לבד מהשעות. לשנות רק אם עצרת באמצע לדבר אחר</label><div class="chips">${DUR.map(m=>`<button type="button" class="chip" data-min="${m}" aria-pressed="${cur.min===m}">${dur(m)}</button>`).join('')}</div><div class="row" style="margin-top:6px"><div><label for="fh">או שעות</label><input id="fh" type="number" inputmode="numeric" min="0" max="12" value="${cur.min>=60?Math.floor(cur.min/60):''}"></div><div><label for="fm">ודקות</label><input id="fm" type="number" inputmode="numeric" min="0" max="59" step="5" value="${cur.min%60||''}"></div></div>`+
+  `<label>מי עבד על זה? (לסמן כל מי שעבד)</label><div class="chips">${people().map(p=>`<button type="button" class="chip" data-ppl aria-pressed="${cur.ppl.includes(p)}">${esc(p)}</button>`).join('')}</div>`+
+  `<label for="fnote">הערה (לא חובה)</label><input id="fnote" type="text" value="${esc(cur.note)}">`+
+  `<p class="warn" id="ferr" hidden></p><div class="row" style="margin-top:14px">${idx>=0?'<button type="button" id="fdel">מחיקה</button>':''}<button type="button" id="fcancel">ביטול</button><button type="submit" class="pri">שמירה</button></div>`;
+ $('#dlg').showModal();
+}
+$('#f').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.pick){$('#'+b.dataset.pick).value=b.textContent}
+ if(b.hasAttribute('data-mat')){$('#fwhat').value=b.textContent;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ if(b.hasAttribute('data-by')){cur.by=b.textContent;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ if(b.dataset.min){const m=+b.dataset.min;$('#fh').value=m>=60?Math.floor(m/60):'';$('#fm').value=m%60||'';b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ if(b.hasAttribute('data-ppl')){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')}
+ if(b.id==='fcancel')$('#dlg').close();
+ if(b.id==='fdel'){D.acts.splice(editIdx,1);$('#dlg').close();persist()}
+});
+$('#f').addEventListener('submit',e=>{e.preventDefault();const t=type(cur.k);const v=id=>($('#'+id)?.value||'').trim();
+ cur.who=v('fwho');cur.what=v('fwhat');cur.qty=v('fqty');cur.note=v('fnote');cur.min=(parseInt(v('fh'))||0)*60+(parseInt(v('fm'))||0);cur.s=v('fs');cur.e=v('fe');const sp=cur.s&&cur.e?tm(cur.e)-tm(cur.s):0;if(!cur.min&&sp>0)cur.min=sp;
+ cur.ppl=[...$('#f').querySelectorAll('[data-ppl][aria-pressed=true]')].map(b=>b.textContent);
+ const err=!cur.s||!cur.e?'מאיזו שעה עד איזו שעה?':sp<=0?'שעת הסיום צריכה להיות אחרי ההתחלה':t.line&&!cur.what?'מה קנה?':!cur.min?'כמה זמן בערך?':t.req&&!cur.who?'מה עשית?':!cur.ppl.length?'מי עבד על זה?':'';
+ if(err){$('#ferr').textContent=err;$('#ferr').hidden=false;return}
+ if(cur.who){const n=M.names[cur.k]=(M.names[cur.k]||[]).filter(x=>x!==cur.who);n.unshift(cur.who)}
+ if(cur.what&&!MAT.includes(cur.what)){M.mats=[cur.what,...(M.mats||[]).filter(x=>x!==cur.what)].slice(0,8)}
+ save(MEM,M);if(editIdx>=0)D.acts[editIdx]=cur;else D.acts.push(cur);D.acts.sort((a,b)=>(a.s||'99').localeCompare(b.s||'99'));$('#dlg').close();persist();
+});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.type)openDlg(b.dataset.type,-1);
+ if(b.dataset.edit)openDlg(D.acts[+b.dataset.edit].k,+b.dataset.edit);
+ if(b.dataset.del){const i=+b.dataset.del;const [gone]=D.acts.splice(i,1);lastDel={i,a:gone};$('#undoT').textContent='נמחק: '+type(gone.k).n+(gone.who?' – '+gone.who:'');$('#undo').hidden=false;clearTimeout(undoTimer);undoTimer=setTimeout(()=>$('#undo').hidden=true,6000);persist()}
+ if(b.id==='undoB'&&lastDel){D.acts.splice(lastDel.i,0,lastDel.a);lastDel=null;$('#undo').hidden=true;persist()}
+ if(b.dataset.delw){D.workers.splice(+b.dataset.delw,1);persist()}
+ if(b.id==='addWorker'){D.workers.push({name:'',from:'07:00',to:D.to});persist()}
+ if(b.id==='clearDemo'){D={demo:false,keeper:'',from:'07:00',to:'17:00',workers:[],acts:[],gap:'',notes:''};persist()}
+ if(b.id==='copy'){navigator.clipboard?.writeText(report()).then(()=>{b.textContent='הועתק ✓';setTimeout(()=>b.textContent='העתקה',1500)},()=>{b.textContent='לא הצליח'})}
+});
+$('#submit').addEventListener('click',e=>{const miss=!D.keeper?'צריך למלא שם ושם משפחה של המחסנאי למעלה':!D.acts.length?'עוד לא נרשמה אף פעולה':'';if(miss){e.preventDefault();$('#need').textContent=miss;$('#need').hidden=false;if(!D.keeper)$('#keeper').focus();return}submit()});
+
+const GAS=typeof google!=='undefined'&&google.script&&google.script.run;
+function payload(){const s=stats();return{date:today(),keeper:D.keeper,from:D.from,to:D.to,workers:D.workers.filter(w=>w.name),acts:D.acts.map(a=>({...a,typeName:type(a.k).n})),gap:s.left>15?D.gap:'',notes:D.notes,shift:s.shift,recorded:s.mine,demo:!!D.demo}}
+async function saveGH(day){day={...day,id:day.date+'-'+Math.random().toString(36).slice(2,8),submittedAt:new Date().toISOString()};
+ const url=new URL('report.html#d='+await packDay(day),location.href).href;
+ const r=await fetch(MAIL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'דוח מחסן '+day.date+' – '+day.keeper,_template:'box','מחסנאי':day.keeper,'תאריך':day.date,'משמרת':day.from+'-'+day.to,'שעות רשומות':hm(day.recorded)+' מתוך '+hm(day.shift),'לדיווח':day.notes||'-','הדוח':report(),'קישור לדוח':url,'נתונים (למאגר)':JSON.stringify(day)})});
+ if(!r.ok)throw new Error('mail '+r.status);return{id:day.id,url}}
+function saveRemote(day){if(GH)return saveGH(day);return new Promise((ok,no)=>{
+ if(GAS){google.script.run.withSuccessHandler(ok).withFailureHandler(no).saveReport(day);return}
+ const all=load('wh-reports')||{};const id=(Object.values(all).find(r=>r.date===day.date&&r.keeper===day.keeper)||{}).id||day.date+'-'+Math.random().toString(36).slice(2,8);
+ all[id]={...day,id,submittedAt:new Date().toISOString()};save('wh-reports',all);ok({id,url:new URL('report.html#'+id,location.href).href})})}
+function waText(day,url){const c=k=>day.acts.filter(a=>a.k===k).length;const d=new Date(day.date+'T12:00');
+ const L=[`📋 דוח מחסן ${d.getDate()}.${d.getMonth()+1} – ${day.keeper}`,`⏱ רשום ${hm(day.recorded)} מתוך ${hm(day.shift)} | 🚚 ${c('load')} העמסות | 🤝 ${c('trader')} קונים`];
+ if(day.notes)L.push('⚠ '+day.notes);L.push('','לדוח המלא: '+url);return L.join('\n')}
+async function submit(){const btn=$('#submit');btn.disabled=true;btn.textContent='שולח...';const day=payload();
+ try{const r=await saveRemote(day);D.sentAt=new Date().toISOString();save(KEY,D);save('wh-last-keeper',D.keeper);save('wh-outbox',null);
+  $('#doneT').textContent='הדוח נשמר ✓';$('#doneS').textContent='עכשיו פותחים את הדוח ולוחצים למטה על "שליחת הדוח כ-PDF בוואטסאפ".';
+  $('#waLink').href='https://wa.me/'+PHONE+'?text='+encodeURIComponent(waText(day,r.url));$('#waLink').hidden=false;$('#repLink').href=r.url;$('#repLink').target=(LIVE&&!GH)?'_blank':'_self';$('#repLink').hidden=false}
+ catch(err){save('wh-outbox',day);$('#doneT').textContent='אין חיבור כרגע';$('#doneS').textContent='הדוח שמור בטלפון ויישלח לבד כשתחזור הקליטה. אפשר גם ללחוץ שוב על "שליחת הדוח".';$('#waLink').hidden=true;$('#repLink').hidden=true}
+ btn.disabled=false;btn.textContent='שליחת הדוח';$('#done').showModal()}
+window.addEventListener('online',()=>{const q=load('wh-outbox');if(q)saveRemote(q).then(()=>save('wh-outbox',null),()=>{})});
+$('#doneX').addEventListener('click',()=>$('#done').close());
+
+$('#f').addEventListener('change',e=>{if(e.target.id!=='fs'&&e.target.id!=='fe')return;const a=$('#fs').value,b=$('#fe').value;if(!a||!b)return;const d=tm(b)-tm(a);if(d>0){$('#fh').value=d>=60?Math.floor(d/60):'';$('#fm').value=d%60||'';$('#f').querySelectorAll('[data-min]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.min===d))}});
+document.addEventListener('change',e=>{const el=e.target;if(el.closest('#f'))return;
+ if(el.dataset.w){const w=D.workers[+el.dataset.w];const old=w.name;w[el.dataset.f]=el.value.trim();if(el.dataset.f==='name'&&old)D.acts.forEach(a=>a.ppl=a.ppl.map(p=>p===old?w.name:p));persist()}
+ if(el.id==='keeper'){const old=D.keeper;D.keeper=el.value.trim();D.acts.forEach(a=>a.ppl=a.ppl.map(p=>p===old?D.keeper:p));persist()}
+ if(el.id==='from'||el.id==='to'){D[el.id]=el.value;persist()}
+ if(el.id==='gap'||el.id==='notes'){D[el.id]=el.value;persist()}
+});
+render();
+}
+</script>
+</body>
+</html>

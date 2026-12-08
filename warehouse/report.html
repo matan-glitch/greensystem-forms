@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>דוח מחסן יומי</title>
+<meta name="claude:search" content="דוח יומי של מחסן לקריאה של המנהל: שעות המשמרת, ציר זמן של היום לכל עובד בצבעים לפי פעולה, סיכום שעות לפי פעולה ולפי עובד, ורשימת כל ההעמסות, הקונים והעבודות עם שעות ופרטים. דומה לדוח משמרת או יומן עבודה.">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the manager's evening read, calm and exact.
+   IDEA: a shift board: the day as a strip of coloured blocks per person.
+   PICTURE: the day strip, one row per worker, 07:00 on the right.
+   COLOUR and TYPE: paper and ink, type colours from the validated categorical order; Heebo.
+   LAYOUT: one column up to 760px: header, figures, strip, totals, timeline of jobs, notes. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#15140f);--card:light-dark(#fff,#201e18);--ink:light-dark(#17150f,#f1eee6);--mute:light-dark(#6b665a,#a59f90);--line:light-dark(#e2ddd2,#36322a);--y:#f2b705;--bad:light-dark(#b3261e,#ff8a80);
+--c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--c5:light-dark(#ee7fac,#e24d8b);--c6:light-dark(#008a17,#0aac23);--c7:light-dark(#6a4ce2,#9887ef);--c0:light-dark(#a8a297,#6f6a5f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:4px 0;font-weight:800;text-wrap:balance}
+h2{font-size:19px;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 12px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 12px}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.fig b{display:block;font-size:30px;font-weight:800;line-height:1.1}.fig span{color:var(--mute);font-size:14px}
+.strip{display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px 10px;align-items:center}
+.lane{position:relative;height:30px;background:light-dark(#f0ede7,#2a2720);border-radius:6px}
+.blk{position:absolute;top:0;bottom:0;border-radius:4px;border-inline:1px solid var(--card)}
+.blk:hover,.blk:focus{outline:2px solid var(--ink);z-index:2}
+.axis{position:relative;height:18px;font-size:12px;color:var(--mute)}.axis span{position:absolute;transform:translateX(50%)}
+.who{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:12px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+.rows div{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.5em;gap:8px;align-items:center;padding:5px 0;font-size:15px}
+.rows .bar{height:12px;border-radius:0 4px 4px 0;background:var(--c0)}
+.rows em{font-style:normal;text-align:left;font-weight:500;white-space:nowrap}
+.job{display:grid;grid-template-columns:5.6em 26px minmax(0,1fr) auto;gap:8px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+.job:first-child{border-top:0}.job .tm{font-weight:500;font-size:14px;white-space:nowrap;padding-top:2px}
+.job .dot{width:12px;height:12px;border-radius:3px;margin-top:7px}.job .d{color:var(--mute);font-size:14px}.job .m{font-weight:700;white-space:nowrap}
+.note{border-inline-start:4px solid var(--y);padding:10px 14px;background:var(--card);border-radius:8px;margin:0 0 12px}
+.warn{color:var(--bad);font-weight:500}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:14px;max-width:240px;z-index:9}
+.demo{font-size:13px;color:var(--mute);margin:0 0 10px}
+.share{position:fixed;inset-inline:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:4px}
+.share button{font:inherit;font-weight:700;min-height:48px;width:100%;max-width:420px;border:0;border-radius:10px;background:#1d9e50;color:#fff;cursor:pointer}
+.share p{margin:0;font-size:13px;color:var(--mute);text-align:center}
+body.pdf{background:#fff}body.pdf main{padding-bottom:10px}
+@media print{.share,.demo{display:none}body{background:#fff}.card,.fig{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media(max-width:520px){.strip{grid-template-columns:64px minmax(0,1fr)}.job{grid-template-columns:4.9em 18px minmax(0,1fr) auto}}
+</style>
+</head>
+<body>
+<main id="app" style="padding-bottom:110px"><p class="sub">טוען את הדוח...</p></main>
+<div class="share" id="share" hidden data-html2canvas-ignore><button type="button" id="pdfBtn">שליחת הדוח כ-PDF בוואטסאפ</button><p id="pdfMsg"></p></div>
+<div id="tip" hidden></div>
+<script>
+{
+const TYPES={load:['העמסה','c1'],trader:['קונה מתכות','c2'],recv:['קבלת סחורה','c3'],pallet:['משטחי ייצור','c4'],sort:['סלקציה','c5'],tidy:['סידור מחסן','c6'],fix:['תקלה / תחזוקה','c7'],break:['הפסקה','c0'],wait:['המתנה','c0'],other:['אחר','c0']};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tm=s=>{const[h,m]=(s||'0:0').split(':').map(Number);return h*60+m};
+const hm=n=>{n=Math.max(0,Math.round(n));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
+const dur=m=>m<60?m+" דק'":hm(m)+" שע'";
+const tn=k=>(TYPES[k]||TYPES.other)[0], tc=k=>'var(--'+(TYPES[k]||TYPES.other)[1]+')';
+const SAMPLE={id:'sample',demo:true,date:'2026-12-08',keeper:'משה כהן',from:'07:00',to:'17:00',workers:[{name:'יוסי (שטח)',from:'10:00',to:'14:00'}],gap:'',notes:'המלגזה מושכת ימינה, צריך לבדוק',acts:[
+ {k:'load',s:'07:30',e:'08:00',who:'איציק',what:'קורנס',qty:'2 משטחים',by:'אנחנו',min:30,ppl:['משה כהן']},
+ {k:'load',s:'08:00',e:'08:40',who:'דני הובלות',what:'סחורה חדשה',by:'ביחד',min:40,ppl:['משה כהן','יוסי (שטח)']},
+ {k:'load',s:'08:40',e:'08:55',who:'רפי',what:'ברזל',by:'הנהג לבד',min:15,ppl:['משה כהן']},
+ {k:'trader',s:'09:00',e:'10:30',who:'אבי',what:'מערכות ומצברים',min:90,ppl:['משה כהן']},
+ {k:'pallet',s:'10:30',e:'12:30',what:'קורנס',qty:'12',min:120,ppl:['משה כהן','יוסי (שטח)']},
+ {k:'sort',s:'12:30',e:'14:00',what:'פלסטיק',min:90,ppl:['משה כהן','יוסי (שטח)']},
+ {k:'break',s:'14:00',e:'14:30',min:30,ppl:['משה כהן']},
+ {k:'tidy',s:'14:30',e:'15:15',who:'אזור הכניסה',min:45,ppl:['משה כהן']},
+ {k:'recv',s:'15:15',e:'16:00',who:'מפעל אלון',what:'אלומיניום',qty:'1.2 טון',min:45,ppl:['משה כהן']},
+ {k:'load',s:'16:00',e:'16:45',who:'חאתם',what:'נחושת',by:'אנחנו',min:45,ppl:['משה כהן']}]};
+
+function draw(R){CUR=R;document.getElementById('share').hidden=false;
+ const shift=tm(R.to)-tm(R.from);const byT={},byP={};
+ R.acts.forEach(a=>{byT[a.k]=(byT[a.k]||0)+a.min;(a.ppl||[]).forEach(p=>byP[p]=(byP[p]||0)+a.min)});
+ const mine=byP[R.keeper]||0,left=shift-mine;const n=k=>R.acts.filter(a=>a.k===k).length;
+ const d=new Date(R.date+'T12:00');const t0=Math.min(tm(R.from),...R.acts.filter(a=>a.s).map(a=>tm(a.s))),t1=Math.max(tm(R.to),...R.acts.filter(a=>a.e).map(a=>tm(a.e)));const span=Math.max(60,t1-t0);
+ const pos=(s,e)=>`right:${(tm(s)-t0)/span*100}%;width:${Math.max(.6,(tm(e)-tm(s))/span*100)}%`;
+ const people=[R.keeper,...(R.workers||[]).map(w=>w.name)];
+ const lanes=people.map(p=>`<div class="who" title="${esc(p)}">${esc(p)}</div><div class="lane">${R.acts.filter(a=>a.s&&a.e&&(a.ppl||[]).includes(p)).map(a=>`<span class="blk" tabindex="0" style="${pos(a.s,a.e)};background:${tc(a.k)}" data-tip="${esc(a.s+'-'+a.e+' · '+tn(a.k)+(a.who?' – '+a.who:'')+(a.what?' · '+a.what:''))}"></span>`).join('')}</div>`).join('');
+ const ticks=[];for(let h=Math.ceil(t0/60)*60;h<=t1;h+=120)ticks.push(`<span style="right:${(h-t0)/span*100}%">${String(h/60).padStart(2,'0')}:00</span>`);
+ const used=Object.keys(byT);
+ const maxT=Math.max(...Object.values(byT),1),maxP=Math.max(...Object.values(byP),1);
+ const sorted=[...R.acts].sort((a,b)=>(a.s||'99').localeCompare(b.s||'99'));
+ document.getElementById('app').innerHTML=
+ (typeof google==='undefined'&&!location.hash.startsWith('#d=')?'<p class="demo"><a href="index.html">חזרה לטופס</a> · <a href="trends.html">מגמות</a></p>':'')+(R.demo?'<p class="demo">דוח לדוגמה, השמות מומצאים.</p>':'')+
+ `<h1>דוח מחסן ${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}</h1><p class="sub">${d.toLocaleDateString('he-IL',{weekday:'long'})} · ${esc(R.keeper)} · משמרת ${esc(R.from)}-${esc(R.to)}${(R.workers||[]).length?' · עובדים שהצטרפו: '+R.workers.map(w=>esc(w.name)+' '+esc(w.from)+'-'+esc(w.to)).join(', '):''}</p>`+
+ `<div class="figs"><div class="fig"><b>${hm(mine)}</b><span>שעות רשומות מתוך ${hm(shift)}</span></div><div class="fig"><b>${n('load')}</b><span>העמסות</span></div><div class="fig"><b>${n('trader')}</b><span>קונים</span></div><div class="fig"><b>${n('recv')}</b><span>קבלות סחורה</span></div></div>`+
+ (left>15?`<p class="note warn">לא נרשמו ${hm(left)} שעות. הסבר המחסנאי: ${esc(R.gap||'לא הוסבר')}</p>`:'')+
+ (R.notes?`<p class="note"><strong>לדיווח:</strong> ${esc(R.notes)}</p>`:'')+
+ `<section class="card"><h2>היום על ציר הזמן</h2><div class="strip">${lanes}<div></div><div class="axis">${ticks.join('')}</div></div><div class="legend">${used.map(k=>`<span><i style="background:${tc(k)}"></i>${esc(tn(k))}</span>`).join('')}</div></section>`+
+ `<section class="card"><h2>שעות לפי פעולה</h2><div class="rows">${Object.entries(byT).sort((a,b)=>b[1]-a[1]).map(([k,m])=>`<div><span>${esc(tn(k))}</span><span class="bar" style="width:${m/maxT*100}%;background:${tc(k)}"></span><em>${hm(m)}</em></div>`).join('')}</div>`+
+ `<h2 style="margin-top:16px">שעות לפי עובד</h2><div class="rows">${Object.entries(byP).map(([p,m])=>`<div><span>${esc(p)}</span><span class="bar" style="width:${m/maxP*100}%"></span><em>${hm(m)}</em></div>`).join('')}</div></section>`+
+ `<section class="card"><h2>כל הפעולות לפי השעה</h2>${sorted.map(a=>`<div class="job"><span class="tm">${esc(a.s&&a.e?a.s+'-'+a.e:'')}</span><span class="dot" style="background:${tc(a.k)}"></span><div><strong>${esc(tn(a.k))}${a.who?' – '+esc(a.who):''}</strong><div class="d">${[a.what,a.qty,a.by&&('העמיס: '+a.by)].filter(Boolean).map(esc).join(' · ')}</div><div class="d">${esc((a.ppl||[]).join(', '))}${a.note?' · '+esc(a.note):''}</div></div><span class="m">${dur(a.min)}</span></div>`).join('')}</section>`+
+ `<p class="sub" style="font-size:13px">נשלח ${R.submittedAt?new Date(R.submittedAt).toLocaleString('he-IL',{dateStyle:'short',timeStyle:'short'}):''}</p>`;
+}
+const tip=document.getElementById('tip');
+document.addEventListener('pointerover',e=>{const b=e.target.closest('[data-tip]');if(!b){tip.hidden=true;return}tip.textContent=b.dataset.tip;tip.hidden=false;const r=b.getBoundingClientRect();tip.style.top=(r.top-40)+'px';tip.style.left=Math.max(8,Math.min(innerWidth-250,r.left))+'px'});
+document.addEventListener('focusin',e=>{const b=e.target.closest('[data-tip]');if(b){tip.textContent=b.dataset.tip;tip.hidden=false;const r=b.getBoundingClientRect();tip.style.top=(r.top-40)+'px';tip.style.left=Math.max(8,Math.min(innerWidth-250,r.left))+'px'}});
+let CUR=null;const PHONE='972548326321';
+const b64u=b=>{let t='';b.forEach(x=>t+=String.fromCharCode(x));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+async function packDay(o){const s=new TextEncoder().encode(JSON.stringify(o));if(window.CompressionStream){const z=new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());return 'z'+b64u(z)}return 'j'+b64u(s)}
+async function unpackDay(c){const b=Uint8Array.from(atob(c.slice(1).replace(/-/g,'+').replace(/_/g,'/')),ch=>ch.charCodeAt(0));const raw=c[0]==='z'?new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()):b;return JSON.parse(new TextDecoder().decode(raw))}
+
+const loadLib=()=>window.html2pdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';s.onload=ok;s.onerror=()=>no(new Error('lib'));document.head.appendChild(s)});
+async function makePdf(){await loadLib();const root=document.documentElement,old=root.dataset.theme;root.dataset.theme='light';document.body.classList.add('pdf');
+ try{return await html2pdf().set({margin:[8,8,8,8],image:{type:'jpeg',quality:.92},html2canvas:{scale:2,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4'},pagebreak:{mode:['css','avoid-all']}}).from(document.getElementById('app')).outputPdf('blob')}
+ finally{if(old)root.dataset.theme=old;else delete root.dataset.theme;document.body.classList.remove('pdf')}}
+const pdfName=()=>'דוח מחסן '+CUR.date+' '+CUR.keeper+'.pdf';
+const b64=blob=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.readAsDataURL(blob)});
+document.getElementById('pdfBtn').addEventListener('click',async()=>{const btn=document.getElementById('pdfBtn'),msg=document.getElementById('pdfMsg');if(!CUR)return;btn.disabled=true;btn.textContent='מכין PDF...';msg.textContent='';
+ try{const blob=await makePdf();const file=new File([blob],pdfName(),{type:'application/pdf'});
+  const LIVE=typeof google!=='undefined'&&google.script;const data=LIVE?await b64(blob):'';const archive=()=>LIVE?new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no).savePdf(CUR.id,data)):Promise.resolve('');
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:pdfName()});msg.textContent='נשלח. עותק נשמר גם בדרייב.';archive().catch(()=>msg.textContent='נשלח, אבל העותק בדרייב לא נשמר.');return}catch(e){if(e.name==='AbortError'){archive().catch(()=>{});return}}}
+  if(LIVE){const url=await archive();
+   const t='📋 '+pdfName().replace('.pdf','')+'\nהדוח ב-PDF: '+url;const a=document.createElement('a');a.href='https://wa.me/'+PHONE+'?text='+encodeURIComponent(t);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();msg.textContent='ה-PDF נשמר בדרייב, והקישור אליו נפתח בוואטסאפ.';return}
+  if(location.hash.startsWith('#d=')){const t='📋 '+pdfName().replace('.pdf','')+'\nלדוח המלא: '+location.href;const a=document.createElement('a');a.href='https://wa.me/'+PHONE+'?text='+encodeURIComponent(t);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();msg.textContent='הטלפון לא מאפשר לשתף קובץ, אז נשלח קישור לדוח.';return}
+  msg.textContent='בתצוגה לדוגמה אי אפשר לשתף קובץ. בגרסה האמיתית בטלפון נפתח חלון שיתוף עם וואטסאפ.'}
+ catch(e){msg.textContent='לא הצליח להכין PDF. נסה שוב.'}
+ finally{btn.disabled=false;btn.textContent='שליחת הדוח כ-PDF בוואטסאפ'}});
+const fail=m=>{document.getElementById('app').innerHTML='<h1>דוח מחסן</h1><p class="sub">'+esc(m)+'</p>'};
+if(typeof google!=='undefined'&&google.script){google.script.url.getLocation(loc=>{const id=loc.parameter.r;if(!id)return fail('חסר מזהה דוח בקישור.');google.script.run.withSuccessHandler(r=>r?draw(r):fail('הדוח לא נמצא.')).withFailureHandler(e=>fail('שגיאה בטעינה: '+e.message)).getReport(id)})}
+else if(location.hash.startsWith('#d=')){unpackDay(location.hash.slice(3)).then(draw,()=>fail('הקישור לדוח פגום.'))}
+else{let all={};try{all=JSON.parse(localStorage.getItem('wh-reports'))||{}}catch(e){}const id=location.hash.slice(1);draw(all[id]||SAMPLE)}
+}
+</script>
+</body>
+</html>
