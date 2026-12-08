@@ -109,7 +109,7 @@ dialog::backdrop{background:#0008}
 
 <div id="undo" hidden role="status"><span id="undoT"></span><button type="button" id="undoB">ביטול המחיקה</button></div>
 <dialog id="rule"><div class="dlg"><h2>עוד אי אפשר לשלוח</h2><div id="ruleB"></div><button type="button" class="wa" id="ruleX" style="width:100%;margin-top:8px">הבנתי, אני מתקן</button></div></dialog>
-<dialog id="done"><div class="dlg"><h2 id="doneT">הדוח נשמר ✓</h2><p class="sub" id="doneS"></p><a class="wa" id="waLink" href="#" target="_blank" rel="noopener" style="margin:10px 0">שליחת ה-PDF בוואטסאפ</a><a id="repLink" href="#" rel="noopener" style="display:flex;justify-content:center;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;margin-bottom:8px">צפייה בדוח</a><button type="button" class="ghost" id="doneX" style="width:100%">חזרה לטופס</button></div></dialog>
+<dialog id="done"><div class="dlg"><h2 id="doneT">הדוח נשמר ✓</h2><p class="sub" id="doneS"></p><a class="wa" id="waLink" href="#" target="_blank" rel="noopener" style="margin:10px 0">שליחת ה-PDF בוואטסאפ</a><a id="repLink" href="#" rel="noopener" style="display:flex;justify-content:center;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;margin-bottom:8px">צפייה בדוח</a><button type="button" class="ghost" id="doneX" style="width:100%">טופס חדש</button></div></dialog>
 <dialog id="dlg"><form class="dlg" id="f" method="dialog"></form></dialog>
 
 <script>
@@ -132,7 +132,7 @@ const MAT=['קורנס','סחורה חדשה','נחושת','אלומיניום',
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const KEY='wh-day-'+today(), MEM='wh-memory';
+let KEY='wh-day-'+today();const MEM='wh-memory';
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const SAMPLE={demo:true,keeper:'משה',from:'07:00',to:'17:00',workers:[{name:'יוסי (שטח)',from:'10:00',to:'14:00'}],gap:'',notes:'המלגזה מושכת ימינה, צריך לבדוק',acts:[
@@ -151,7 +151,11 @@ const b64u=b=>{let t='';b.forEach(x=>t+=String.fromCharCode(x));return btoa(t).r
 async function packDay(o){const s=new TextEncoder().encode(JSON.stringify(o));if(window.CompressionStream){const z=new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());return 'z'+b64u(z)}return 'j'+b64u(s)}
 async function unpackDay(c){const b=Uint8Array.from(atob(c.slice(1).replace(/-/g,'+').replace(/_/g,'/')),ch=>ch.charCodeAt(0));const raw=c[0]==='z'?new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()):b;return JSON.parse(new TextDecoder().decode(raw))}
 
-let D=load(KEY)||(LIVE?{demo:false,keeper:(load('wh-last-keeper')||''),from:'07:00',to:'17:00',workers:[],acts:[],gap:'',notes:''}:JSON.parse(JSON.stringify(SAMPLE)));
+const fresh=()=>({demo:false,keeper:(load('wh-last-keeper')||''),from:'07:00',to:'17:00',workers:[],acts:[],gap:'',notes:''});
+try{Object.keys(localStorage).filter(k=>k.startsWith('wh-day-')&&k!==KEY).forEach(k=>localStorage.removeItem(k))}catch(e){}
+let D=load(KEY)||(LIVE?fresh():JSON.parse(JSON.stringify(SAMPLE)));
+const newDay=()=>{if('wh-day-'+today()===KEY)return;KEY='wh-day-'+today();D=load(KEY)||fresh();render()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LIVE)newDay()});window.addEventListener('pageshow',()=>{if(LIVE)newDay()});
 let M=load(MEM)||{names:{},mats:[]};
 const tm=s=>{const[h,m]=(s||'0:0').split(':').map(Number);return h*60+m};
 const hm=n=>{n=Math.max(0,Math.round(n));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
@@ -275,7 +279,7 @@ function saveRemote(day){if(GH)return saveGH(day);return new Promise((ok,no)=>{
  all[id]={...day,id,submittedAt:new Date().toISOString()};save('wh-reports',all);ok({id,url:new URL('report.html#'+id,location.href).href})})}
 function waText(day,url){const d=new Date(day.date+'T12:00');return `📋 דוח מחסן ${d.getDate()}.${d.getMonth()+1} – ${day.keeper}\n📄 הדוח ב-PDF: ${url}`}
 async function submit(){const btn=$('#submit');btn.disabled=true;btn.textContent='שולח...';const day=payload();
- try{const r=await saveRemote(day);D.sentAt=new Date().toISOString();save(KEY,D);save('wh-last-keeper',D.keeper);save('wh-outbox',null);
+ try{const r=await saveRemote(day);save('wh-last-keeper',D.keeper);save('wh-outbox',null);if(LIVE){D=fresh();save(KEY,D);render()}else{D.sentAt=new Date().toISOString();save(KEY,D)}
   $('#doneT').textContent='הדוח נשמר ✓';$('#doneS').textContent=GH?('עכשיו לוחצים על הכפתור הירוק: נפתח וואטסאפ עם קישור ל-PDF, ושם לוחצים "שלח".'+(r.mail===false?' (העותק במייל לא נשלח עכשיו, ננסה שוב לבד.)':'')):'עכשיו פותחים את הדוח ולוחצים למטה על "שליחת הדוח כ-PDF בוואטסאפ".';
   $('#waLink').href='https://wa.me/'+PHONE+'?text='+encodeURIComponent(waText(day,r.pdf||r.url));$('#waLink').hidden=false;$('#repLink').href=r.url;$('#repLink').target=(LIVE&&!GH)?'_blank':'_self';$('#repLink').hidden=false}
  catch(err){save('wh-outbox',day);$('#doneT').textContent='אין חיבור כרגע';$('#doneS').textContent='הדוח שמור בטלפון ויישלח לבד כשתחזור הקליטה. אפשר גם ללחוץ שוב על "שליחת הדוח".';$('#waLink').hidden=true;$('#repLink').hidden=true}
@@ -286,7 +290,7 @@ $('#doneX').addEventListener('click',()=>$('#done').close());
 const durUpd=e=>{if(e.target.id!=='fs'&&e.target.id!=='fe')return;const a=$('#fs').value,b=$('#fe').value,d=a&&b?tm(b)-tm(a):0;$('#fdur').textContent=d>0?'משך: '+dur(d):(a&&b?'שעת הסיום צריכה להיות אחרי ההתחלה':'')};$('#f').addEventListener('change',durUpd);$('#f').addEventListener('input',durUpd);
 document.addEventListener('change',e=>{const el=e.target;if(el.closest('#f'))return;
  if(el.dataset.w){const w=D.workers[+el.dataset.w];const old=w.name;w[el.dataset.f]=el.value.trim();if(el.dataset.f==='name'&&old)D.acts.forEach(a=>a.ppl=a.ppl.map(p=>p===old?w.name:p));persist()}
- if(el.id==='keeper'){const old=D.keeper;D.keeper=el.value.trim();D.acts.forEach(a=>a.ppl=a.ppl.map(p=>p===old?D.keeper:p));persist()}
+ if(el.id==='keeper'){const old=D.keeper;D.keeper=el.value.trim();D.acts.forEach(a=>a.ppl=a.ppl.map(p=>p===old?D.keeper:p));if(LIVE&&D.keeper)save('wh-last-keeper',D.keeper);persist()}
  if(el.id==='from'||el.id==='to'){D[el.id]=el.value;persist()}
  if(el.id==='gap'||el.id==='notes'){D[el.id]=el.value;persist()}
 });
