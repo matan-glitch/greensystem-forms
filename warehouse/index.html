@@ -108,7 +108,7 @@ dialog::backdrop{background:#0008}
 </div>
 
 <div id="undo" hidden role="status"><span id="undoT"></span><button type="button" id="undoB">ביטול המחיקה</button></div>
-<dialog id="done"><div class="dlg"><h2 id="doneT">הדוח נשמר ✓</h2><p class="sub" id="doneS"></p><a class="wa" id="repLink" href="#" target="_blank" rel="noopener" style="margin:10px 0">פתיחת הדוח ושליחה כ-PDF</a><a id="waLink" href="#" target="_blank" rel="noopener" style="display:flex;justify-content:center;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none">או: שליחת קישור בוואטסאפ</a><button type="button" class="ghost" id="doneX" style="width:100%">חזרה לטופס</button></div></dialog>
+<dialog id="done"><div class="dlg"><h2 id="doneT">הדוח נשמר ✓</h2><p class="sub" id="doneS"></p><a class="wa" id="waLink" href="#" target="_blank" rel="noopener" style="margin:10px 0">שליחת ה-PDF בוואטסאפ</a><a id="repLink" href="#" rel="noopener" style="display:flex;justify-content:center;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;margin-bottom:8px">צפייה בדוח</a><button type="button" class="ghost" id="doneX" style="width:100%">חזרה לטופס</button></div></dialog>
 <dialog id="dlg"><form class="dlg" id="f" method="dialog"></form></dialog>
 
 <script>
@@ -258,18 +258,17 @@ function payload(){const s=stats();return{date:today(),keeper:D.keeper,from:D.fr
 async function saveGH(day){day={...day,id:day.date+'-'+Math.random().toString(36).slice(2,8),submittedAt:new Date().toISOString()};
  const url=new URL('report.html#d='+await packDay(day),location.href).href;
  const r=await fetch(MAIL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'דוח מחסן '+day.date+' – '+day.keeper,_template:'box','מחסנאי':day.keeper,'תאריך':day.date,'משמרת':day.from+'-'+day.to,'שעות רשומות':hm(day.recorded)+' מתוך '+hm(day.shift),'לדיווח':day.notes||'-','הדוח':report(),'קישור לדוח':url,'נתונים (למאגר)':JSON.stringify(day)})});
- if(!r.ok)throw new Error('mail '+r.status);return{id:day.id,url}}
+ if(!r.ok)throw new Error('mail '+r.status);let j={};try{j=await r.json()}catch(e){}
+ const okMail=!(j.success===false||j.success==='false');return{id:day.id,url,pdf:new URL('report.html?pdf=1#d='+url.split('#d=')[1],location.href).href,mail:okMail,mailMsg:j.message||''}}
 function saveRemote(day){if(GH)return saveGH(day);return new Promise((ok,no)=>{
  if(GAS){google.script.run.withSuccessHandler(ok).withFailureHandler(no).saveReport(day);return}
  const all=load('wh-reports')||{};const id=(Object.values(all).find(r=>r.date===day.date&&r.keeper===day.keeper)||{}).id||day.date+'-'+Math.random().toString(36).slice(2,8);
  all[id]={...day,id,submittedAt:new Date().toISOString()};save('wh-reports',all);ok({id,url:new URL('report.html#'+id,location.href).href})})}
-function waText(day,url){const c=k=>day.acts.filter(a=>a.k===k).length;const d=new Date(day.date+'T12:00');
- const L=[`📋 דוח מחסן ${d.getDate()}.${d.getMonth()+1} – ${day.keeper}`,`⏱ רשום ${hm(day.recorded)} מתוך ${hm(day.shift)} | 🚚 ${c('load')} העמסות | 🤝 ${c('trader')} קונים`];
- if(day.notes)L.push('⚠ '+day.notes);L.push('','לדוח המלא: '+url);return L.join('\n')}
+function waText(day,url){const d=new Date(day.date+'T12:00');return `📋 דוח מחסן ${d.getDate()}.${d.getMonth()+1} – ${day.keeper}\n📄 הדוח ב-PDF: ${url}`}
 async function submit(){const btn=$('#submit');btn.disabled=true;btn.textContent='שולח...';const day=payload();
  try{const r=await saveRemote(day);D.sentAt=new Date().toISOString();save(KEY,D);save('wh-last-keeper',D.keeper);save('wh-outbox',null);
-  $('#doneT').textContent='הדוח נשמר ✓';$('#doneS').textContent='עכשיו פותחים את הדוח ולוחצים למטה על "שליחת הדוח כ-PDF בוואטסאפ".';
-  $('#waLink').href='https://wa.me/'+PHONE+'?text='+encodeURIComponent(waText(day,r.url));$('#waLink').hidden=false;$('#repLink').href=r.url;$('#repLink').target=(LIVE&&!GH)?'_blank':'_self';$('#repLink').hidden=false}
+  $('#doneT').textContent='הדוח נשמר ✓';$('#doneS').textContent=GH?('עכשיו לוחצים על הכפתור הירוק: נפתח וואטסאפ עם קישור ל-PDF, ושם לוחצים "שלח".'+(r.mail===false?' (המייל עוד לא פעיל: צריך לאשר אותו פעם אחת במייל של FormSubmit.)':'')):'עכשיו פותחים את הדוח ולוחצים למטה על "שליחת הדוח כ-PDF בוואטסאפ".';
+  $('#waLink').href='https://wa.me/'+PHONE+'?text='+encodeURIComponent(waText(day,r.pdf||r.url));$('#waLink').hidden=false;$('#repLink').href=r.url;$('#repLink').target=(LIVE&&!GH)?'_blank':'_self';$('#repLink').hidden=false}
  catch(err){save('wh-outbox',day);$('#doneT').textContent='אין חיבור כרגע';$('#doneS').textContent='הדוח שמור בטלפון ויישלח לבד כשתחזור הקליטה. אפשר גם ללחוץ שוב על "שליחת הדוח".';$('#waLink').hidden=true;$('#repLink').hidden=true}
  btn.disabled=false;btn.textContent='שליחת הדוח';$('#done').showModal()}
 window.addEventListener('online',()=>{const q=load('wh-outbox');if(q)saveRemote(q).then(()=>save('wh-outbox',null),()=>{})});

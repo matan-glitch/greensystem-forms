@@ -44,6 +44,7 @@ h2{font-size:19px;margin:0 0 10px}
 .demo{font-size:13px;color:var(--mute);margin:0 0 10px}
 .share{position:fixed;inset-inline:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:4px}
 .share button{font:inherit;font-weight:700;min-height:48px;width:100%;max-width:420px;border:0;border-radius:10px;background:#1d9e50;color:#fff;cursor:pointer}
+.share a{display:flex;align-items:center;justify-content:center;min-height:44px;width:100%;max-width:420px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600}.share [hidden]{display:none}
 .share p{margin:0;font-size:13px;color:var(--mute);text-align:center}
 body.pdf{background:#fff}body.pdf main{padding-bottom:10px}
 @media print{.share,.demo{display:none}body{background:#fff}.card,.fig{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
@@ -52,7 +53,7 @@ body.pdf{background:#fff}body.pdf main{padding-bottom:10px}
 </head>
 <body>
 <main id="app" style="padding-bottom:110px"><p class="sub">טוען את הדוח...</p></main>
-<div class="share" id="share" hidden data-html2canvas-ignore><button type="button" id="pdfBtn">שליחת הדוח כ-PDF בוואטסאפ</button><p id="pdfMsg"></p></div>
+<div class="share" id="share" hidden data-html2canvas-ignore><button type="button" id="pdfBtn">שליחת הדוח כ-PDF בוואטסאפ</button><button type="button" id="dlBtn" hidden>הורדת ה-PDF</button><a id="openPdf" class="alt" target="_blank" rel="noopener" hidden>פתיחת ה-PDF</a><p id="pdfMsg"></p></div>
 <div id="tip" hidden></div>
 <script>
 {
@@ -110,9 +111,20 @@ const loadLib=()=>window.html2pdf?Promise.resolve():new Promise((ok,no)=>{const 
 async function makePdf(){await loadLib();const root=document.documentElement,old=root.dataset.theme;root.dataset.theme='light';document.body.classList.add('pdf');
  try{return await html2pdf().set({margin:[8,8,8,8],image:{type:'jpeg',quality:.92},html2canvas:{scale:2,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4'},pagebreak:{mode:['css','avoid-all']}}).from(document.getElementById('app')).outputPdf('blob')}
  finally{if(old)root.dataset.theme=old;else delete root.dataset.theme;document.body.classList.remove('pdf')}}
-const pdfName=()=>'דוח מחסן '+CUR.date+' '+CUR.keeper+'.pdf';
+const pdfName=()=>'דוח מחסן '+CUR.date+' '+CUR.keeper+'.pdf';const fileName=()=>'warehouse-report-'+CUR.date+'.pdf';
 const b64=blob=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.readAsDataURL(blob)});
-document.getElementById('pdfBtn').addEventListener('click',async()=>{const btn=document.getElementById('pdfBtn'),msg=document.getElementById('pdfMsg');if(!CUR)return;btn.disabled=true;btn.textContent='מכין PDF...';msg.textContent='';
+const pdfUrl=()=>{const u=new URL(location.href);u.searchParams.set('pdf','1');return u.href};
+const waOpen=t=>{const a=document.createElement('a');a.href='https://wa.me/'+PHONE+'?text='+encodeURIComponent(t);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
+const GHD=location.hash.startsWith('#d=')&&!(typeof google!=='undefined'&&google.script);
+async function savePdfFile(){const btn=document.getElementById('dlBtn'),msg=document.getElementById('pdfMsg');btn.disabled=true;btn.textContent='מכין PDF...';
+ try{const blob=await makePdf();const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=fileName();document.body.appendChild(a);a.click();a.remove();
+  document.getElementById('openPdf').href=u;document.getElementById('openPdf').hidden=false;msg.textContent='ה-PDF מוכן ונשמר בהורדות.'}
+ catch(e){msg.textContent='לא הצליח להכין PDF. לחץ שוב על "הורדת ה-PDF".'}
+ finally{btn.disabled=false;btn.textContent='הורדת ה-PDF'}}
+document.getElementById('dlBtn').addEventListener('click',savePdfFile);
+document.getElementById('pdfBtn').addEventListener('click',async()=>{const btn=document.getElementById('pdfBtn'),msg=document.getElementById('pdfMsg');if(!CUR)return;
+ if(GHD){waOpen('📋 '+pdfName().replace('.pdf','')+'\n📄 הדוח ב-PDF: '+pdfUrl());msg.textContent='נפתח וואטסאפ עם קישור ל-PDF. לוחצים שם "שלח".';return}
+ btn.disabled=true;btn.textContent='מכין PDF...';msg.textContent='';btn.disabled=true;btn.textContent='מכין PDF...';msg.textContent='';
  try{const blob=await makePdf();const file=new File([blob],pdfName(),{type:'application/pdf'});
   const LIVE=typeof google!=='undefined'&&google.script;const data=LIVE?await b64(blob):'';const archive=()=>LIVE?new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no).savePdf(CUR.id,data)):Promise.resolve('');
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:pdfName()});msg.textContent='נשלח. עותק נשמר גם בדרייב.';archive().catch(()=>msg.textContent='נשלח, אבל העותק בדרייב לא נשמר.');return}catch(e){if(e.name==='AbortError'){archive().catch(()=>{});return}}}
@@ -124,7 +136,7 @@ document.getElementById('pdfBtn').addEventListener('click',async()=>{const btn=d
  finally{btn.disabled=false;btn.textContent='שליחת הדוח כ-PDF בוואטסאפ'}});
 const fail=m=>{document.getElementById('app').innerHTML='<h1>דוח מחסן</h1><p class="sub">'+esc(m)+'</p>'};
 if(typeof google!=='undefined'&&google.script){google.script.url.getLocation(loc=>{const id=loc.parameter.r;if(!id)return fail('חסר מזהה דוח בקישור.');google.script.run.withSuccessHandler(r=>r?draw(r):fail('הדוח לא נמצא.')).withFailureHandler(e=>fail('שגיאה בטעינה: '+e.message)).getReport(id)})}
-else if(location.hash.startsWith('#d=')){unpackDay(location.hash.slice(3)).then(draw,()=>fail('הקישור לדוח פגום.'))}
+else if(location.hash.startsWith('#d=')){unpackDay(location.hash.slice(3)).then(d=>{draw(d);if(new URLSearchParams(location.search).get('pdf')==='1'){document.getElementById('pdfBtn').hidden=true;document.getElementById('dlBtn').hidden=false;savePdfFile()}},()=>fail('הקישור לדוח פגום.'))}
 else{let all={};try{all=JSON.parse(localStorage.getItem('wh-reports'))||{}}catch(e){}const id=location.hash.slice(1);draw(all[id]||SAMPLE)}
 }
 </script>
