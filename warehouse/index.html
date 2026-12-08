@@ -178,6 +178,9 @@ function cover(){const a0=tm(D.from),b0=tm(D.to);const iv=D.acts.filter(a=>a.s&&
  let cov=0,cur=a0;const gaps=[];iv.forEach(([x,y])=>{if(x>cur)gaps.push([cur,x]);if(y>cur){cov+=y-Math.max(x,cur);cur=y}});if(b0>cur)gaps.push([cur,b0]);
  const shift=Math.max(0,b0-a0);return{shift,cov,pct:shift?cov/shift*100:0,need:Math.ceil(shift*.8),gaps:gaps.filter(g=>g[1]-g[0]>=5)}}
 const t2s=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+function hoursOf(p){const w=D.workers.find(x=>x.name===p);return w?[w.from,w.to]:[D.from,D.to]}
+function clash(a,skip){const out=[];a.ppl.forEach(p=>{const[h0,h1]=hoursOf(p);if(tm(a.s)<tm(h0)||tm(a.e)>tm(h1))out.push(`${p} עובד היום רק <bdi>${h0}-${h1}</bdi>, והפעולה רשומה <bdi>${a.s}-${a.e}</bdi>.`);
+ D.acts.forEach((b,i)=>{if(i===skip||b===a||!b.s||!b.e||!b.ppl.includes(p))return;if(tm(a.s)<tm(b.e)&&tm(b.s)<tm(a.e))out.push(`${p} כבר רשום <bdi>${b.s}-${b.e}</bdi> על "${type(b.k).n}". אותו אדם לא יכול לעבוד על שתי פעולות באותו זמן.`)})});return out}
 function stats(){
  const shift=tm(D.to)-tm(D.from);const keeper=D.keeper||'מחסנאי';
  const byType={},byP={};
@@ -246,6 +249,7 @@ $('#f').addEventListener('submit',e=>{e.preventDefault();const t=type(cur.k);con
  cur.ppl=[...$('#f').querySelectorAll('[data-ppl][aria-pressed=true]')].map(b=>b.textContent);
  const err=!cur.s||!cur.e?'מאיזו שעה עד איזו שעה?':sp<=0?'שעת הסיום צריכה להיות אחרי ההתחלה':t.line&&!cur.what?'מה קנה?':t.req&&!cur.who?'מה עשית?':!cur.ppl.length?'מי עבד על זה?':'';
  if(err){$('#ferr').textContent=err;$('#ferr').hidden=false;return}
+ const cl=clash(cur,editIdx);if(cl.length){$('#ferr').innerHTML=cl.join('<br>')+'<br>לתקן את השעות, או להוריד את הסימון של מי שלא עבד על זה.';$('#ferr').hidden=false;return}
  if(cur.who){const n=M.names[cur.k]=(M.names[cur.k]||[]).filter(x=>x!==cur.who);n.unshift(cur.who)}
  if(cur.what&&!MAT.includes(cur.what)){M.mats=[cur.what,...(M.mats||[]).filter(x=>x!==cur.what)].slice(0,8)}
  save(MEM,M);if(editIdx>=0)D.acts[editIdx]=cur;else D.acts.push(cur);D.acts.sort((a,b)=>(a.s||'99').localeCompare(b.s||'99'));$('#dlg').close();persist();
@@ -261,6 +265,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id==='copy'){navigator.clipboard?.writeText(report()).then(()=>{b.textContent='הועתק ✓';setTimeout(()=>b.textContent='העתקה',1500)},()=>{b.textContent='לא הצליח'})}
 });
 $('#submit').addEventListener('click',e=>{const miss=!D.keeper?'צריך למלא שם ושם משפחה של המחסנאי למעלה':!D.acts.length?'עוד לא נרשמה אף פעולה':'';if(miss){e.preventDefault();$('#need').textContent=miss;$('#need').hidden=false;if(!D.keeper)$('#keeper').focus();return}
+ const bad=[];D.acts.forEach((a,i)=>{if(!a.s||!a.e)return;clash(a,i).forEach(m=>bad.push(`<li><b>${type(a.k).n} <bdi>${a.s}-${a.e}</bdi>:</b> ${m}</li>`))});
+ if(bad.length){$('#ruleB').innerHTML=`<p>יש עובד שרשום על יותר שעות ממה שהיה בפועל:</p><ul>${[...new Set(bad)].join('')}</ul><p class="sub">מה לתקן: ללחוץ "עריכה" על הפעולה, לשנות את השעות או להוריד את הסימון של העובד. כל אדם יכול להיות רשום רק על פעולה אחת בכל רגע, ורק בתוך שעות העבודה שלו.</p>`;$('#rule').showModal();return}
  const c=cover();if(c.cov<c.need){$('#ruleB').innerHTML=`<p>המשמרת היום: <b><bdi>${esc(D.from)}-${esc(D.to)}</bdi></b> = ${hm(c.shift)} שעות.</p><p>כדי לשלוח, לפחות <b>80% מהמשמרת (${hm(c.need)} שעות)</b> צריכים להיות רשומים בפעולות: עבודה, הפסקה, המתנה או "אחר" עם הסבר.</p><p>כרגע רשום <b>${hm(c.cov)} (${Math.floor(c.pct)}%)</b>. חסר עוד <b>${hm(c.need-c.cov)} שעות</b>.</p><p>שעות שאין עליהן אף פעולה:</p><ul>${c.gaps.map(g=>`<li><bdi>${t2s(g[0])}-${t2s(g[1])}</bdi> (${hm(g[1]-g[0])})</li>`).join('')}</ul><p class="sub">מה לתקן: להוסיף פעולה לשעות האלה, או לתקן שעות של פעולה קיימת. אם שעות המשמרת למעלה לא נכונות, לתקן אותן.</p>`;$('#rule').showModal();return}
  submit()});
 $('#ruleX').addEventListener('click',()=>$('#rule').close());
