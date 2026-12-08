@@ -127,7 +127,7 @@ const T=[
  {k:'other',i:'✍️',n:'אחר',who:'מה עשית?',req:true}
 ];
 const MAT=['קורנס','סחורה חדשה','נחושת','אלומיניום','ברזל','פלסטיק','קרטון'];
-const DUR=[15,30,45,60,90,120,180,240,300];
+
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -217,7 +217,7 @@ function openDlg(k,idx){
   (t.line?`<label for="fwhat">${esc(t.line)}</label><input id="fwhat" type="text" maxlength="120" value="${esc(cur.what)}">`:'')+
   (t.qty?`<label for="fqty">${esc(t.qn||'כמה? (לא חובה)')}</label><input id="fqty" type="text" inputmode="${t.qn?'numeric':'text'}" value="${esc(cur.qty)}" placeholder="משטחים / טון / שקים">`:'')+
   (t.by?`<label>מי העמיס?</label><div class="chips">${['אנחנו','הנהג לבד','ביחד'].map(b=>`<button type="button" class="chip" data-by aria-pressed="${cur.by===b}">${b}</button>`).join('')}</div>`:'')+
-  `<label>מתי? (חובה)</label><div class="row"><div><label for="fs">משעה</label><input id="fs" type="time" value="${esc(cur.s||'')}"></div><div><label for="fe">עד שעה</label><input id="fe" type="time" value="${esc(cur.e||'')}"></div></div><label>כמה זמן בפועל? מתמלא לבד מהשעות. לשנות רק אם עצרת באמצע לדבר אחר</label><div class="chips">${DUR.map(m=>`<button type="button" class="chip" data-min="${m}" aria-pressed="${cur.min===m}">${dur(m)}</button>`).join('')}</div><div class="row" style="margin-top:6px"><div><label for="fh">או שעות</label><input id="fh" type="number" inputmode="numeric" min="0" max="12" value="${cur.min>=60?Math.floor(cur.min/60):''}"></div><div><label for="fm">ודקות</label><input id="fm" type="number" inputmode="numeric" min="0" max="59" step="5" value="${cur.min%60||''}"></div></div>`+
+  `<label>מתי? (חובה)</label><div class="row"><div><label for="fs">משעה</label><input id="fs" type="time" value="${esc(cur.s||'')}"></div><div><label for="fe">עד שעה</label><input id="fe" type="time" value="${esc(cur.e||'')}"></div></div><p class="sub" id="fdur" style="margin:6px 0 0">${cur.s&&cur.e&&tm(cur.e)>tm(cur.s)?'משך: '+dur(tm(cur.e)-tm(cur.s)):''}</p>`+
   `<label>מי עבד על זה? (לסמן כל מי שעבד)</label><div class="chips">${people().map(p=>`<button type="button" class="chip" data-ppl aria-pressed="${cur.ppl.includes(p)}">${esc(p)}</button>`).join('')}</div>`+
   `<label for="fnote">הערה (לא חובה)</label><input id="fnote" type="text" value="${esc(cur.note)}">`+
   `<p class="warn" id="ferr" hidden></p><div class="row" style="margin-top:14px">${idx>=0?'<button type="button" id="fdel">מחיקה</button>':''}<button type="button" id="fcancel">ביטול</button><button type="submit" class="pri">שמירה</button></div>`;
@@ -227,15 +227,14 @@ $('#f').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
  if(b.dataset.pick){$('#'+b.dataset.pick).value=b.textContent}
  if(b.hasAttribute('data-mat')){$('#fwhat').value=b.textContent;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}
  if(b.hasAttribute('data-by')){cur.by=b.textContent;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}
- if(b.dataset.min){const m=+b.dataset.min;$('#fh').value=m>=60?Math.floor(m/60):'';$('#fm').value=m%60||'';b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}
  if(b.hasAttribute('data-ppl')){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')}
  if(b.id==='fcancel')$('#dlg').close();
  if(b.id==='fdel'){D.acts.splice(editIdx,1);$('#dlg').close();persist()}
 });
 $('#f').addEventListener('submit',e=>{e.preventDefault();const t=type(cur.k);const v=id=>($('#'+id)?.value||'').trim();
- cur.who=v('fwho');cur.what=v('fwhat');cur.qty=v('fqty');cur.note=v('fnote');cur.min=(parseInt(v('fh'))||0)*60+(parseInt(v('fm'))||0);cur.s=v('fs');cur.e=v('fe');const sp=cur.s&&cur.e?tm(cur.e)-tm(cur.s):0;if(!cur.min&&sp>0)cur.min=sp;
+ cur.who=v('fwho');cur.what=v('fwhat');cur.qty=v('fqty');cur.note=v('fnote');cur.s=v('fs');cur.e=v('fe');const sp=cur.s&&cur.e?tm(cur.e)-tm(cur.s):0;cur.min=sp>0?sp:0;
  cur.ppl=[...$('#f').querySelectorAll('[data-ppl][aria-pressed=true]')].map(b=>b.textContent);
- const err=!cur.s||!cur.e?'מאיזו שעה עד איזו שעה?':sp<=0?'שעת הסיום צריכה להיות אחרי ההתחלה':t.line&&!cur.what?'מה קנה?':!cur.min?'כמה זמן בערך?':t.req&&!cur.who?'מה עשית?':!cur.ppl.length?'מי עבד על זה?':'';
+ const err=!cur.s||!cur.e?'מאיזו שעה עד איזו שעה?':sp<=0?'שעת הסיום צריכה להיות אחרי ההתחלה':t.line&&!cur.what?'מה קנה?':t.req&&!cur.who?'מה עשית?':!cur.ppl.length?'מי עבד על זה?':'';
  if(err){$('#ferr').textContent=err;$('#ferr').hidden=false;return}
  if(cur.who){const n=M.names[cur.k]=(M.names[cur.k]||[]).filter(x=>x!==cur.who);n.unshift(cur.who)}
  if(cur.what&&!MAT.includes(cur.what)){M.mats=[cur.what,...(M.mats||[]).filter(x=>x!==cur.what)].slice(0,8)}
@@ -275,7 +274,7 @@ async function submit(){const btn=$('#submit');btn.disabled=true;btn.textContent
 const retryMail=()=>{const q=load('wh-mailq');if(q&&GH)saveGH(q).catch(()=>{})};window.addEventListener('load',()=>setTimeout(retryMail,3000));window.addEventListener('online',()=>{retryMail();const q=load('wh-outbox');if(q)saveRemote(q).then(()=>save('wh-outbox',null),()=>{})});
 $('#doneX').addEventListener('click',()=>$('#done').close());
 
-$('#f').addEventListener('change',e=>{if(e.target.id!=='fs'&&e.target.id!=='fe')return;const a=$('#fs').value,b=$('#fe').value;if(!a||!b)return;const d=tm(b)-tm(a);if(d>0){$('#fh').value=d>=60?Math.floor(d/60):'';$('#fm').value=d%60||'';$('#f').querySelectorAll('[data-min]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.min===d))}});
+const durUpd=e=>{if(e.target.id!=='fs'&&e.target.id!=='fe')return;const a=$('#fs').value,b=$('#fe').value,d=a&&b?tm(b)-tm(a):0;$('#fdur').textContent=d>0?'משך: '+dur(d):(a&&b?'שעת הסיום צריכה להיות אחרי ההתחלה':'')};$('#f').addEventListener('change',durUpd);$('#f').addEventListener('input',durUpd);
 document.addEventListener('change',e=>{const el=e.target;if(el.closest('#f'))return;
  if(el.dataset.w){const w=D.workers[+el.dataset.w];const old=w.name;w[el.dataset.f]=el.value.trim();if(el.dataset.f==='name'&&old)D.acts.forEach(a=>a.ppl=a.ppl.map(p=>p===old?w.name:p));persist()}
  if(el.id==='keeper'){const old=D.keeper;D.keeper=el.value.trim();D.acts.forEach(a=>a.ppl=a.ppl.map(p=>p===old?D.keeper:p));persist()}
