@@ -255,11 +255,12 @@ $('#submit').addEventListener('click',e=>{const miss=!D.keeper?'צריך למל�
 
 const GAS=typeof google!=='undefined'&&google.script&&google.script.run;
 function payload(){const s=stats();return{date:today(),keeper:D.keeper,from:D.from,to:D.to,workers:D.workers.filter(w=>w.name),acts:D.acts.map(a=>({...a,typeName:type(a.k).n})),gap:s.left>15?D.gap:'',notes:D.notes,shift:s.shift,recorded:s.mine,demo:!!D.demo}}
-async function saveGH(day){day={...day,id:day.date+'-'+Math.random().toString(36).slice(2,8),submittedAt:new Date().toISOString()};
+async function saveGH(day){day={...day,id:day.id||(day.date+'-'+Math.random().toString(36).slice(2,8)),submittedAt:day.submittedAt||new Date().toISOString()};
  const url=new URL('report.html#d='+await packDay(day),location.href).href;
- const r=await fetch(MAIL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'דוח מחסן '+day.date+' – '+day.keeper,_template:'box','מחסנאי':day.keeper,'תאריך':day.date,'משמרת':day.from+'-'+day.to,'שעות רשומות':hm(day.recorded)+' מתוך '+hm(day.shift),'לדיווח':day.notes||'-','הדוח':report(),'קישור לדוח':url,'נתונים (למאגר)':JSON.stringify(day)})});
- if(!r.ok)throw new Error('mail '+r.status);let j={};try{j=await r.json()}catch(e){}
- const okMail=!(j.success===false||j.success==='false');return{id:day.id,url,pdf:new URL('report.html?pdf=1#d='+url.split('#d=')[1],location.href).href,mail:okMail,mailMsg:j.message||''}}
+ let okMail=false,mailMsg='';try{const r=await fetch(MAIL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'דוח מחסן '+day.date+' – '+day.keeper,_template:'box','מחסנאי':day.keeper,'תאריך':day.date,'משמרת':day.from+'-'+day.to,'שעות רשומות':hm(day.recorded)+' מתוך '+hm(day.shift),'לדיווח':day.notes||'-','הדוח':report(),'קישור לדוח':url,'נתונים (למאגר)':JSON.stringify(day)})});
+ let j={};try{j=await r.json()}catch(e){}okMail=r.ok&&!(j.success===false||j.success==='false');mailMsg=j.message||('HTTP '+r.status)}catch(e){mailMsg=e.message}
+ if(!okMail)save('wh-mailq',day);else save('wh-mailq',null);
+ return{id:day.id,url,pdf:new URL('report.html?pdf=1#d='+url.split('#d=')[1],location.href).href,mail:okMail,mailMsg}}
 function saveRemote(day){if(GH)return saveGH(day);return new Promise((ok,no)=>{
  if(GAS){google.script.run.withSuccessHandler(ok).withFailureHandler(no).saveReport(day);return}
  const all=load('wh-reports')||{};const id=(Object.values(all).find(r=>r.date===day.date&&r.keeper===day.keeper)||{}).id||day.date+'-'+Math.random().toString(36).slice(2,8);
@@ -267,11 +268,11 @@ function saveRemote(day){if(GH)return saveGH(day);return new Promise((ok,no)=>{
 function waText(day,url){const d=new Date(day.date+'T12:00');return `📋 דוח מחסן ${d.getDate()}.${d.getMonth()+1} – ${day.keeper}\n📄 הדוח ב-PDF: ${url}`}
 async function submit(){const btn=$('#submit');btn.disabled=true;btn.textContent='שולח...';const day=payload();
  try{const r=await saveRemote(day);D.sentAt=new Date().toISOString();save(KEY,D);save('wh-last-keeper',D.keeper);save('wh-outbox',null);
-  $('#doneT').textContent='הדוח נשמר ✓';$('#doneS').textContent=GH?('עכשיו לוחצים על הכפתור הירוק: נפתח וואטסאפ עם קישור ל-PDF, ושם לוחצים "שלח".'+(r.mail===false?' (המייל עוד לא פעיל: צריך לאשר אותו פעם אחת במייל של FormSubmit.)':'')):'עכשיו פותחים את הדוח ולוחצים למטה על "שליחת הדוח כ-PDF בוואטסאפ".';
+  $('#doneT').textContent='הדוח נשמר ✓';$('#doneS').textContent=GH?('עכשיו לוחצים על הכפתור הירוק: נפתח וואטסאפ עם קישור ל-PDF, ושם לוחצים "שלח".'+(r.mail===false?' (העותק במייל לא נשלח עכשיו, ננסה שוב לבד.)':'')):'עכשיו פותחים את הדוח ולוחצים למטה על "שליחת הדוח כ-PDF בוואטסאפ".';
   $('#waLink').href='https://wa.me/'+PHONE+'?text='+encodeURIComponent(waText(day,r.pdf||r.url));$('#waLink').hidden=false;$('#repLink').href=r.url;$('#repLink').target=(LIVE&&!GH)?'_blank':'_self';$('#repLink').hidden=false}
  catch(err){save('wh-outbox',day);$('#doneT').textContent='אין חיבור כרגע';$('#doneS').textContent='הדוח שמור בטלפון ויישלח לבד כשתחזור הקליטה. אפשר גם ללחוץ שוב על "שליחת הדוח".';$('#waLink').hidden=true;$('#repLink').hidden=true}
  btn.disabled=false;btn.textContent='שליחת הדוח';$('#done').showModal()}
-window.addEventListener('online',()=>{const q=load('wh-outbox');if(q)saveRemote(q).then(()=>save('wh-outbox',null),()=>{})});
+const retryMail=()=>{const q=load('wh-mailq');if(q&&GH)saveGH(q).catch(()=>{})};window.addEventListener('load',()=>setTimeout(retryMail,3000));window.addEventListener('online',()=>{retryMail();const q=load('wh-outbox');if(q)saveRemote(q).then(()=>save('wh-outbox',null),()=>{})});
 $('#doneX').addEventListener('click',()=>$('#done').close());
 
 $('#f').addEventListener('change',e=>{if(e.target.id!=='fs'&&e.target.id!=='fe')return;const a=$('#fs').value,b=$('#fe').value;if(!a||!b)return;const d=tm(b)-tm(a);if(d>0){$('#fh').value=d>=60?Math.floor(d/60):'';$('#fm').value=d%60||'';$('#f').querySelectorAll('[data-min]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.min===d))}});
