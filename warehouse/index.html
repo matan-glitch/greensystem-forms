@@ -108,6 +108,7 @@ dialog::backdrop{background:#0008}
 </div>
 
 <div id="undo" hidden role="status"><span id="undoT"></span><button type="button" id="undoB">ביטול המחיקה</button></div>
+<dialog id="rule"><div class="dlg"><h2>עוד אי אפשר לשלוח</h2><div id="ruleB"></div><button type="button" class="wa" id="ruleX" style="width:100%;margin-top:8px">הבנתי, אני מתקן</button></div></dialog>
 <dialog id="done"><div class="dlg"><h2 id="doneT">הדוח נשמר ✓</h2><p class="sub" id="doneS"></p><a class="wa" id="waLink" href="#" target="_blank" rel="noopener" style="margin:10px 0">שליחת ה-PDF בוואטסאפ</a><a id="repLink" href="#" rel="noopener" style="display:flex;justify-content:center;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;margin-bottom:8px">צפייה בדוח</a><button type="button" class="ghost" id="doneX" style="width:100%">חזרה לטופס</button></div></dialog>
 <dialog id="dlg"><form class="dlg" id="f" method="dialog"></form></dialog>
 
@@ -169,6 +170,10 @@ function renderActs(){
  $('#acts').innerHTML=D.acts.map((a,i)=>{const t=type(a.k);const det=[a.what,a.qty,a.by&&('העמיס: '+a.by)].filter(Boolean).map(esc).join(' · ');
   return `<div class="act"><span class="ic">${t.i}</span><div class="t">${span(a)?'<div class="when"><bdi>'+esc(span(a))+'</bdi></div>':''}<strong>${esc(t.n)}${a.who?' – '+esc(a.who):''}</strong>${det?`<div>${det}</div>`:''}<div>${esc(a.ppl.join(', '))}${a.note?' · '+esc(a.note):''}</div></div><span class="min">${dur(a.min)}</span><span class="ops"><button type="button" class="ghost" data-edit="${i}">עריכה</button><button type="button" class="del" data-del="${i}" aria-label="מחיקה">🗑</button></span></div>`}).join('');
 }
+function cover(){const a0=tm(D.from),b0=tm(D.to);const iv=D.acts.filter(a=>a.s&&a.e).map(a=>[Math.max(a0,tm(a.s)),Math.min(b0,tm(a.e))]).filter(x=>x[1]>x[0]).sort((x,y)=>x[0]-y[0]);
+ let cov=0,cur=a0;const gaps=[];iv.forEach(([x,y])=>{if(x>cur)gaps.push([cur,x]);if(y>cur){cov+=y-Math.max(x,cur);cur=y}});if(b0>cur)gaps.push([cur,b0]);
+ const shift=Math.max(0,b0-a0);return{shift,cov,pct:shift?cov/shift*100:0,need:Math.ceil(shift*.8),gaps:gaps.filter(g=>g[1]-g[0]>=5)}}
+const t2s=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
 function stats(){
  const shift=tm(D.to)-tm(D.from);const keeper=D.keeper||'מחסנאי';
  const byType={},byP={};
@@ -179,10 +184,11 @@ function renderSum(){
  const s=stats();const pct=s.shift>0?Math.min(100,s.mine/s.shift*100):0;
  const rows=Object.entries(s.byType).sort((a,b)=>b[1]-a[1]).map(([k,m])=>`<tr><td>${type(k).i} ${esc(type(k).n)}</td><td>${hm(m)}</td></tr>`).join('');
  const prow=Object.entries(s.byP).map(([p,m])=>`<tr><td>${esc(p)}</td><td>${hm(m)}</td></tr>`).join('');
- $('#sum').innerHTML=`<div class="big">${hm(s.mine)} <small style="font-size:18px;font-weight:500">מתוך ${hm(s.shift)} שעות</small></div><div class="meter"><i style="width:${pct}%"></i></div>`+
-  (s.left>15?`<p class="warn">נשארו ${hm(s.left)} שעות לא רשומות.</p>`:s.left<-15?`<p class="sub">נרשם יותר מהמשמרת: עבודה במקביל, זה בסדר.</p>`:`<p class="sub">כל המשמרת רשומה ✓</p>`)+
+ const c=cover();const ok=c.cov>=c.need;$('#sum').innerHTML=`<div class="big">${hm(c.cov)} <small style="font-size:18px;font-weight:500">מתוך ${hm(c.shift)} שעות מוסברות</small></div><div class="meter"><i style="width:${Math.min(100,c.pct)}%"></i></div>`+
+  (c.cov>=c.shift-5?`<p class="sub">כל המשמרת רשומה ✓</p>`:ok?`<p class="sub">${Math.floor(c.pct)}% מוסבר ✓ אפשר לשלוח. נשארו ${hm(c.shift-c.cov)} שעות לא רשומות.</p>`:`<p class="warn">${Math.floor(c.pct)}% מוסבר. צריך לפחות 80% (${hm(c.need)} שעות) כדי לשלוח. חסר ${hm(c.need-c.cov)}.</p>`)+
+  (s.mine>c.cov+15?`<p class="sub">עבודה במקביל נספרת פעם אחת.</p>`:'')+
   `<table><tbody>${rows}</tbody></table><h2 style="margin-top:14px">לפי עובד</h2><table><tbody>${prow}</tbody></table>`;
- $('#gap').closest('section').querySelector('label[for=gap]').hidden=$('#gap').hidden=!(s.left>15);
+ $('#gap').closest('section').querySelector('label[for=gap]').hidden=$('#gap').hidden=!(c.shift-c.cov>15);
 }
 function report(){
  const s=stats();const d=new Date();const L=[];
@@ -250,10 +256,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id==='clearDemo'){D={demo:false,keeper:'',from:'07:00',to:'17:00',workers:[],acts:[],gap:'',notes:''};persist()}
  if(b.id==='copy'){navigator.clipboard?.writeText(report()).then(()=>{b.textContent='הועתק ✓';setTimeout(()=>b.textContent='העתקה',1500)},()=>{b.textContent='לא הצליח'})}
 });
-$('#submit').addEventListener('click',e=>{const miss=!D.keeper?'צריך למלא שם ושם משפחה של המחסנאי למעלה':!D.acts.length?'עוד לא נרשמה אף פעולה':'';if(miss){e.preventDefault();$('#need').textContent=miss;$('#need').hidden=false;if(!D.keeper)$('#keeper').focus();return}submit()});
+$('#submit').addEventListener('click',e=>{const miss=!D.keeper?'צריך למלא שם ושם משפחה של המחסנאי למעלה':!D.acts.length?'עוד לא נרשמה אף פעולה':'';if(miss){e.preventDefault();$('#need').textContent=miss;$('#need').hidden=false;if(!D.keeper)$('#keeper').focus();return}
+ const c=cover();if(c.cov<c.need){$('#ruleB').innerHTML=`<p>המשמרת היום: <b><bdi>${esc(D.from)}-${esc(D.to)}</bdi></b> = ${hm(c.shift)} שעות.</p><p>כדי לשלוח, לפחות <b>80% מהמשמרת (${hm(c.need)} שעות)</b> צריכים להיות רשומים בפעולות: עבודה, הפסקה, המתנה או "אחר" עם הסבר.</p><p>כרגע רשום <b>${hm(c.cov)} (${Math.floor(c.pct)}%)</b>. חסר עוד <b>${hm(c.need-c.cov)} שעות</b>.</p><p>שעות שאין עליהן אף פעולה:</p><ul>${c.gaps.map(g=>`<li><bdi>${t2s(g[0])}-${t2s(g[1])}</bdi> (${hm(g[1]-g[0])})</li>`).join('')}</ul><p class="sub">מה לתקן: להוסיף פעולה לשעות האלה, או לתקן שעות של פעולה קיימת. אם שעות המשמרת למעלה לא נכונות, לתקן אותן.</p>`;$('#rule').showModal();return}
+ submit()});
+$('#ruleX').addEventListener('click',()=>$('#rule').close());
 
 const GAS=typeof google!=='undefined'&&google.script&&google.script.run;
-function payload(){const s=stats();return{date:today(),keeper:D.keeper,from:D.from,to:D.to,workers:D.workers.filter(w=>w.name),acts:D.acts.map(a=>({...a,typeName:type(a.k).n})),gap:s.left>15?D.gap:'',notes:D.notes,shift:s.shift,recorded:s.mine,demo:!!D.demo}}
+function payload(){const s=stats();return{date:today(),keeper:D.keeper,from:D.from,to:D.to,workers:D.workers.filter(w=>w.name),acts:D.acts.map(a=>({...a,typeName:type(a.k).n})),gap:cover().shift-cover().cov>15?D.gap:'',notes:D.notes,shift:s.shift,recorded:cover().cov,demo:!!D.demo}}
 async function saveGH(day){day={...day,id:day.id||(day.date+'-'+Math.random().toString(36).slice(2,8)),submittedAt:day.submittedAt||new Date().toISOString()};
  const url=new URL('report.html#d='+await packDay(day),location.href).href;
  let okMail=false,mailMsg='';try{const r=await fetch(MAIL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'דוח מחסן '+day.date+' – '+day.keeper,_template:'box','מחסנאי':day.keeper,'תאריך':day.date,'משמרת':day.from+'-'+day.to,'שעות רשומות':hm(day.recorded)+' מתוך '+hm(day.shift),'לדיווח':day.notes||'-','הדוח':report(),'קישור לדוח':url,'נתונים (למאגר)':JSON.stringify(day)})});
