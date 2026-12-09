@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מגמות מחסן</title>
+<meta name="claude:search" content="לוח מגמות של מחסן מתוך הדוחות היומיים: שעות לפי סוג פעולה לאורך שבוע, חודש, רבעון או שנה, זמן ממוצע להעמסה, שעות לפי עובד, נהגים וקונים מובילים ושעות שלא נרשמו. דשבורד ניהול עם גרף עמודות מוערם וגרף קו.">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a manager's monthly review, numbers first, plain words.
+   IDEA: the yard ledger turned into a chart: where the hours went, week after week.
+   PICTURE: a large stacked column chart of hours by job type over time.
+   COLOUR and TYPE: paper and ink; job colours from the validated categorical order, "other" grey; Heebo.
+   LAYOUT: period buttons, four figures, the big chart, then load time, people, drivers and buyers, table. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#15140f);--card:light-dark(#fff,#201e18);--ink:light-dark(#17150f,#f1eee6);--mute:light-dark(#6b665a,#a59f90);--line:light-dark(#e2ddd2,#36322a);--grid:light-dark(#ece8e0,#2c2922);--y:#f2b705;
+--c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--c5:light-dark(#ee7fac,#e24d8b);--c0:light-dark(#a8a297,#6f6a5f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:4px 0 6px;font-weight:800;text-wrap:balance}
+h2{font-size:19px;margin:0 0 4px}.sub{color:var(--mute);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 12px}
+.per{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.per button{font:inherit;min-height:44px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.per button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--y);outline-offset:1px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 12px}
+.fg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.fg b{display:block;font-size:clamp(26px,4vw,34px);font-weight:800;line-height:1.1}.fg span{color:var(--mute);font-size:14px}
+.chart{position:relative;height:320px;margin-top:8px}.chart svg{direction:ltr;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.small{height:200px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:8px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.rows div{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) 6.5em;gap:8px;align-items:center;padding:5px 0;font-size:15px}
+.rows .bar{height:12px;border-radius:0 4px 4px 0;background:var(--c1)}.rows em{font-style:normal;text-align:left;white-space:nowrap;font-weight:500}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 4px;border-top:1px solid var(--line);text-align:right}td.n,th.n{text-align:left;white-space:nowrap}
+.scroll{overflow-x:auto}details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:8px;font-size:13px;z-index:9;white-space:pre-line;max-width:230px}
+.demo{font-size:13px;color:var(--mute);margin:0 0 8px}
+</style>
+</head>
+<body>
+<main>
+<p class="demo" id="demo" hidden>נתוני דוגמה מומצאים לשנה, כדי לראות איך המגמות ייראו. בגרסה האמיתית הכול נבנה מהדוחות שהמחסנאי שולח. <a href="index.html">חזרה לטופס</a></p>
+<h1 id="title">לאן הולכות שעות המחסן</h1>
+<p class="sub" id="range"></p>
+<div class="per" id="per"></div>
+<div class="per" id="cust" style="align-items:end"><label style="font-size:14px;color:var(--mute)">מתאריך<br><input type="date" id="df" style="font:inherit;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)"></label><label style="font-size:14px;color:var(--mute)">עד תאריך<br><input type="date" id="dt" style="font:inherit;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)"></label><button type="button" id="go">הצגה</button></div>
+<div class="figs" id="figs"></div>
+<section class="card"><h2>שעות עבודה לפי פעולה</h2><p class="sub" id="bucketLbl" style="margin:0"></p><div class="chart" id="c1"><svg role="img" aria-label="גרף עמודות של שעות לפי פעולה"></svg></div><div class="legend" id="lg"></div></section>
+<div class="two">
+<section class="card"><h2>זמן ממוצע להעמסה</h2><p class="sub" style="margin:0">בדקות, לכל העמסה</p><div class="chart small" id="c2"><svg role="img" aria-label="גרף קו של זמן ממוצע להעמסה"></svg></div></section>
+<section class="card"><h2>שעות לפי עובד</h2><div class="rows" id="ppl"></div></section>
+<section class="card"><h2>נהגים: העמסות וזמן</h2><div class="rows" id="drv"></div></section>
+<section class="card"><h2>קונים: ביקורים וזמן</h2><div class="rows" id="buy"></div></section>
+</div>
+<section class="card"><details><summary>טבלת הנתונים</summary><div class="scroll" id="tbl"></div></details></section>
+</main>
+<div id="tip" hidden></div>
+<script>
+{
+const G=[['load','העמסה','c1'],['trader','קונה מתכות','c2'],['recv','קבלת סחורה','c3'],['pallet','משטחי ייצוא','c4'],['sort','סלקציה','c5'],['other','אחר (סידור, תקלות, הפסקות)','c0']];
+const grp=k=>G.some(g=>g[0]===k)?k:'other';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm=n=>{n=Math.max(0,Math.round(n));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const P=[[2,'יומיים'],[7,'שבוע'],[30,'חודש'],[90,'3 חודשים'],[365,'שנה']];
+let RF='',RT='';
+let ALL=[],days=30;
+const $=s=>document.querySelector(s);
+
+function demoData(){let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;const pick=a=>a[Math.floor(r()*a.length)];
+ const out=[];const now=new Date();for(let i=365;i>=1;i--){const d=new Date(now);d.setDate(d.getDate()-i);const wd=d.getDay();if(wd===6)continue;const fri=wd===5;if(fri&&r()<.5)continue;
+  const season=1+.25*Math.sin(i/58);const acts=[];const add=(k,min,x)=>acts.push({k,min:Math.round(min/5)*5,ppl:['משה כהן'].concat(x&&x.help?['יוסי (שטח)']:[]),...x});
+  const nl=Math.round((fri?1:3)*season+r()*2);for(let j=0;j<nl;j++)add('load',20+r()*35+(i<120?0:8),{who:pick(['איציק','דני הובלות','רפי','חאתם','שמעון']),what:pick(['קורנס','סחורה חדשה','ברזל','נחושת'])});
+  const nt=Math.round(r()*2.4);for(let j=0;j<nt;j++)add('trader',30+r()*70,{who:pick(['אבי','חאתם','מוחמד','גבי']),what:pick(['מערכות ומצברים','נחושת','מנועים'])});
+  if(r()<.4)add('recv',30+r()*40,{who:pick(['מפעל אלון','קבלן צפון'])});
+  if(!fri)add('pallet',60+r()*90,{help:r()<.4});if(r()<.6)add('sort',40+r()*80,{help:r()<.5});
+  add('break',30);if(r()<.5)add('tidy',20+r()*40);if(r()<.12)add('fix',30+r()*60);if(r()<.2)add('wait',15+r()*45);
+  const shift=fri?300:600;const rec=acts.reduce((x,a)=>x+a.min,0);
+  out.push({date:iso(d),keeper:'משה כהן',shift,recorded:Math.min(rec,shift+60),acts,workers:[]})}
+ return out}
+
+function bucketOf(ds){const d=new Date(ds+'T12:00');if(days<=30)return ds;if(days<=90){d.setDate(d.getDate()-d.getDay());return iso(d)}return ds.slice(0,7)}
+function lbl(b){if(b.length===7){const[y,m]=b.split('-');return new Date(+y,+m-1,1).toLocaleDateString('he-IL',{month:'short'})}const d=new Date(b+'T12:00');return d.getDate()+'.'+(d.getMonth()+1)}
+
+function calc(){const from=new Date();from.setDate(from.getDate()-days);const f=RF||iso(from),t=RT||'9999';const R=ALL.filter(r=>r.date>=f&&r.date<=t).sort((a,b)=>a.date.localeCompare(b.date));
+ const B=new Map();const ppl={},drv={},buy={};let loads=0,loadMin=0,gap=0,rec=0;
+ R.forEach(r=>{const b=bucketOf(r.date);if(!B.has(b))B.set(b,{b,h:{},lc:0,lm:0});const o=B.get(b);
+  rec+=r.recorded;gap+=Math.max(0,r.shift-r.recorded);
+  r.acts.forEach(a=>{const g=grp(a.k);o.h[g]=(o.h[g]||0)+a.min;(a.ppl||[]).forEach(p=>ppl[p]=(ppl[p]||0)+a.min);
+   if(a.k==='load'){loads++;loadMin+=a.min;o.lc++;o.lm+=a.min;if(a.who){const x=drv[a.who]=drv[a.who]||[0,0];x[0]++;x[1]+=a.min}}
+   if(a.k==='trader'&&a.who){const x=buy[a.who]=buy[a.who]||[0,0];x[0]++;x[1]+=a.min}})});
+ return{R,B:[...B.values()],ppl,drv,buy,loads,loadMin,gap,rec}}
+
+function bars(el,data){const s=el.querySelector('svg');const W=el.clientWidth,H=el.clientHeight;const padL=34,padB=24,padT=8;const iw=W-padL,ih=H-padB-padT;
+ const tot=data.map(o=>G.reduce((x,g)=>x+(o.h[g[0]]||0),0)/60);const max=Math.max(1,...tot);const raw=max/5,mag=Math.pow(10,Math.floor(Math.log10(raw))),step=[1,2,5,10].map(x=>x*mag).find(x=>x>=raw);const top=Math.ceil(max/step)*step;
+ const n=data.length;const bw=iw/n;const gap=Math.max(1,Math.min(6,bw*.25));let h='';
+ for(let v=0;v<=top;v+=step){const y=padT+ih-v/top*ih;h+=`<line x1="0" x2="${W-padL}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${W-padL+6}" y="${y+4}" font-size="12" fill="var(--mute)">${v}</text>`}
+ const every=Math.ceil(n/(W<520?6:12));
+ data.forEach((o,i)=>{const x=W-padL-(i+1)*bw+gap/2;let y=padT+ih;const w=Math.max(1,bw-gap);
+  G.forEach(g=>{const v=(o.h[g[0]]||0)/60;if(!v)return;const hh=v/top*ih;y-=hh;h+=`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(0,hh-(hh>3?1.5:0))}" fill="var(--${g[2]})" rx="${Math.min(2,w/3)}"/>`});
+  h+=`<rect x="${x-gap/2}" y="${padT}" width="${bw}" height="${ih}" fill="transparent" data-i="${i}"/>`;
+  if(i%every===0)h+=`<text x="${x+w/2}" y="${H-6}" font-size="12" text-anchor="middle" fill="var(--mute)">${lbl(o.b)}</text>`});
+ s.innerHTML=h;s.onpointermove=e=>{const t=e.target.dataset.i;if(t===undefined){tip.hidden=true;return}const o=data[+t];
+  tip.textContent=lbl(o.b)+'\n'+G.filter(g=>o.h[g[0]]).map(g=>g[1].split(' (')[0]+': '+hm(o.h[g[0]])).join('\n');tip.hidden=false;tip.style.top=(e.clientY-20-tip.offsetHeight)+'px';tip.style.left=Math.max(8,Math.min(innerWidth-240,e.clientX-110))+'px'};
+ s.onpointerleave=()=>tip.hidden=true}
+
+function line(el,data){const s=el.querySelector('svg');const W=el.clientWidth,H=el.clientHeight;const padL=30,padB=24,padT=10;const iw=W-padL-10,ih=H-padB-padT;
+ const pts=data.map((o,i)=>({i,v:o.lc?o.lm/o.lc:null,o})).filter(p=>p.v!==null);if(!pts.length){s.innerHTML='';return}
+ const max=Math.ceil(Math.max(...pts.map(p=>p.v))/10)*10+10;const n=Math.max(1,data.length-1);const X=i=>W-padL-(data.length===1?iw/2:i/n*iw),Y=v=>padT+ih-v/max*ih;let h='';
+ for(let v=0;v<=max;v+=max>60?20:10)h+=`<line x1="10" x2="${W-padL}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${W-padL+5}" y="${Y(v)+4}" font-size="12" fill="var(--mute)">${v}</text>`;
+ h+=`<polyline fill="none" stroke="var(--c1)" stroke-width="2" stroke-linejoin="round" points="${pts.map(p=>X(p.i)+','+Y(p.v)).join(' ')}"/>`;
+ const last=pts[pts.length-1];h+=`<circle cx="${X(last.i)}" cy="${Y(last.v)}" r="4" fill="var(--c1)" stroke="var(--card)" stroke-width="2"/><text x="${X(last.i)+8}" y="${Y(last.v)-10}" font-size="13" font-weight="700" fill="var(--ink)" text-anchor="start">${Math.round(last.v)}</text>`;
+ pts.forEach(p=>h+=`<circle cx="${X(p.i)}" cy="${Y(p.v)}" r="10" fill="transparent" data-i="${p.i}"/>`);
+ s.innerHTML=h;s.onpointermove=e=>{const t=e.target.dataset.i;if(t===undefined){tip.hidden=true;return}const o=data[+t];tip.textContent=lbl(o.b)+'\n'+o.lc+' העמסות, ממוצע '+Math.round(o.lm/o.lc)+" דק'";tip.hidden=false;tip.style.top=(e.clientY-56)+'px';tip.style.left=Math.max(8,Math.min(innerWidth-240,e.clientX-110))+'px'};s.onpointerleave=()=>tip.hidden=true}
+
+const rows=(el,obj,fmt,val)=>{const e=Object.entries(obj).sort((a,b)=>val(b[1])-val(a[1])).slice(0,8);const m=Math.max(1,...e.map(x=>val(x[1])));
+ $(el).innerHTML=e.length?e.map(([k,v])=>`<div><span>${esc(k)}</span><span class="bar" style="width:${val(v)/m*100}%"></span><em>${fmt(v)}</em></div>`).join(''):'<p class="sub">אין עדיין נתונים בתקופה הזו.</p>'};
+
+let C;const tip=$('#tip');
+function render(){C=calc();const{R,B}=C;
+ $('#per').innerHTML=P.map(([d,n])=>`<button type="button" data-d="${d}" aria-pressed="${!RF&&d===days}">${n}</button>`).join('');
+ $('#range').textContent=R.length?`${R.length} ימי עבודה · ${new Date(R[0].date+'T12:00').toLocaleDateString('he-IL')} עד ${new Date(R[R.length-1].date+'T12:00').toLocaleDateString('he-IL')}`:'אין דוחות בתקופה הזו.';
+ $('#bucketLbl').textContent=days<=30?'לפי יום':days<=90?'לפי שבוע':'לפי חודש';
+ const avg=R.length?C.rec/R.length:0;
+ $('#figs').innerHTML=`<div class="fg"><b>${hm(avg)}</b><span>שעות רשומות ביום בממוצע</span></div><div class="fg"><b>${C.loads}</b><span>העמסות</span></div><div class="fg"><b>${C.loads?Math.round(C.loadMin/C.loads):0} דק'</b><span>זמן ממוצע להעמסה</span></div><div class="fg"><b>${hm(C.gap)}</b><span>שעות שלא נרשמו</span></div>`;
+ $('#lg').innerHTML=G.map(g=>`<span><i style="background:var(--${g[2]})"></i>${g[1]}</span>`).join('');
+ drawAll();
+ rows('#ppl',C.ppl,v=>hm(v),v=>v);rows('#drv',C.drv,v=>v[0]+' · '+Math.round(v[1]/v[0])+" דק'",v=>v[0]);rows('#buy',C.buy,v=>v[0]+' · '+hm(v[1]),v=>v[1]);
+ $('#tbl').innerHTML=`<table><thead><tr><th>תקופה</th>${G.map(g=>`<th class="n">${g[1].split(' (')[0]}</th>`).join('')}<th class="n">העמסות</th></tr></thead><tbody>${B.map(o=>`<tr><td>${lbl(o.b)}</td>${G.map(g=>`<td class="n">${hm(o.h[g[0]]||0)}</td>`).join('')}<td class="n">${o.lc}</td></tr>`).join('')}</tbody></table>`}
+function drawAll(){if(C){bars($('#c1'),C.B);line($('#c2'),C.B)}}
+const ro=new ResizeObserver(drawAll);ro.observe($('#c1'));ro.observe($('#c2'));
+$('#per').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){days=+b.dataset.d;RF=RT='';render()}});
+$('#go').addEventListener('click',()=>{const a=$('#df').value,z=$('#dt').value;if(!a)return;RF=a;RT=z||iso(new Date());days=Math.max(1,Math.round((new Date(RT)-new Date(RF))/864e5));render()});
+const fail=m=>{$('#range').textContent=m};
+if(typeof google!=='undefined'&&google.script){google.script.url.getLocation(loc=>google.script.run.withSuccessHandler(d=>{ALL=d;render()}).withFailureHandler(e=>fail('אין גישה: '+e.message)).getReports(4000,loc.parameter.k||''))}
+else{$('#demo').hidden=false;ALL=demoData();render()}
+}
+</script>
+</body>
+</html>

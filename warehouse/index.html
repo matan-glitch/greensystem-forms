@@ -58,6 +58,7 @@ dialog::backdrop{background:#0008}
 .demo{font-size:13px;color:var(--mute);background:var(--soft);border-radius:8px;padding:6px 10px;margin:0 0 12px}
 .wk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.wk>input[type=text]{grid-column:1/-1}.wk>button{padding:0}
 @media(prefers-reduced-motion:no-preference){.meter i{transition:width .4s}}
+.stepper{display:flex;gap:8px;align-items:center}.stepper input{flex:1;text-align:center}.stepper .chip{min-width:52px;font-size:22px;font-weight:700}
 </style>
 </head>
 <body>
@@ -116,18 +117,18 @@ dialog::backdrop{background:#0008}
 {
 const PHONE='972548326321';
 const T=[
- {k:'load',i:'🚚',n:'העמסה',who:'איזה נהג / חברה?',what:true,qty:true,by:true},
+ {k:'load',i:'🚚',n:'העמסה',who:'לאיזו חברה? (חובה)',drv:true,what:true,qty:true,by:true},
  {k:'trader',i:'🤝',n:'קונה מתכות',who:'איזה קונה?',line:'מה קנה? משפט אחד (למשל: מערכות ומצברים)'},
  {k:'recv',i:'📥',n:'קבלת סחורה',who:'מאיזה ספק?',what:true,qty:true},
- {k:'pallet',i:'🧱',n:'משטחי ייצור',what:true,qty:true,qn:'כמה משטחים?'},
- {k:'sort',i:'🔍',n:'סלקציה',what:true,qty:true},
+ {k:'pallet',i:'🧱',n:'משטחי ייצוא',what:true,pal:true},
+ {k:'sort',i:'🔍',n:'סלקציה',what:true,qty:true,bat:true},
  {k:'tidy',i:'🧹',n:'סידור מחסן',who:'איפה? (לא חובה)'},
  {k:'fix',i:'🔧',n:'תקלה / תחזוקה',who:'מה התקלקל?'},
  {k:'break',i:'☕',n:'הפסקה'},
  {k:'wait',i:'⏳',n:'המתנה / אין עבודה',who:'למה? (לא חובה)'},
  {k:'other',i:'✍️',n:'אחר',who:'מה עשית?',req:true}
 ];
-const MAT=['קורנס','סחורה חדשה','נחושת','אלומיניום','ברזל','פלסטיק','קרטון'];
+const MAT=['מצברים','קורנס','סחורה חדשה','נחושת','אלומיניום','ברזל','פלסטיק','קרטון'];
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -171,8 +172,8 @@ function renderWorkers(){
 }
 function renderActs(){
  if(!D.acts.length){$('#acts').innerHTML='<p class="sub">עוד לא נרשמה פעולה. לחץ על אחת הפעולות למעלה.</p>';return}
- $('#acts').innerHTML=D.acts.map((a,i)=>{const t=type(a.k);const det=[a.what,a.qty,a.by&&('העמיס: '+a.by)].filter(Boolean).map(esc).join(' · ');
-  return `<div class="act"><span class="ic">${t.i}</span><div class="t">${span(a)?'<div class="when"><bdi>'+esc(span(a))+'</bdi></div>':''}<strong>${esc(t.n)}${a.who?' – '+esc(a.who):''}</strong>${det?`<div>${det}</div>`:''}<div>${esc(a.ppl.join(', '))}${a.note?' · '+esc(a.note):''}</div></div><span class="min">${dur(a.min)}</span><span class="ops"><button type="button" class="ghost" data-edit="${i}">עריכה</button><button type="button" class="del" data-del="${i}" aria-label="מחיקה">🗑</button></span></div>`}).join('');
+ $('#acts').innerHTML=D.acts.map((a,i)=>{const t=type(a.k);const det=[a.k==='load'&&a.drv?'':a.what,a.qty,a.by&&('העמיס: '+a.by)].filter(Boolean).map(esc).join(' · ');
+  return `<div class="act"><span class="ic">${t.i}</span><div class="t">${span(a)?'<div class="when"><bdi>'+esc(span(a))+'</bdi></div>':''}<strong>${a.k==='load'&&a.drv?esc(`העמסה: ${a.what||''} ל${a.who} · נהג ${a.drv}`):esc(t.n)+(a.who?' – '+esc(a.who):'')}</strong>${det?`<div>${det}</div>`:''}<div>${esc(a.ppl.join(', '))}${a.note?' · '+esc(a.note):''}</div></div><span class="min">${dur(a.min)}</span><span class="ops"><button type="button" class="ghost" data-edit="${i}">עריכה</button><button type="button" class="del" data-del="${i}" aria-label="מחיקה">🗑</button></span></div>`}).join('');
 }
 function cover(){const a0=tm(D.from),b0=tm(D.to);const iv=D.acts.filter(a=>a.s&&a.e).map(a=>[Math.max(a0,tm(a.s)),Math.min(b0,tm(a.e))]).filter(x=>x[1]>x[0]).sort((x,y)=>x[0]-y[0]);
  let cov=0,cur=a0;const gaps=[];iv.forEach(([x,y])=>{if(x>cur)gaps.push([cur,x]);if(y>cur){cov+=y-Math.max(x,cur);cur=y}});if(b0>cur)gaps.push([cur,b0]);
@@ -203,7 +204,7 @@ function report(){
  D.workers.filter(w=>w.name).forEach(w=>L.push(`👷 ${w.name} ${w.from}-${w.to}`));
  T.forEach(t=>{const list=D.acts.filter(a=>a.k===t.k);if(!list.length)return;
   L.push('',`${t.i} ${t.n} (${list.length}, ${hm(list.reduce((x,a)=>x+a.min,0))})`);
-  list.forEach(a=>L.push('• '+[span(a),a.who,a.what,a.qty,a.by&&('העמיס: '+a.by),dur(a.min),a.note].filter(Boolean).join(', ')))});
+  list.forEach(a=>L.push('• '+[span(a),a.who,a.drv&&('נהג '+a.drv),a.what,a.qty,a.by&&('העמיס: '+a.by),dur(a.min),a.note].filter(Boolean).join(', ')))});
  L.push('',`⏱ רשום ${hm(s.mine)} מתוך ${hm(s.shift)}`);
  if(s.left>15)L.push(`❓ לא רשום ${hm(s.left)}: ${D.gap||'לא הוסבר'}`);
  L.push('👥 '+Object.entries(s.byP).map(([p,m])=>p+' '+hm(m)).join(' | '));
@@ -222,34 +223,47 @@ $('#types').innerHTML=T.map(t=>`<button type="button" data-type="${t.k}"><b>${t.
 
 let cur=null,editIdx=-1,lastDel=null,undoTimer=0;
 function openDlg(k,idx){
- const t=type(k);editIdx=idx;cur=idx>=0?JSON.parse(JSON.stringify(D.acts[idx])):{k,who:'',what:'',qty:'',by:t.by?'אנחנו':'',min:0,ppl:[],note:'',s:lastEnd(),e:''};
+ const t=type(k);editIdx=idx;cur=idx>=0?JSON.parse(JSON.stringify(D.acts[idx])):{k,who:'',drv:'',what:t.bat?'מצברים':'',qty:'',by:t.by?'אנחנו':'',min:0,ppl:[],note:'',s:lastEnd(),e:''};
  const names=(M.names[k]||[]);const mats=[...new Set([...(M.mats||[]),...MAT])];
  $('#f').innerHTML=`<h2><span>${t.i}</span>${esc(t.n)}</h2>`+
   (t.who?`<label for="fwho">${esc(t.who)}</label><input id="fwho" type="text" list="dlw" value="${esc(cur.who)}"><datalist id="dlw">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>${names.length?`<div class="chips" style="margin-top:6px">${names.slice(0,6).map(n=>`<button type="button" class="chip" data-pick="fwho">${esc(n)}</button>`).join('')}</div>`:''}`:'')+
+  (t.drv?`<label for="fdrv">איזה נהג? (חובה, שם קצר)</label><input id="fdrv" type="text" list="dldrv" maxlength="30" value="${esc(cur.drv||'')}"><datalist id="dldrv">${(M.drv||[]).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>${(M.drv||[]).length?`<div class="chips" style="margin-top:6px">${M.drv.slice(0,6).map(n=>`<button type="button" class="chip" data-pick="fdrv">${esc(n)}</button>`).join('')}</div>`:''}`:'')+
   (t.what?`<label>מה?</label><div class="chips">${mats.map(m=>`<button type="button" class="chip" data-mat aria-pressed="${cur.what===m}">${esc(m)}</button>`).join('')}</div><input id="fwhat" type="text" value="${esc(cur.what)}" placeholder="או לכתוב" style="margin-top:6px" aria-label="חומר">`:'')+
   (t.line?`<label for="fwhat">${esc(t.line)}</label><input id="fwhat" type="text" maxlength="120" value="${esc(cur.what)}">`:'')+
-  (t.qty?`<label for="fqty">${esc(t.qn||'כמה? (לא חובה)')}</label><input id="fqty" type="text" inputmode="${t.qn?'numeric':'text'}" value="${esc(cur.qty)}" placeholder="משטחים / טון / שקים">`:'')+
+  (t.pal?`<label for="fpal">כמה משטחי ייצוא בנית? (חובה, אפשר חצי)</label><div class="stepper"><button type="button" class="chip" data-step="-0.5" aria-label="פחות חצי">−</button><input id="fpal" type="number" inputmode="decimal" step="0.5" min="0" value="${cur.pal??''}" placeholder="למשל 2.5"><button type="button" class="chip" data-step="0.5" aria-label="עוד חצי">+</button></div>`:'')+
+  (t.bat?`<div id="batbox" ${cur.what==='מצברים'?'':'hidden'}><label for="fbn">כמה מצברים עברו סלקציה? (חובה)</label><input id="fbn" type="number" inputmode="numeric" min="0" step="1" value="${cur.bat?cur.bat.n:''}"><div class="row"><div><label for="fbc">מתוכם לטעינה (הערכה)</label><input id="fbc" type="number" inputmode="numeric" min="0" step="1" value="${cur.bat?cur.bat.chg:''}"></div><div><label for="fbo">מתוכם תקינים (הערכה)</label><input id="fbo" type="number" inputmode="numeric" min="0" step="1" value="${cur.bat?cur.bat.ok:''}"></div></div><p class="sub" id="fbr" style="margin:6px 0 0"></p></div>`:'')+
+  (t.qty?`<div id="qtybox" ${t.bat&&cur.what==='מצברים'?'hidden':''}><label for="fqty">${esc(t.qn||'כמה? (לא חובה)')}</label><input id="fqty" type="text" inputmode="${t.qn?'numeric':'text'}" value="${esc(t.bat&&cur.bat?'':cur.qty)}" placeholder="משטחים / טון / שקים"></div>`:'')+
   (t.by?`<label>מי העמיס?</label><div class="chips">${['אנחנו','הנהג לבד','ביחד'].map(b=>`<button type="button" class="chip" data-by aria-pressed="${cur.by===b}">${b}</button>`).join('')}</div>`:'')+
   `<label>מתי? (חובה)</label><div class="row"><div><label for="fs">משעה</label><input id="fs" type="time" value="${esc(cur.s||'')}"></div><div><label for="fe">עד שעה</label><input id="fe" type="time" value="${esc(cur.e||'')}"></div></div><p class="sub" id="fdur" style="margin:6px 0 0">${cur.s&&cur.e&&tm(cur.e)>tm(cur.s)?'משך: '+dur(tm(cur.e)-tm(cur.s)):''}</p>`+
   `<label>מי עבד על זה? (לסמן כל מי שעבד)</label><div class="chips">${people().map(p=>`<button type="button" class="chip" data-ppl aria-pressed="${cur.ppl.includes(p)}">${esc(p)}</button>`).join('')}</div>`+
   `<label for="fnote">הערה (לא חובה)</label><input id="fnote" type="text" value="${esc(cur.note)}">`+
   `<p class="warn" id="ferr" hidden></p><div class="row" style="margin-top:14px">${idx>=0?'<button type="button" id="fdel">מחיקה</button>':''}<button type="button" id="fcancel">ביטול</button><button type="submit" class="pri">שמירה</button></div>`;
- $('#dlg').showModal();
+ $('#dlg').showModal();batRest();
 }
+function batToggle(){const bx=$('#batbox');if(!bx)return;const on=$('#fwhat').value.trim()==='מצברים';bx.hidden=!on;const q=$('#qtybox');if(q)q.hidden=on;batRest()}
+function batRest(){const r=$('#fbr');if(!r)return;const n=parseInt($('#fbn').value),c=parseInt($('#fbc').value)||0,o=parseInt($('#fbo').value)||0;r.textContent=n>0?(c+o>n?'לטעינה ועוד תקינים יותר מהסך הכול':`השאר: ${n-c-o} לא תקינים`):''}
+$('#f').addEventListener('input',e=>{$('#ferr').hidden=true;if(e.target.id==='fwhat')batToggle();if(/^fb[nco]$/.test(e.target.id))batRest()});
 $('#f').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.pick){$('#'+b.dataset.pick).value=b.textContent}
- if(b.hasAttribute('data-mat')){$('#fwhat').value=b.textContent;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ if(b.dataset.step){const x=$('#fpal');x.value=Math.max(0,(parseFloat(x.value)||0)+ +b.dataset.step)}
+ if(b.hasAttribute('data-mat')){$('#fwhat').value=b.textContent;batToggle();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}
  if(b.hasAttribute('data-by')){cur.by=b.textContent;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}
  if(b.hasAttribute('data-ppl')){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')}
  if(b.id==='fcancel')$('#dlg').close();
  if(b.id==='fdel'){D.acts.splice(editIdx,1);$('#dlg').close();persist()}
 });
 $('#f').addEventListener('submit',e=>{e.preventDefault();const t=type(cur.k);const v=id=>($('#'+id)?.value||'').trim();
- cur.who=v('fwho');cur.what=v('fwhat');cur.qty=v('fqty');cur.note=v('fnote');cur.s=v('fs');cur.e=v('fe');const sp=cur.s&&cur.e?tm(cur.e)-tm(cur.s):0;cur.min=sp>0?sp:0;
+ cur.who=v('fwho');if(t.drv)cur.drv=v('fdrv');cur.what=v('fwhat');cur.qty=v('fqty');cur.note=v('fnote');cur.s=v('fs');cur.e=v('fe');const sp=cur.s&&cur.e?tm(cur.e)-tm(cur.s):0;cur.min=sp>0?sp:0;
+ let xerr='';if(t.pal){const n=parseFloat(v('fpal'));if(!(n>0)||Math.round(n*2)!==n*2)xerr='כמה משטחי ייצוא בנית? מספר שלם או חצי, למשל 2 או 2.5';else{cur.pal=n;cur.qty=n+' משטחים'}}
+ if(t.bat){if(cur.what==='מצברים'){const n=parseInt(v('fbn')),c=parseInt(v('fbc')),o=parseInt(v('fbo'));
+  if(!(n>0))xerr='כמה מצברים עברו סלקציה?';else if(isNaN(c)||isNaN(o))xerr='כמה מהם לטעינה וכמה תקינים? הערכה מספיקה, גם 0';else if(c<0||o<0||c+o>n)xerr=`לטעינה (${c}) ועוד תקינים (${o}) לא יכולים להיות יותר מ-${n} מצברים`;
+  else{cur.bat={n,chg:c,ok:o};cur.qty=`${n} מצברים: ${c} לטעינה, ${o} תקינים, ${n-c-o} לא תקינים`}}else delete cur.bat}
  cur.ppl=[...$('#f').querySelectorAll('[data-ppl][aria-pressed=true]')].map(b=>b.textContent);
- const err=!cur.s||!cur.e?'מאיזו שעה עד איזו שעה?':sp<=0?'שעת הסיום צריכה להיות אחרי ההתחלה':t.line&&!cur.what?'מה קנה?':t.req&&!cur.who?'מה עשית?':!cur.ppl.length?'מי עבד על זה?':'';
+ let err=t.drv&&!cur.who?'לאיזו חברה העמסנו?':t.drv&&!cur.drv?'איזה נהג? מספיק שם קצר':t.drv&&!cur.what?'מה העמסנו? לבחור או לכתוב':!cur.s||!cur.e?'מאיזו שעה עד איזו שעה?':sp<=0?'שעת הסיום צריכה להיות אחרי ההתחלה':t.line&&!cur.what?'מה קנה?':t.req&&!cur.who?'מה עשית?':!cur.ppl.length?'מי עבד על זה?':'';
+ if(!err&&xerr)err=xerr;
  if(err){$('#ferr').textContent=err;$('#ferr').hidden=false;return}
  const cl=clash(cur,editIdx);if(cl.length){$('#ferr').innerHTML=cl.join('<br>')+'<br>לתקן את השעות, או להוריד את הסימון של מי שלא עבד על זה.';$('#ferr').hidden=false;return}
+ if(cur.drv){M.drv=[cur.drv,...(M.drv||[]).filter(x=>x!==cur.drv)].slice(0,8)}
  if(cur.who){const n=M.names[cur.k]=(M.names[cur.k]||[]).filter(x=>x!==cur.who);n.unshift(cur.who)}
  if(cur.what&&!MAT.includes(cur.what)){M.mats=[cur.what,...(M.mats||[]).filter(x=>x!==cur.what)].slice(0,8)}
  save(MEM,M);if(editIdx>=0)D.acts[editIdx]=cur;else D.acts.push(cur);D.acts.sort((a,b)=>(a.s||'99').localeCompare(b.s||'99'));$('#dlg').close();persist();
