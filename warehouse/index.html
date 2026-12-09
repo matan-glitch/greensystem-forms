@@ -175,9 +175,9 @@ function renderActs(){
  $('#acts').innerHTML=D.acts.map((a,i)=>{const t=type(a.k);const det=[a.k==='load'&&a.drv?'':a.what,a.qty,a.by&&('העמיס: '+a.by)].filter(Boolean).map(esc).join(' · ');
   return `<div class="act"><span class="ic">${t.i}</span><div class="t">${span(a)?'<div class="when"><bdi>'+esc(span(a))+'</bdi></div>':''}<strong>${a.k==='load'&&a.drv?esc(`העמסה: ${a.what||''} ל${a.who} · נהג ${a.drv}`):esc(t.n)+(a.who?' – '+esc(a.who):'')}</strong>${det?`<div>${det}</div>`:''}<div>${esc(a.ppl.join(', '))}${a.note?' · '+esc(a.note):''}</div></div><span class="min">${dur(a.min)}</span><span class="ops"><button type="button" class="ghost" data-edit="${i}">עריכה</button><button type="button" class="del" data-del="${i}" aria-label="מחיקה">🗑</button></span></div>`}).join('');
 }
-function cover(){const a0=tm(D.from),b0=tm(D.to);const iv=D.acts.filter(a=>a.s&&a.e).map(a=>[Math.max(a0,tm(a.s)),Math.min(b0,tm(a.e))]).filter(x=>x[1]>x[0]).sort((x,y)=>x[0]-y[0]);
+function cover(p){const[f0,f1]=p?hoursOf(p):[D.from,D.to];const a0=tm(f0),b0=tm(f1);const iv=D.acts.filter(a=>a.s&&a.e&&(!p||a.ppl.includes(p))).map(a=>[Math.max(a0,tm(a.s)),Math.min(b0,tm(a.e))]).filter(x=>x[1]>x[0]).sort((x,y)=>x[0]-y[0]);
  let cov=0,cur=a0;const gaps=[];iv.forEach(([x,y])=>{if(x>cur)gaps.push([cur,x]);if(y>cur){cov+=y-Math.max(x,cur);cur=y}});if(b0>cur)gaps.push([cur,b0]);
- const shift=Math.max(0,b0-a0);return{shift,cov,pct:shift?cov/shift*100:0,need:Math.ceil(shift*.8),gaps:gaps.filter(g=>g[1]-g[0]>=5)}}
+ const shift=Math.max(0,b0-a0);return{shift,cov,pct:shift?cov/shift*100:0,need:shift,gaps}}
 const t2s=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
 function hoursOf(p){const w=D.workers.find(x=>x.name===p);return w?[w.from,w.to]:[D.from,D.to]}
 function clash(a,skip){const out=[];a.ppl.forEach(p=>{const[h0,h1]=hoursOf(p);if(tm(a.s)<tm(h0)||tm(a.e)>tm(h1))out.push(`${p} עובד היום רק <bdi>${h0}-${h1}</bdi>, והפעולה רשומה <bdi>${a.s}-${a.e}</bdi>.`);
@@ -192,9 +192,10 @@ function renderSum(){
  const s=stats();const pct=s.shift>0?Math.min(100,s.mine/s.shift*100):0;
  const rows=Object.entries(s.byType).sort((a,b)=>b[1]-a[1]).map(([k,m])=>`<tr><td>${type(k).i} ${esc(type(k).n)}</td><td>${hm(m)}</td></tr>`).join('');
  const prow=Object.entries(s.byP).map(([p,m])=>`<tr><td>${esc(p)}</td><td>${hm(m)}</td></tr>`).join('');
- const c=cover();const ok=c.cov>=c.need;$('#sum').innerHTML=`<div class="big">${hm(c.cov)} <small style="font-size:18px;font-weight:500">מתוך ${hm(c.shift)} שעות מוסברות</small></div><div class="meter"><i style="width:${Math.min(100,c.pct)}%"></i></div>`+
-  (c.cov>=c.shift-5?`<p class="sub">כל המשמרת רשומה ✓</p>`:ok?`<p class="sub">${Math.floor(c.pct)}% מוסבר ✓ אפשר לשלוח. נשארו ${hm(c.shift-c.cov)} שעות לא רשומות.</p>`:`<p class="warn">${Math.floor(c.pct)}% מוסבר. צריך לפחות 80% (${hm(c.need)} שעות) כדי לשלוח. חסר ${hm(c.need-c.cov)}.</p>`)+
-  (s.mine>c.cov+15?`<p class="sub">עבודה במקביל נספרת פעם אחת.</p>`:'')+
+ const PS=people().map(p=>({p,c:cover(p)}));const c=cover();const ok=PS.every(x=>x.c.cov>=x.c.shift);$('#sum').innerHTML=`<div class="big">${hm(c.cov)} <small style="font-size:18px;font-weight:500">מתוך ${hm(c.shift)} שעות מוסברות</small></div><div class="meter"><i style="width:${Math.min(100,c.pct)}%"></i></div>`+
+  `<table><tbody>${PS.map(x=>`<tr><td>${esc(x.p)} <small class="sub"><bdi>${esc(hoursOf(x.p).join('-'))}</bdi></small></td><td>${x.c.cov>=x.c.shift?'✓ 100%':`<span class="warn" style="margin:0">${Math.floor(x.c.pct)}% · חסר ${hm(x.c.shift-x.c.cov)}</span>`}</td></tr>`).join('')}</tbody></table>`+
+  (ok?`<p class="sub">כל השעות של כולם רשומות ✓ אפשר לשלוח.</p>`:`<p class="warn">כדי לשלוח, כל עובד צריך 100% מהשעות שלו רשומות בפעולות (כולל הפסקה והמתנה).</p>`)+
+  (s.mine>c.cov+15?`<p class="sub">עבודה במקביל של כמה אנשים נספרת פעם אחת בסך הכול.</p>`:'')+
   `<table><tbody>${rows}</tbody></table><h2 style="margin-top:14px">לפי עובד</h2><table><tbody>${prow}</tbody></table>`;
  $('#gap').closest('section').querySelector('label[for=gap]').hidden=$('#gap').hidden=!(c.shift-c.cov>15);
 }
@@ -281,7 +282,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('#submit').addEventListener('click',e=>{const miss=!D.keeper?'צריך למלא שם ושם משפחה של המחסנאי למעלה':!D.acts.length?'עוד לא נרשמה אף פעולה':'';if(miss){e.preventDefault();$('#need').textContent=miss;$('#need').hidden=false;if(!D.keeper)$('#keeper').focus();return}
  const bad=[];D.acts.forEach((a,i)=>{if(!a.s||!a.e)return;clash(a,i).forEach(m=>bad.push(`<li><b>${type(a.k).n} <bdi>${a.s}-${a.e}</bdi>:</b> ${m}</li>`))});
  if(bad.length){$('#ruleB').innerHTML=`<p>יש עובד שרשום על יותר שעות ממה שהיה בפועל:</p><ul>${[...new Set(bad)].join('')}</ul><p class="sub">מה לתקן: ללחוץ "עריכה" על הפעולה, לשנות את השעות או להוריד את הסימון של העובד. כל אדם יכול להיות רשום רק על פעולה אחת בכל רגע, ורק בתוך שעות העבודה שלו.</p>`;$('#rule').showModal();return}
- const c=cover();if(c.cov<c.need){$('#ruleB').innerHTML=`<p>המשמרת היום: <b><bdi>${esc(D.from)}-${esc(D.to)}</bdi></b> = ${hm(c.shift)} שעות.</p><p>כדי לשלוח, לפחות <b>80% מהמשמרת (${hm(c.need)} שעות)</b> צריכים להיות רשומים בפעולות: עבודה, הפסקה, המתנה או "אחר" עם הסבר.</p><p>כרגע רשום <b>${hm(c.cov)} (${Math.floor(c.pct)}%)</b>. חסר עוד <b>${hm(c.need-c.cov)} שעות</b>.</p><p>שעות שאין עליהן אף פעולה:</p><ul>${c.gaps.map(g=>`<li><bdi>${t2s(g[0])}-${t2s(g[1])}</bdi> (${hm(g[1]-g[0])})</li>`).join('')}</ul><p class="sub">מה לתקן: להוסיף פעולה לשעות האלה, או לתקן שעות של פעולה קיימת. אם שעות המשמרת למעלה לא נכונות, לתקן אותן.</p>`;$('#rule').showModal();return}
+ const lack=people().map(p=>({p,c:cover(p)})).filter(x=>x.c.cov<x.c.shift);
+ if(lack.length){$('#ruleB').innerHTML=`<p>כדי לשלוח, <b>כל עובד צריך 100% מהשעות שלו רשומות בפעולות</b>: עבודה, הפסקה, המתנה או "אחר" עם הסבר. אי אפשר להשאיר זמן לא מוסבר.</p>`+lack.map(x=>`<p style="margin-bottom:2px"><b>${esc(x.p)}</b>, שעות <bdi>${esc(hoursOf(x.p).join('-'))}</bdi>: רשום ${hm(x.c.cov)} מתוך ${hm(x.c.shift)}, חסר ${hm(x.c.shift-x.c.cov)}.</p><ul style="margin-top:0">${x.c.gaps.map(g=>`<li>אין פעולה <bdi>${t2s(g[0])}-${t2s(g[1])}</bdi> (${hm(g[1]-g[0])})</li>`).join('')}</ul>`).join('')+`<p class="sub">מה לתקן: להוסיף פעולה לשעות החסרות, או לתקן שעות של פעולה קיימת, ולסמן בה את העובד. אם שעות העבודה של מישהו לא נכונות, לתקן אותן למעלה.</p>`;$('#rule').showModal();return}
  submit()});
 $('#ruleX').addEventListener('click',()=>$('#rule').close());
 
