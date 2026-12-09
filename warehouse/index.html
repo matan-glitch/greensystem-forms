@@ -59,6 +59,11 @@ dialog::backdrop{background:#0008}
 .wk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.wk>input[type=text]{grid-column:1/-1}.wk>button{padding:0}
 @media(prefers-reduced-motion:no-preference){.meter i{transition:width .4s}}
 .stepper{display:flex;gap:8px;align-items:center}.stepper input{flex:1;text-align:center}.stepper .chip{min-width:52px;font-size:22px;font-weight:700}
+.pl{padding:10px 0;border-top:1px solid var(--line)}.plh{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.plh>span{margin-inline-start:auto;font-size:14px}
+.plane{position:relative;height:28px;background:var(--soft);border-radius:6px;margin-top:6px;overflow:hidden}.pb{position:absolute;top:0;bottom:0;border-inline:1px solid var(--card)}
+.pg{position:absolute;top:0;bottom:0;border:1.5px dashed #c0392b;border-radius:6px;background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(192,57,43,.12) 6px 12px);color:#c0392b;font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:0;min-width:0}
+.pax{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:2px}.gapc{color:#c0392b;border-color:#c0392b}
+.pre{position:sticky;top:0;z-index:2;background:#fff4d6;border:1px solid var(--y);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-weight:600;display:flex;gap:8px;align-items:center;justify-content:space-between}.pre[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -82,6 +87,7 @@ dialog::backdrop{background:#0008}
 
 <section class="card">
   <h2>מה עשיתם? לחץ על פעולה</h2>
+  <p id="pre" class="pre" hidden><span id="preT"></span> <button type="button" class="ghost" id="preX">ביטול</button></p>
   <div class="types" id="types"></div>
 </section>
 
@@ -173,7 +179,7 @@ function renderWorkers(){
 function renderActs(){
  if(!D.acts.length){$('#acts').innerHTML='<p class="sub">עוד לא נרשמה פעולה. לחץ על אחת הפעולות למעלה.</p>';return}
  $('#acts').innerHTML=D.acts.map((a,i)=>{const t=type(a.k);const det=[a.k==='load'&&a.drv?'':a.what,a.qty,a.by&&('העמיס: '+a.by)].filter(Boolean).map(esc).join(' · ');
-  return `<div class="act"><span class="ic">${t.i}</span><div class="t">${span(a)?'<div class="when"><bdi>'+esc(span(a))+'</bdi></div>':''}<strong>${a.k==='load'&&a.drv?esc(`העמסה: ${a.what||''} ל${a.who} · נהג ${a.drv}`):esc(t.n)+(a.who?' – '+esc(a.who):'')}</strong>${det?`<div>${det}</div>`:''}<div>${esc(a.ppl.join(', '))}${a.note?' · '+esc(a.note):''}</div></div><span class="min">${dur(a.min)}</span><span class="ops"><button type="button" class="ghost" data-edit="${i}">עריכה</button><button type="button" class="del" data-del="${i}" aria-label="מחיקה">🗑</button></span></div>`}).join('');
+  return `<div class="act"><span class="ic">${t.i}</span><div class="t">${span(a)?'<div class="when"><bdi>'+esc(span(a))+'</bdi></div>':''}<strong>${a.k==='load'&&a.drv?esc(`העמסה: ${a.what||''} ל${a.who} · ${a.drv}`):esc(t.n)+(a.who?' – '+esc(a.who):'')}</strong>${det?`<div>${det}</div>`:''}<div>${esc(a.ppl.join(', '))}${a.note?' · '+esc(a.note):''}</div></div><span class="min">${dur(a.min)}</span><span class="ops"><button type="button" class="ghost" data-edit="${i}">עריכה</button><button type="button" class="del" data-del="${i}" aria-label="מחיקה">🗑</button></span></div>`}).join('');
 }
 function cover(p){const[f0,f1]=p?hoursOf(p):[D.from,D.to];const a0=tm(f0),b0=tm(f1);const iv=D.acts.filter(a=>a.s&&a.e&&(!p||a.ppl.includes(p))).map(a=>[Math.max(a0,tm(a.s)),Math.min(b0,tm(a.e))]).filter(x=>x[1]>x[0]).sort((x,y)=>x[0]-y[0]);
  let cov=0,cur=a0;const gaps=[];iv.forEach(([x,y])=>{if(x>cur)gaps.push([cur,x]);if(y>cur){cov+=y-Math.max(x,cur);cur=y}});if(b0>cur)gaps.push([cur,b0]);
@@ -188,16 +194,22 @@ function stats(){
  D.acts.forEach(a=>{byType[a.k]=(byType[a.k]||0)+a.min;a.ppl.forEach(p=>byP[p]=(byP[p]||0)+a.min)});
  const mine=byP[keeper]||0;return{shift,keeper,byType,byP,mine,left:shift-mine};
 }
+const TCOL={load:'#257de0',trader:'#f47230',recv:'#00b894',pallet:'#f2a600',sort:'#ee7fac',tidy:'#008a17',fix:'#6a4ce2',break:'#a8a297',wait:'#a8a297',other:'#a8a297'};
+function personLane(p,c){const[h0,h1]=hoursOf(p);const a0=tm(h0),sp=Math.max(1,tm(h1)-a0);const pos=(x,y)=>`right:${(x-a0)/sp*100}%;width:${(y-x)/sp*100}%`;
+ const bl=D.acts.filter(a=>a.s&&a.e&&a.ppl.includes(p)).map(a=>{const x=Math.max(a0,tm(a.s)),y=Math.min(tm(h1),tm(a.e));return y>x?`<span class="pb" style="${pos(x,y)};background:${TCOL[a.k]||'#a8a297'}" title="${esc(a.s+'-'+a.e+' '+type(a.k).n)}"></span>`:''}).join('');
+ const gp=c.gaps.map(g=>`<button type="button" class="pg" style="${pos(g[0],g[1])}" data-gs="${t2s(g[0])}" data-ge="${t2s(g[1])}" data-gp="${esc(p)}" aria-label="להוסיף פעולה ל${esc(p)} ${t2s(g[0])}-${t2s(g[1])}">${g[1]-g[0]>=60?'חסר':''}</button>`).join('');
+ const chips=c.gaps.map(g=>`<button type="button" class="chip gapc" data-gs="${t2s(g[0])}" data-ge="${t2s(g[1])}" data-gp="${esc(p)}">+ <bdi>${t2s(g[0])}-${t2s(g[1])}</bdi></button>`).join('');
+ return `<div class="pl"><div class="plh"><b>${esc(p)}</b> <small class="sub"><bdi>${esc(h0)}-${esc(h1)}</bdi></small><span>${c.cov>=c.shift?'✓ 100%':`<span class="warn" style="margin:0">${Math.floor(c.pct)}% · חסר ${hm(c.shift-c.cov)}</span>`}</span></div><div class="plane">${bl}${gp}</div><div class="pax"><bdi>${esc(h0)}</bdi><bdi>${esc(h1)}</bdi></div>${chips?`<div class="chips" style="margin-top:4px">${chips}</div>`:''}</div>`}
 function renderSum(){
  const s=stats();const pct=s.shift>0?Math.min(100,s.mine/s.shift*100):0;
  const rows=Object.entries(s.byType).sort((a,b)=>b[1]-a[1]).map(([k,m])=>`<tr><td>${type(k).i} ${esc(type(k).n)}</td><td>${hm(m)}</td></tr>`).join('');
  const prow=Object.entries(s.byP).map(([p,m])=>`<tr><td>${esc(p)}</td><td>${hm(m)}</td></tr>`).join('');
  const PS=people().map(p=>({p,c:cover(p)}));const c=cover();const ok=PS.every(x=>x.c.cov>=x.c.shift);$('#sum').innerHTML=`<div class="big">${hm(c.cov)} <small style="font-size:18px;font-weight:500">מתוך ${hm(c.shift)} שעות מוסברות</small></div><div class="meter"><i style="width:${Math.min(100,c.pct)}%"></i></div>`+
-  `<table><tbody>${PS.map(x=>`<tr><td>${esc(x.p)} <small class="sub"><bdi>${esc(hoursOf(x.p).join('-'))}</bdi></small></td><td>${x.c.cov>=x.c.shift?'✓ 100%':`<span class="warn" style="margin:0">${Math.floor(x.c.pct)}% · חסר ${hm(x.c.shift-x.c.cov)}</span>`}</td></tr>`).join('')}</tbody></table>`+
+  PS.map(x=>personLane(x.p,x.c)).join('')+
   (ok?`<p class="sub">כל השעות של כולם רשומות ✓ אפשר לשלוח.</p>`:`<p class="warn">כדי לשלוח, כל עובד צריך 100% מהשעות שלו רשומות בפעולות (כולל הפסקה והמתנה).</p>`)+
   (s.mine>c.cov+15?`<p class="sub">עבודה במקביל של כמה אנשים נספרת פעם אחת בסך הכול.</p>`:'')+
   `<table><tbody>${rows}</tbody></table><h2 style="margin-top:14px">לפי עובד</h2><table><tbody>${prow}</tbody></table>`;
- $('#gap').closest('section').querySelector('label[for=gap]').hidden=$('#gap').hidden=!(c.shift-c.cov>15);
+ $('#gap').closest('section').querySelector('label[for=gap]').hidden=$('#gap').hidden=true;
 }
 function report(){
  const s=stats();const d=new Date();const L=[];
@@ -205,7 +217,7 @@ function report(){
  D.workers.filter(w=>w.name).forEach(w=>L.push(`👷 ${w.name} ${w.from}-${w.to}`));
  T.forEach(t=>{const list=D.acts.filter(a=>a.k===t.k);if(!list.length)return;
   L.push('',`${t.i} ${t.n} (${list.length}, ${hm(list.reduce((x,a)=>x+a.min,0))})`);
-  list.forEach(a=>L.push('• '+[span(a),a.who,a.drv&&('נהג '+a.drv),a.what,a.qty,a.by&&('העמיס: '+a.by),dur(a.min),a.note].filter(Boolean).join(', ')))});
+  list.forEach(a=>L.push('• '+[span(a),a.who,a.drv&&('מטעמם: '+a.drv),a.what,a.qty,a.by&&('העמיס: '+a.by),dur(a.min),a.note].filter(Boolean).join(', ')))});
  L.push('',`⏱ רשום ${hm(s.mine)} מתוך ${hm(s.shift)}`);
  if(s.left>15)L.push(`❓ לא רשום ${hm(s.left)}: ${D.gap||'לא הוסבר'}`);
  L.push('👥 '+Object.entries(s.byP).map(([p,m])=>p+' '+hm(m)).join(' | '));
@@ -222,13 +234,13 @@ function render(){
 if(!LIVE)$('#pv').hidden=false;if(GH)document.querySelectorAll('[href="trends.html"]').forEach(a=>a.remove());
 $('#types').innerHTML=T.map(t=>`<button type="button" data-type="${t.k}"><b>${t.i}</b>${esc(t.n)}</button>`).join('');
 
-let cur=null,editIdx=-1,lastDel=null,undoTimer=0;
+let PRE=null,cur=null,editIdx=-1,lastDel=null,undoTimer=0;
 function openDlg(k,idx){
- const t=type(k);editIdx=idx;cur=idx>=0?JSON.parse(JSON.stringify(D.acts[idx])):{k,who:'',drv:'',what:t.bat?'מצברים':'',qty:'',by:t.by?'אנחנו':'',min:0,ppl:[],note:'',s:lastEnd(),e:''};
+ const t=type(k);editIdx=idx;cur=idx>=0?JSON.parse(JSON.stringify(D.acts[idx])):{k,who:'',drv:'',what:t.bat?'מצברים':'',qty:'',by:t.by?'אנחנו':'',min:0,ppl:PRE?[PRE.p]:[],note:'',s:PRE?PRE.s:lastEnd(),e:PRE?PRE.e:''};
  const names=(M.names[k]||[]);const mats=[...new Set([...(M.mats||[]),...MAT])];
  $('#f').innerHTML=`<h2><span>${t.i}</span>${esc(t.n)}</h2>`+
   (t.who?`<label for="fwho">${esc(t.who)}</label><input id="fwho" type="text" list="dlw" value="${esc(cur.who)}"><datalist id="dlw">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>${names.length?`<div class="chips" style="margin-top:6px">${names.slice(0,6).map(n=>`<button type="button" class="chip" data-pick="fwho">${esc(n)}</button>`).join('')}</div>`:''}`:'')+
-  (t.drv?`<label for="fdrv">איזה נהג? (חובה, שם קצר)</label><input id="fdrv" type="text" list="dldrv" maxlength="30" value="${esc(cur.drv||'')}"><datalist id="dldrv">${(M.drv||[]).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>${(M.drv||[]).length?`<div class="chips" style="margin-top:6px">${M.drv.slice(0,6).map(n=>`<button type="button" class="chip" data-pick="fdrv">${esc(n)}</button>`).join('')}</div>`:''}`:'')+
+  (t.drv?`<label for="fdrv">מי הגיע מטעם החברה? (חובה, שם קצר)</label><input id="fdrv" type="text" list="dldrv" maxlength="30" value="${esc(cur.drv||'')}"><datalist id="dldrv">${(M.drv||[]).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>${(M.drv||[]).length?`<div class="chips" style="margin-top:6px">${M.drv.slice(0,6).map(n=>`<button type="button" class="chip" data-pick="fdrv">${esc(n)}</button>`).join('')}</div>`:''}`:'')+
   (t.what?`<label>מה?</label><div class="chips">${mats.map(m=>`<button type="button" class="chip" data-mat aria-pressed="${cur.what===m}">${esc(m)}</button>`).join('')}</div><input id="fwhat" type="text" value="${esc(cur.what)}" placeholder="או לכתוב" style="margin-top:6px" aria-label="חומר">`:'')+
   (t.line?`<label for="fwhat">${esc(t.line)}</label><input id="fwhat" type="text" maxlength="120" value="${esc(cur.what)}">`:'')+
   (t.pal?`<label for="fpal">כמה משטחי ייצוא בנית? (חובה, אפשר חצי)</label><div class="stepper"><button type="button" class="chip" data-step="-0.5" aria-label="פחות חצי">−</button><input id="fpal" type="number" inputmode="decimal" step="0.5" min="0" value="${cur.pal??''}" placeholder="למשל 2.5"><button type="button" class="chip" data-step="0.5" aria-label="עוד חצי">+</button></div>`:'')+
@@ -260,16 +272,18 @@ $('#f').addEventListener('submit',e=>{e.preventDefault();const t=type(cur.k);con
   if(!(n>0))xerr='כמה מצברים עברו סלקציה?';else if(isNaN(c)||isNaN(o))xerr='כמה מהם לטעינה וכמה תקינים? הערכה מספיקה, גם 0';else if(c<0||o<0||c+o>n)xerr=`לטעינה (${c}) ועוד תקינים (${o}) לא יכולים להיות יותר מ-${n} מצברים`;
   else{cur.bat={n,chg:c,ok:o};cur.qty=`${n} מצברים: ${c} לטעינה, ${o} תקינים, ${n-c-o} לא תקינים`}}else delete cur.bat}
  cur.ppl=[...$('#f').querySelectorAll('[data-ppl][aria-pressed=true]')].map(b=>b.textContent);
- let err=t.drv&&!cur.who?'לאיזו חברה העמסנו?':t.drv&&!cur.drv?'איזה נהג? מספיק שם קצר':t.drv&&!cur.what?'מה העמסנו? לבחור או לכתוב':!cur.s||!cur.e?'מאיזו שעה עד איזו שעה?':sp<=0?'שעת הסיום צריכה להיות אחרי ההתחלה':t.line&&!cur.what?'מה קנה?':t.req&&!cur.who?'מה עשית?':!cur.ppl.length?'מי עבד על זה?':'';
+ let err=t.drv&&!cur.who?'לאיזו חברה העמסנו?':t.drv&&!cur.drv?'מי הגיע מטעם החברה? מספיק שם קצר':t.drv&&!cur.what?'מה העמסנו? לבחור או לכתוב':!cur.s||!cur.e?'מאיזו שעה עד איזו שעה?':sp<=0?'שעת הסיום צריכה להיות אחרי ההתחלה':t.line&&!cur.what?'מה קנה?':t.req&&!cur.who?'מה עשית?':!cur.ppl.length?'מי עבד על זה?':'';
  if(!err&&xerr)err=xerr;
  if(err){$('#ferr').textContent=err;$('#ferr').hidden=false;return}
  const cl=clash(cur,editIdx);if(cl.length){$('#ferr').innerHTML=cl.join('<br>')+'<br>לתקן את השעות, או להוריד את הסימון של מי שלא עבד על זה.';$('#ferr').hidden=false;return}
  if(cur.drv){M.drv=[cur.drv,...(M.drv||[]).filter(x=>x!==cur.drv)].slice(0,8)}
  if(cur.who){const n=M.names[cur.k]=(M.names[cur.k]||[]).filter(x=>x!==cur.who);n.unshift(cur.who)}
  if(cur.what&&!MAT.includes(cur.what)){M.mats=[cur.what,...(M.mats||[]).filter(x=>x!==cur.what)].slice(0,8)}
- save(MEM,M);if(editIdx>=0)D.acts[editIdx]=cur;else D.acts.push(cur);D.acts.sort((a,b)=>(a.s||'99').localeCompare(b.s||'99'));$('#dlg').close();persist();
+ save(MEM,M);const nowIso=new Date().toISOString();if(editIdx>=0){cur.ed=nowIso;cur.at=cur.at||nowIso;D.acts[editIdx]=cur}else{cur.at=nowIso;D.acts.push(cur)}PRE=null;$('#pre').hidden=true;D.acts.sort((a,b)=>(a.s||'99').localeCompare(b.s||'99'));$('#dlg').close();persist();
 });
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.gs){PRE={s:b.dataset.gs,e:b.dataset.ge,p:b.dataset.gp};$('#preT').textContent=`מה עשה ${PRE.p} בין ${PRE.s} ל-${PRE.e}? לבחור פעולה:`;$('#pre').hidden=false;$('#pre').scrollIntoView({behavior:'smooth',block:'start'})}
+ if(b.id==='preX'){PRE=null;$('#pre').hidden=true}
  if(b.dataset.type)openDlg(b.dataset.type,-1);
  if(b.dataset.edit)openDlg(D.acts[+b.dataset.edit].k,+b.dataset.edit);
  if(b.dataset.del){const i=+b.dataset.del;const [gone]=D.acts.splice(i,1);lastDel={i,a:gone};$('#undoT').textContent='נמחק: '+type(gone.k).n+(gone.who?' – '+gone.who:'');$('#undo').hidden=false;clearTimeout(undoTimer);undoTimer=setTimeout(()=>$('#undo').hidden=true,6000);persist()}
