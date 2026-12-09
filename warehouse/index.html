@@ -64,12 +64,15 @@ dialog::backdrop{background:#0008}
 .pg{position:absolute;top:0;bottom:0;border:1.5px dashed #c0392b;border-radius:6px;background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(192,57,43,.12) 6px 12px);color:#c0392b;font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:0;min-width:0}
 .pax{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:2px}.gapc{color:#c0392b;border-color:#c0392b}
 .pre{position:sticky;top:0;z-index:2;background:#fff4d6;border:1px solid var(--y);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-weight:600;display:flex;gap:8px;align-items:center;justify-content:space-between}.pre[hidden]{display:none}
+.daybar{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 12px}.daybar label{margin-top:0}
+.dayrow{display:flex;gap:8px;align-items:stretch}.dayrow input{flex:1;font-weight:700}.dayrow button{flex:none;min-height:44px}
+.dl{margin:6px 0 0;font-weight:700}.dl.old{color:#8a5a00;background:#fff4d6;border:1px solid var(--y);border-radius:8px;padding:6px 8px}.sv{margin:2px 0 0;font-size:13px;color:var(--mute)}
 </style>
 </head>
 <body>
 <main>
 <h1>דוח יומי למחסן</h1>
-<p class="sub" id="dateLine"></p>
+<div class="daybar" id="daybar"><label for="rdate">הדוח הוא על יום</label><div class="dayrow"><input id="rdate" type="date"><button type="button" class="ghost" id="resetDay">איפוס הדוח</button></div><p id="dateLine" class="dl"></p><p id="savedLine" class="sv"></p></div>
 <p class="demo" id="pv" hidden>תצוגה לדוגמה למנהל: <a href="report.html">דוח לדוגמה</a> · <a href="trends.html">מגמות לשנה</a></p>
 <p class="demo" id="demo" hidden>זה יום לדוגמה כדי לראות איך זה נראה. <button class="ghost" id="clearDemo">להתחיל יום נקי</button></p>
 
@@ -115,6 +118,7 @@ dialog::backdrop{background:#0008}
 </div>
 
 <div id="undo" hidden role="status"><span id="undoT"></span><button type="button" id="undoB">ביטול המחיקה</button></div>
+<dialog id="ask"><div class="dlg"><h2 id="askT"></h2><p class="sub" id="askS"></p><div class="row" style="margin-top:12px"><button type="button" id="askNo">ביטול</button><button type="button" class="pri" id="askYes">כן</button></div></div></dialog>
 <dialog id="rule"><div class="dlg"><h2>עוד אי אפשר לשלוח</h2><div id="ruleB"></div><button type="button" class="wa" id="ruleX" style="width:100%;margin-top:8px">הבנתי, אני מתקן</button></div></dialog>
 <dialog id="done"><div class="dlg"><h2 id="doneT">הדוח נשמר ✓</h2><p class="sub" id="doneS"></p><a class="wa" id="waLink" href="#" target="_blank" rel="noopener" style="margin:10px 0">שליחת ה-PDF בוואטסאפ</a><a id="repLink" href="#" rel="noopener" style="display:flex;justify-content:center;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;margin-bottom:8px">צפייה בדוח</a><button type="button" class="ghost" id="doneX" style="width:100%">טופס חדש</button></div></dialog>
 <dialog id="dlg"><form class="dlg" id="f" method="dialog"></form></dialog>
@@ -139,7 +143,7 @@ const MAT=['מצברים','קורנס','סחורה חדשה','נחושת','אל�
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-let KEY='wh-day-'+today();const MEM='wh-memory';
+let CUR=today(),KEY='wh-day-'+CUR;const MEM='wh-memory';const dKey=d=>'wh-day-'+d;
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const SAMPLE={demo:true,keeper:'משה',from:'07:00',to:'17:00',workers:[{name:'יוסי (שטח)',from:'10:00',to:'14:00'}],gap:'',notes:'המלגזה מושכת ימינה, צריך לבדוק',acts:[
@@ -161,9 +165,16 @@ async function packDay(o){const s=new TextEncoder().encode(JSON.stringify(o));if
 async function unpackDay(c){const b=Uint8Array.from(atob(c.slice(1).replace(/-/g,'+').replace(/_/g,'/')),ch=>ch.charCodeAt(0));const raw=c[0]==='z'?new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()):b;return JSON.parse(new TextDecoder().decode(raw))}
 
 const fresh=()=>({demo:false,keeper:(load('wh-last-keeper')||''),from:'07:00',to:'17:00',workers:[],acts:[],gap:'',notes:''});
-try{Object.keys(localStorage).filter(k=>k.startsWith('wh-day-')&&k!==KEY).forEach(k=>localStorage.removeItem(k))}catch(e){}
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return ymd(d)};
+const hasWork=x=>x&&!x.demo&&x.acts&&x.acts.length>0;
+const drafts=()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith('wh-day-')).map(k=>k.slice(7)).sort()}catch(e){return[]}};
+try{drafts().forEach(d=>{if(d<daysAgo(14)||!hasWork(load(dKey(d)))&&d!==CUR)localStorage.removeItem(dKey(d))})}catch(e){}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 let D=load(KEY)||(LIVE?fresh():JSON.parse(JSON.stringify(SAMPLE)));
-const newDay=()=>{if('wh-day-'+today()===KEY)return;KEY='wh-day-'+today();D=load(KEY)||fresh();render()};
+const switchDay=d=>{CUR=d;KEY=dKey(d);D=load(KEY)||fresh();PRE=null;render()};
+const newDay=()=>{if(today()===CUR||hasWork(D))return render();switchDay(today())};
+if(LIVE){const old=drafts().filter(d=>d<CUR&&d>=daysAgo(14)&&hasWork(load(dKey(d)))).pop();if(old&&!hasWork(D)){const d=new Date(old+'T12:00');setTimeout(()=>ask('יש דוח שלא נשלח מ'+d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'numeric'}),'להמשיך אותו? אם לא, מתחילים את הדוח של היום, והדוח הישן נשאר שמור (אפשר לחזור אליו מהתאריך למעלה).','להמשיך את הדוח הישן',()=>switchDay(old)),300)}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LIVE)newDay()});window.addEventListener('pageshow',()=>{if(LIVE)newDay()});
 let M=load(MEM)||{names:{},mats:[]};
 const tm=s=>{const[h,m]=(s||'0:0').split(':').map(Number);return h*60+m};
@@ -173,7 +184,7 @@ const lastEnd=()=>D.acts.map(a=>a.e).filter(Boolean).sort().pop()||D.from;
 const span=a=>a.s&&a.e?a.s+'-'+a.e:'';
 const type=k=>T.find(t=>t.k===k);
 const people=()=>[D.keeper||'מחסנאי',...D.workers.filter(w=>w.name).map(w=>w.name)];
-function persist(){save(KEY,D);render()}
+function persist(){D.savedAt=new Date().toISOString();save(KEY,D);render()}
 
 function renderWorkers(){
  $('#workers').innerHTML=D.workers.map((w,i)=>`<div class="wk"><input type="text" data-w="${i}" data-f="name" value="${esc(w.name)}" placeholder="שם העובד" aria-label="שם העובד"><input type="time" data-w="${i}" data-f="from" value="${esc(w.from)}" aria-label="משעה"><input type="time" data-w="${i}" data-f="to" value="${esc(w.to)}" aria-label="עד שעה"><button type="button" data-delw="${i}" aria-label="הסרת עובד">✕</button></div>`).join('');
@@ -227,7 +238,12 @@ function report(){
  return L.join('\n');
 }
 function render(){
- const d=new Date();$('#dateLine').textContent=d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
+ const d=new Date(CUR+'T12:00');const dn=d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'numeric'});const isT=CUR===today();
+ $('#rdate').value=CUR;$('#rdate').max=today();$('#rdate').min=daysAgo(14);
+ const ago=Math.round((new Date(today()+'T12:00')-d)/864e5);
+ $('#dateLine').textContent=isT?'היום, '+dn:'⚠ שים לב: זה דוח של '+dn+(ago===1?' (אתמול)':' (לפני '+ago+' ימים)')+', לא של היום';$('#dateLine').className='dl'+(isT?'':' old');
+ $('#savedLine').textContent=D.savedAt?'נשמר אוטומטית בטלפון, לאחרונה ב-'+new Date(D.savedAt).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+'. אפשר לצאת ולחזור.':'כל מה שממלאים נשמר אוטומטית בטלפון. אפשר לצאת ולחזור.';
+ $('#submit').textContent='שליחת הדוח של '+d.getDate()+'.'+(d.getMonth()+1);
  $('#demo').hidden=!D.demo;$('#keeper').value=D.keeper;$('#from').value=D.from;$('#to').value=D.to;$('#gap').value=D.gap;$('#notes').value=D.notes;
  renderWorkers();renderActs();renderSum();
  $('#need').hidden=true;
@@ -295,16 +311,22 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id==='clearDemo'){D={demo:false,keeper:'',from:'07:00',to:'17:00',workers:[],acts:[],gap:'',notes:''};persist()}
  if(b.id==='copy'){navigator.clipboard?.writeText(report()).then(()=>{b.textContent='הועתק ✓';setTimeout(()=>b.textContent='העתקה',1500)},()=>{b.textContent='לא הצליח'})}
 });
+let askCb=null;const ask=(t,sub,yes,cb)=>{$('#askT').textContent=t;$('#askS').textContent=sub;$('#askYes').textContent=yes;askCb=cb;$('#ask').showModal()};
+$('#askYes').addEventListener('click',()=>{$('#ask').close();const f=askCb;askCb=null;f&&f()});$('#askNo').addEventListener('click',()=>{askCb=null;$('#ask').close()});
+$('#rdate').addEventListener('change',e=>{const v=e.target.value;if(!v||v===CUR)return;if(v>today()){e.target.value=CUR;return}
+ const has=hasWork(load(dKey(v)));const d=new Date(v+'T12:00');switchDay(v);if(has){$('#need').textContent='נפתח הדוח השמור של '+d.getDate()+'.'+(d.getMonth()+1);$('#need').hidden=false}});
+$('#resetDay').addEventListener('click',()=>{const d=new Date(CUR+'T12:00');ask('לאפס את הדוח של '+d.getDate()+'.'+(d.getMonth()+1)+'?','כל הפעולות שנרשמו בדוח הזה יימחקו מהטלפון. אי אפשר לבטל.','כן, לאפס',()=>{try{localStorage.removeItem(KEY)}catch(e){}D=fresh();D.savedAt=null;PRE=null;render()})});
 $('#submit').addEventListener('click',e=>{const miss=!D.keeper?'צריך למלא שם ושם משפחה של המחסנאי למעלה':!D.acts.length?'עוד לא נרשמה אף פעולה':'';if(miss){e.preventDefault();$('#need').textContent=miss;$('#need').hidden=false;if(!D.keeper)$('#keeper').focus();return}
  const bad=[];D.acts.forEach((a,i)=>{if(!a.s||!a.e)return;clash(a,i).forEach(m=>bad.push(`<li><b>${type(a.k).n} <bdi>${a.s}-${a.e}</bdi>:</b> ${m}</li>`))});
  if(bad.length){$('#ruleB').innerHTML=`<p>יש עובד שרשום על יותר שעות ממה שהיה בפועל:</p><ul>${[...new Set(bad)].join('')}</ul><p class="sub">מה לתקן: ללחוץ "עריכה" על הפעולה, לשנות את השעות או להוריד את הסימון של העובד. כל אדם יכול להיות רשום רק על פעולה אחת בכל רגע, ורק בתוך שעות העבודה שלו.</p>`;$('#rule').showModal();return}
  const lack=people().map(p=>({p,c:cover(p)})).filter(x=>x.c.cov<x.c.shift);
  if(lack.length){$('#ruleB').innerHTML=`<p>כדי לשלוח, <b>כל עובד צריך 100% מהשעות שלו רשומות בפעולות</b>: עבודה, הפסקה, המתנה או "אחר" עם הסבר. אי אפשר להשאיר זמן לא מוסבר.</p>`+lack.map(x=>`<p style="margin-bottom:2px"><b>${esc(x.p)}</b>, שעות <bdi>${esc(hoursOf(x.p).join('-'))}</bdi>: רשום ${hm(x.c.cov)} מתוך ${hm(x.c.shift)}, חסר ${hm(x.c.shift-x.c.cov)}.</p><ul style="margin-top:0">${x.c.gaps.map(g=>`<li>אין פעולה <bdi>${t2s(g[0])}-${t2s(g[1])}</bdi> (${hm(g[1]-g[0])})</li>`).join('')}</ul>`).join('')+`<p class="sub">מה לתקן: להוסיף פעולה לשעות החסרות, או לתקן שעות של פעולה קיימת, ולסמן בה את העובד. אם שעות העבודה של מישהו לא נכונות, לתקן אותן למעלה.</p>`;$('#rule').showModal();return}
+ if(CUR!==today()){const d=new Date(CUR+'T12:00');ask('לשלוח את הדוח של '+d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'numeric'})+'?','זה לא התאריך של היום. לוודא שזה היום הנכון לפני השליחה.','כן, לשלוח',submit);return}
  submit()});
 $('#ruleX').addEventListener('click',()=>$('#rule').close());
 
 const GAS=typeof google!=='undefined'&&google.script&&google.script.run;
-function payload(){const s=stats();return{date:today(),keeper:D.keeper,from:D.from,to:D.to,workers:D.workers.filter(w=>w.name),acts:D.acts.map(a=>({...a,typeName:type(a.k).n})),gap:cover().shift-cover().cov>15?D.gap:'',notes:D.notes,shift:s.shift,recorded:cover().cov,demo:!!D.demo}}
+function payload(){const s=stats();return{date:CUR,keeper:D.keeper,from:D.from,to:D.to,workers:D.workers.filter(w=>w.name),acts:D.acts.map(a=>({...a,typeName:type(a.k).n})),gap:cover().shift-cover().cov>15?D.gap:'',notes:D.notes,shift:s.shift,recorded:cover().cov,demo:!!D.demo}}
 async function saveGH(day){day={...day,id:day.id||(day.date+'-'+Math.random().toString(36).slice(2,8)),submittedAt:day.submittedAt||new Date().toISOString()};
  const url=new URL('report.html#d='+await packDay(day),location.href).href;
  toDrive({...day,url});
@@ -318,7 +340,7 @@ function saveRemote(day){if(GH)return saveGH(day);return new Promise((ok,no)=>{
  all[id]={...day,id,submittedAt:new Date().toISOString()};save('wh-reports',all);ok({id,url:new URL('report.html#'+id,location.href).href})})}
 function waText(day,url){const d=new Date(day.date+'T12:00');return `📋 דוח מחסן ${d.getDate()}.${d.getMonth()+1} – ${day.keeper}\n📄 הדוח ב-PDF: ${url}`}
 async function submit(){const btn=$('#submit');btn.disabled=true;btn.textContent='שולח...';const day=payload();
- try{const r=await saveRemote(day);save('wh-last-keeper',D.keeper);save('wh-outbox',null);if(LIVE){D=fresh();save(KEY,D);render()}else{D.sentAt=new Date().toISOString();save(KEY,D)}
+ try{const r=await saveRemote(day);save('wh-last-keeper',D.keeper);save('wh-outbox',null);if(LIVE){try{localStorage.removeItem(KEY)}catch(e){}switchDay(today())}else{D.sentAt=new Date().toISOString();save(KEY,D)}
   $('#doneT').textContent='הדוח נשמר ✓';$('#doneS').textContent=GH?('עכשיו לוחצים על הכפתור הירוק: נפתח וואטסאפ עם קישור ל-PDF, ושם לוחצים "שלח".'+(r.mail===false?' (העותק במייל לא נשלח עכשיו, ננסה שוב לבד.)':'')):'עכשיו פותחים את הדוח ולוחצים למטה על "שליחת הדוח כ-PDF בוואטסאפ".';
   $('#waLink').href='https://wa.me/'+PHONE+'?text='+encodeURIComponent(waText(day,r.pdf||r.url));$('#waLink').hidden=false;$('#repLink').href=r.url;$('#repLink').target=(LIVE&&!GH)?'_blank':'_self';$('#repLink').hidden=false}
  catch(err){save('wh-outbox',day);$('#doneT').textContent='אין חיבור כרגע';$('#doneS').textContent='הדוח שמור בטלפון ויישלח לבד כשתחזור הקליטה. אפשר גם ללחוץ שוב על "שליחת הדוח".';$('#waLink').hidden=true;$('#repLink').hidden=true}
