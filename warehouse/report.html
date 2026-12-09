@@ -47,7 +47,7 @@ h2{font-size:19px;margin:0 0 10px}
 .share button{font:inherit;font-weight:700;min-height:48px;width:100%;max-width:420px;border:0;border-radius:10px;background:#1d9e50;color:#fff;cursor:pointer}
 .share a{display:flex;align-items:center;justify-content:center;min-height:44px;width:100%;max-width:420px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600}.share [hidden]{display:none}
 .share p{margin:0;font-size:13px;color:var(--mute);text-align:center}
-body.pdf{background:#fff}body.pdf main{padding-bottom:10px}
+body.pdf{background:#fff}body.pdf *{letter-spacing:.01px}body.pdf main{padding-bottom:10px}
 @media print{.share,.demo{display:none}body{background:#fff}.card,.fig{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 @media(max-width:520px){.strip{grid-template-columns:78px minmax(0,1fr)}.job{grid-template-columns:4.9em 18px minmax(0,1fr) auto}}
 </style>
@@ -97,7 +97,7 @@ function draw(R){CUR=R;document.getElementById('share').hidden=false;
  (typeof google==='undefined'&&!location.hash.startsWith('#d=')?'<p class="demo"><a href="index.html">חזרה לטופס</a> · <a href="trends.html">מגמות</a></p>':'')+(R.demo?'<p class="demo">דוח לדוגמה, השמות מומצאים.</p>':'')+
  `<h1>דוח מחסן ${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}</h1><p class="sub">${d.toLocaleDateString('he-IL',{weekday:'long'})} · ${esc(R.keeper)} · משמרת ${esc(R.from)}-${esc(R.to)}${(R.workers||[]).length?' · עובדים שהצטרפו: '+R.workers.map(w=>esc(w.name)+' '+esc(w.from)+'-'+esc(w.to)).join(', '):''}</p>`+
  `<div class="figs"><div class="fig"><b>${hm(mine)}</b><span>שעות רשומות מתוך ${hm(shift)}</span></div><div class="fig"><b>${n('load')}</b><span>העמסות</span></div><div class="fig"><b>${n('trader')}</b><span>קונים</span></div><div class="fig"><b>${n('recv')}</b><span>קבלות סחורה</span></div>${(()=>{const A=R.acts||[];const pal=A.reduce((x,a)=>x+(a.pal||0),0);const B=A.filter(a=>a.bat).reduce((x,a)=>({n:x.n+a.bat.n,c:x.c+a.bat.chg,o:x.o+a.bat.ok}),{n:0,c:0,o:0});
- return (pal?`<div class="fig"><b>${pal}</b><span>משטחי ייצוא</span></div>`:'')+(B.n?`<div class="fig"><b>${B.n}</b><span>מצברים בסלקציה: ${B.c} לטעינה · ${B.o} תקינים · ${B.n-B.c-B.o} לא תקינים</span></div>`:'')})()}</div>`+
+ return (pal?`<div class="fig"><b>${pal}</b><span>משטחי ייצוא</span></div>`:'')+(B.n?`<div class="fig" style="grid-column:1/-1"><b>${B.n}</b><span>מצברים בסלקציה</span><span style="display:block;font-size:12px">${B.c} לטעינה · ${B.o} תקינים · ${B.n-B.c-B.o} לא תקינים</span></div>`:'')})()}</div>`+
  (left>15?`<p class="note warn">לא נרשמו ${hm(left)} שעות. הסבר המחסנאי: ${esc(R.gap||'לא הוסבר')}</p>`:'')+
  (R.notes?`<p class="note"><strong>לדיווח:</strong> ${esc(R.notes)}</p>`:'')+
  `<section class="card"><h2>היום על ציר הזמן</h2><div class="strip">${lanes}<div></div><div class="axis">${ticks.join('')}</div></div><div class="legend">${used.map(k=>`<span><i style="background:${tc(k)}"></i>${esc(tn(k))}</span>`).join('')}</div></section>`+
@@ -115,9 +115,10 @@ async function packDay(o){const s=new TextEncoder().encode(JSON.stringify(o));if
 async function unpackDay(c){const b=Uint8Array.from(atob(c.slice(1).replace(/-/g,'+').replace(/_/g,'/')),ch=>ch.charCodeAt(0));const raw=c[0]==='z'?new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()):b;return JSON.parse(new TextDecoder().decode(raw))}
 
 const loadLib=()=>window.html2pdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';s.onload=ok;s.onerror=()=>no(new Error('lib'));document.head.appendChild(s)});
-async function makePdf(){await loadLib();const root=document.documentElement,old=root.dataset.theme;root.dataset.theme='light';document.body.classList.add('pdf');
+const swapParens=()=>{const w=document.createTreeWalker(document.getElementById('app'),NodeFilter.SHOW_TEXT);const L=[];while(w.nextNode()){const n=w.currentNode;if(/[()]/.test(n.data)&&/[\u0590-\u05FF]/.test(n.parentNode.textContent)){L.push([n,n.data]);n.data=n.data.replace(/[()]/g,c=>c==='('?')':'(')}}return()=>L.forEach(([n,d])=>n.data=d)};
+async function makePdf(){await loadLib();const root=document.documentElement,old=root.dataset.theme;root.dataset.theme='light';document.body.classList.add('pdf');const unswap=swapParens();
  try{return await html2pdf().set({margin:[8,8,8,8],image:{type:'jpeg',quality:.92},html2canvas:{scale:2,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4'},pagebreak:{mode:['css','avoid-all']}}).from(document.getElementById('app')).outputPdf('blob')}
- finally{if(old)root.dataset.theme=old;else delete root.dataset.theme;document.body.classList.remove('pdf')}}
+ finally{unswap();if(old)root.dataset.theme=old;else delete root.dataset.theme;document.body.classList.remove('pdf')}}
 const pdfName=()=>'דוח מחסן '+CUR.date+' '+CUR.keeper+'.pdf';const fileName=()=>'warehouse-report-'+CUR.date+'.pdf';
 const b64=blob=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.readAsDataURL(blob)});
 const pdfUrl=()=>{const u=new URL(location.href);u.searchParams.set('pdf','1');return u.href};
