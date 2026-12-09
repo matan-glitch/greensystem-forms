@@ -26,11 +26,12 @@ h2{font-size:19px;margin:0 0 10px}
 .fig{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .fig b{display:block;font-size:30px;font-weight:800;line-height:1.1}.fig span{color:var(--mute);font-size:14px}
 .strip{display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px 10px;align-items:center}
-.lane{position:relative;height:30px;background:light-dark(#f0ede7,#2a2720);border-radius:6px}
+.lane{position:relative;height:30px;background:light-dark(#f7f5f1,#221f1a);border-radius:6px}
 .blk{position:absolute;top:0;bottom:0;border-radius:4px;border-inline:1px solid var(--card)}
 .blk:hover,.blk:focus{outline:2px solid var(--ink);z-index:2}
 .axis{position:relative;height:18px;font-size:12px;color:var(--mute)}.axis span{position:absolute;transform:translateX(50%)}
-.who{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}.who small{display:block;font-size:11px;font-weight:400;color:var(--mute)}
+.on{position:absolute;top:0;bottom:0;border:1.5px dashed light-dark(#9a948a,#8a857c);border-radius:6px;pointer-events:none}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:12px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
 .rows div{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.5em;gap:8px;align-items:center;padding:5px 0;font-size:15px}
 .rows .bar{height:12px;border-radius:0 4px 4px 0;background:var(--c0)}
@@ -48,7 +49,7 @@ h2{font-size:19px;margin:0 0 10px}
 .share p{margin:0;font-size:13px;color:var(--mute);text-align:center}
 body.pdf{background:#fff}body.pdf main{padding-bottom:10px}
 @media print{.share,.demo{display:none}body{background:#fff}.card,.fig{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
-@media(max-width:520px){.strip{grid-template-columns:64px minmax(0,1fr)}.job{grid-template-columns:4.9em 18px minmax(0,1fr) auto}}
+@media(max-width:520px){.strip{grid-template-columns:78px minmax(0,1fr)}.job{grid-template-columns:4.9em 18px minmax(0,1fr) auto}}
 </style>
 </head>
 <body>
@@ -83,7 +84,8 @@ function draw(R){CUR=R;document.getElementById('share').hidden=false;
  const pos=(s,e)=>`right:${(tm(s)-t0)/span*100}%;width:${Math.max(.6,(tm(e)-tm(s))/span*100)}%`;
  const people=[R.keeper,...(R.workers||[]).map(w=>w.name)];
  const ttl=a=>a.k==='load'&&a.drv?`העמסה: ${a.what||''} ל${a.who} · נהג ${a.drv}`:tn(a.k)+(a.who?' – '+a.who:'');
- const lanes=people.map(p=>`<div class="who" title="${esc(p)}">${esc(p)}</div><div class="lane">${R.acts.filter(a=>a.s&&a.e&&(a.ppl||[]).includes(p)).map(a=>`<span class="blk" tabindex="0" style="${pos(a.s,a.e)};background:${tc(a.k)}" data-tip="${esc(a.s+'-'+a.e+' · '+ttl(a)+(a.what&&!(a.k==='load'&&a.drv)?' · '+a.what:''))}"></span>`).join('')}</div>`).join('');
+ const hrs=p=>{const w=(R.workers||[]).find(x=>x.name===p);return w?[w.from,w.to]:[R.from,R.to]};
+ const lanes=people.map(p=>{const[h0,h1]=hrs(p);return `<div class="who" title="${esc(p)} ${esc(h0+'-'+h1)}">${esc(p)}<small><bdi>${esc(h0)}-${esc(h1)}</bdi></small></div><div class="lane">${h0&&h1?`<span class="on" style="${pos(h0,h1)}"></span>`:''}${R.acts.filter(a=>a.s&&a.e&&(a.ppl||[]).includes(p)).map(a=>`<span class="blk" tabindex="0" style="${pos(a.s,a.e)};background:${tc(a.k)}" data-tip="${esc(a.s+'-'+a.e+' · '+ttl(a)+(a.what&&!(a.k==='load'&&a.drv)?' · '+a.what:''))}"></span>`).join('')}</div>`}).join('');
  const ticks=[];for(let h=Math.ceil(t0/60)*60;h<=t1;h+=120)ticks.push(`<span style="right:${(h-t0)/span*100}%">${String(h/60).padStart(2,'0')}:00</span>`);
  const used=Object.keys(byT);
  const maxT=Math.max(...Object.values(byT),1),maxP=Math.max(...Object.values(byP),1);
