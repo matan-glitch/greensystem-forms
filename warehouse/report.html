@@ -144,7 +144,7 @@ document.getElementById('pdfBtn').addEventListener('click',async()=>{const btn=d
  finally{btn.disabled=false;btn.textContent='שליחת הדוח כ-PDF בוואטסאפ'}});
 const fail=m=>{document.getElementById('app').innerHTML='<h1>דוח מחסן</h1><p class="sub">'+esc(m)+'</p>'};
 if(typeof google!=='undefined'&&google.script){google.script.url.getLocation(loc=>{const id=loc.parameter.r;if(!id)return fail('חסר מזהה דוח בקישור.');google.script.run.withSuccessHandler(r=>r?draw(r):fail('הדוח לא נמצא.')).withFailureHandler(e=>fail('שגיאה בטעינה: '+e.message)).getReport(id)})}
-else if(location.hash.startsWith('#d=')){unpackDay(location.hash.slice(3)).then(d=>{draw(d);if(new URLSearchParams(location.search).get('pdf')==='1'){document.getElementById('pdfBtn').hidden=true;document.getElementById('dlBtn').hidden=false;savePdfFile()}},()=>fail('הקישור לדוח פגום.'))}
+else if(location.hash.startsWith('#d=')){unpackDay(location.hash.slice(3)).then(d=>{draw(d);if(new URLSearchParams(location.search).get('drive')==='1'&&parent!==window){makePdf().then(b64).then(x=>parent.postMessage({whPdf:x},location.origin),()=>parent.postMessage({whPdf:''},location.origin));return}if(new URLSearchParams(location.search).get('pdf')==='1'){document.getElementById('pdfBtn').hidden=true;document.getElementById('dlBtn').hidden=false;savePdfFile()}},()=>fail('הקישור לדוח פגום.'))}
 else{let all={};try{all=JSON.parse(localStorage.getItem('wh-reports'))||{}}catch(e){}const id=location.hash.slice(1);draw(all[id]||SAMPLE)}
 }
 </script>

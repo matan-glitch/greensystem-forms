@@ -121,7 +121,7 @@ dialog::backdrop{background:#0008}
 <div id="undo" hidden role="status"><span id="undoT"></span><button type="button" id="undoB">ביטול המחיקה</button></div>
 <dialog id="ask"><div class="dlg"><h2 id="askT"></h2><p class="sub" id="askS"></p><div class="row" style="margin-top:12px"><button type="button" id="askNo">ביטול</button><button type="button" class="pri" id="askYes">כן</button></div></div></dialog>
 <dialog id="rule"><div class="dlg"><h2>עוד אי אפשר לשלוח</h2><div id="ruleB"></div><button type="button" class="wa" id="ruleX" style="width:100%;margin-top:8px">הבנתי, אני מתקן</button></div></dialog>
-<dialog id="done"><div class="dlg"><h2 id="doneT">הדוח נשמר ✓</h2><p class="sub" id="doneS"></p><a class="wa" id="waLink" href="#" target="_blank" rel="noopener" style="margin:10px 0">שליחת ה-PDF בוואטסאפ</a><a id="repLink" href="#" rel="noopener" style="display:flex;justify-content:center;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;margin-bottom:8px">צפייה בדוח</a><button type="button" class="ghost" id="doneX" style="width:100%">טופס חדש</button></div></dialog>
+<dialog id="done"><div class="dlg"><h2 id="doneT">הדוח נשמר ✓</h2><p class="sub" id="doneS"></p><p id="driveS" hidden style="margin:10px 0;font-weight:700">שומר את הדוח בדרייב... רגע</p><a class="wa" id="waLink" href="#" target="_blank" rel="noopener" style="margin:10px 0">שליחת ה-PDF בוואטסאפ</a><a id="repLink" href="#" rel="noopener" style="display:flex;justify-content:center;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;margin-bottom:8px">צפייה בדוח</a><button type="button" class="ghost" id="doneX" style="width:100%">טופס חדש</button></div></dialog>
 <dialog id="dlg"><form class="dlg" id="f" method="dialog"></form></dialog>
 
 <script>
@@ -157,10 +157,14 @@ const SAMPLE={demo:true,keeper:'משה',from:'07:00',to:'17:00',workers:[{name:'
  {k:'tidy',s:'14:30',e:'15:15',who:'אזור הכניסה',min:45,ppl:['משה']},
  {k:'break',s:'14:00',e:'14:30',min:30,ppl:['משה']}]};
 const GH=/github\.io$/.test(location.hostname)||/[?&]gh=1/.test(location.search);
-const VER='2026-12-10i';
+const VER='2026-12-10j';
 const MAIL='https://formsubmit.co/ajax/matan@greensystem.co.il';
 const DRIVE='https://script.google.com/macros/s/AKfycbyt3oYTsCwwM2IFIaxqSfgUr-dFdFOglTR0VeLhUztWkdcXIz_U5sowphmZC9lsla4gvA/exec'; // Google Apps Script web app (/exec) that files each report into the Drive folder
-const toDrive=d=>DRIVE?fetch(DRIVE,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(()=>{save('wh-driveq',(load('wh-driveq')||[]).filter(x=>x.id!==d.id))},()=>{const q=(load('wh-driveq')||[]).filter(x=>x.id!==d.id);q.push(d);save('wh-driveq',q)}):Promise.resolve();
+const qDrive=d=>{const q=(load('wh-driveq')||[]).filter(x=>x.id!==d.id);const{pdf,...r}=d;q.push(r);save('wh-driveq',q)};
+const toDrive=d=>DRIVE?fetch(DRIVE,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(()=>{save('wh-driveq',(load('wh-driveq')||[]).filter(x=>x.id!==d.id))},()=>qDrive(d)):Promise.resolve();
+// the full report PDF (the same one sent in WhatsApp) is made by report.html in a hidden frame and sent to Drive with the data
+const drivePdf=url=>new Promise(ok=>{const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;left:-10000px;top:0;width:820px;height:1200px;border:0';const h=e=>{if(e.source===f.contentWindow&&e.data&&typeof e.data.whPdf==='string')end(e.data.whPdf)};const t=setTimeout(()=>end(''),60000);function end(v){clearTimeout(t);removeEventListener('message',h);f.remove();ok(v)}addEventListener('message',h);f.src=url.replace('report.html#','report.html?drive=1#');document.body.appendChild(f)});
+const toDriveFull=async d=>{if(!DRIVE)return;let pdf='';try{pdf=await drivePdf(d.url)}catch(e){}if(!pdf){qDrive(d);return}return toDrive({...d,pdf})};
 const LIVE=GH||(typeof google!=='undefined'&&!!google.script);
 const b64u=b=>{let t='';b.forEach(x=>t+=String.fromCharCode(x));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 async function packDay(o){const s=new TextEncoder().encode(JSON.stringify(o));if(window.CompressionStream){const z=new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());return 'z'+b64u(z)}return 'j'+b64u(s)}
@@ -342,11 +346,11 @@ const GAS=typeof google!=='undefined'&&google.script&&google.script.run;
 function payload(){const s=stats();return{date:CUR,keeper:D.keeper,from:D.from,to:D.to,workers:D.workers.filter(w=>w.name),acts:D.acts.map(a=>({...a,typeName:type(a.k).n})),gap:cover().shift-cover().cov>15?D.gap:'',notes:D.notes,shift:s.shift,recorded:cover().cov,demo:!!D.demo}}
 async function saveGH(day){day={...day,id:day.id||(day.date+'-'+Math.random().toString(36).slice(2,8)),submittedAt:day.submittedAt||new Date().toISOString()};
  const url=new URL('report.html#d='+await packDay(day),location.href).href;
- toDrive({...day,url});
+ const drive=toDriveFull({...day,url});
  let okMail=false,mailMsg='';try{const r=await fetch(MAIL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'דוח מחסן '+day.date+' – '+day.keeper,_template:'box','מחסנאי':day.keeper,'תאריך':day.date,'משמרת':day.from+'-'+day.to,'שעות רשומות':hm(day.recorded)+' מתוך '+hm(day.shift),'לדיווח':day.notes||'-','הדוח':report(),'קישור לדוח':url,'נתונים (למאגר)':JSON.stringify(day)})});
  let j={};try{j=await r.json()}catch(e){}okMail=r.ok&&!(j.success===false||j.success==='false');mailMsg=j.message||('HTTP '+r.status)}catch(e){mailMsg=e.message}
  if(!okMail)save('wh-mailq',day);else save('wh-mailq',null);
- return{id:day.id,url,pdf:new URL('report.html?pdf=1#d='+url.split('#d=')[1],location.href).href,mail:okMail,mailMsg}}
+ return{id:day.id,url,drive,pdf:new URL('report.html?pdf=1#d='+url.split('#d=')[1],location.href).href,mail:okMail,mailMsg}}
 function saveRemote(day){if(GH)return saveGH(day);return new Promise((ok,no)=>{
  if(GAS){google.script.run.withSuccessHandler(ok).withFailureHandler(no).saveReport(day);return}
  const all=load('wh-reports')||{};const id=(Object.values(all).find(r=>r.date===day.date&&r.keeper===day.keeper)||{}).id||day.date+'-'+Math.random().toString(36).slice(2,8);
@@ -355,10 +359,10 @@ function waText(day,url){const d=new Date(day.date+'T12:00');return `📋 דוח
 async function submit(){const btn=$('#submit');btn.disabled=true;btn.textContent='שולח...';const day=payload();
  try{const r=await saveRemote(day);save('wh-last-keeper',D.keeper);save('wh-outbox',null);if(LIVE){try{localStorage.removeItem(KEY)}catch(e){}switchDay(today())}else{D.sentAt=new Date().toISOString();save(KEY,D)}
   $('#doneT').textContent='הדוח נשמר ✓';$('#doneS').textContent=GH?('עכשיו לוחצים על הכפתור הירוק: נפתח וואטסאפ עם קישור ל-PDF, ושם לוחצים "שלח".'+(r.mail===false?' (העותק במייל לא נשלח עכשיו, ננסה שוב לבד.)':'')):'עכשיו פותחים את הדוח ולוחצים למטה על "שליחת הדוח כ-PDF בוואטסאפ".';
-  $('#waLink').href='https://wa.me/'+PHONE+'?text='+encodeURIComponent(waText(day,r.pdf||r.url));$('#waLink').hidden=false;$('#repLink').href=r.url;$('#repLink').target=(LIVE&&!GH)?'_blank':'_self';$('#repLink').hidden=false}
- catch(err){save('wh-outbox',day);$('#doneT').textContent='אין חיבור כרגע';$('#doneS').textContent='הדוח שמור בטלפון ויישלח לבד כשתחזור הקליטה. אפשר גם ללחוץ שוב על "שליחת הדוח".';$('#waLink').hidden=true;$('#repLink').hidden=true}
+  $('#waLink').href='https://wa.me/'+PHONE+'?text='+encodeURIComponent(waText(day,r.pdf||r.url));if(r.drive){$('#waLink').hidden=true;$('#driveS').hidden=false;r.drive.finally(()=>{$('#driveS').hidden=true;$('#waLink').hidden=false})}else $('#waLink').hidden=false;$('#repLink').href=r.url;$('#repLink').target=(LIVE&&!GH)?'_blank':'_self';$('#repLink').hidden=false}
+ catch(err){save('wh-outbox',day);$('#doneT').textContent='אין חיבור כרגע';$('#doneS').textContent='הדוח שמור בטלפון ויישלח לבד כשתחזור הקליטה. אפשר גם ללחוץ שוב על "שליחת הדוח".';$('#waLink').hidden=true;$('#driveS').hidden=true;$('#repLink').hidden=true}
  btn.disabled=false;btn.textContent='שליחת הדוח';$('#done').showModal()}
-const retryMail=()=>{const q=load('wh-mailq');if(q&&GH)saveGH(q).catch(()=>{});(load('wh-driveq')||[]).forEach(toDrive)};window.addEventListener('load',()=>setTimeout(retryMail,3000));window.addEventListener('online',()=>{retryMail();const q=load('wh-outbox');if(q)saveRemote(q).then(()=>save('wh-outbox',null),()=>{})});
+const retryMail=()=>{const q=load('wh-mailq');if(q&&GH)saveGH(q).catch(()=>{});(load('wh-driveq')||[]).forEach(toDriveFull)};window.addEventListener('load',()=>setTimeout(retryMail,3000));window.addEventListener('online',()=>{retryMail();const q=load('wh-outbox');if(q)saveRemote(q).then(()=>save('wh-outbox',null),()=>{})});
 $('#doneX').addEventListener('click',()=>$('#done').close());
 
 const durUpd=e=>{if(e.target.id!=='fs'&&e.target.id!=='fe')return;const a=$('#fs').value,b=$('#fe').value,d=a&&b?tm(b)-tm(a):0;$('#fdur').textContent=d>0?'משך: '+dur(d):(a&&b?'שעת הסיום צריכה להיות אחרי ההתחלה':'')};$('#f').addEventListener('change',durUpd);$('#f').addEventListener('input',durUpd);

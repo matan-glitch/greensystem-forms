@@ -1,8 +1,7 @@
 /**
  * דוח יומי מחסן – שמירה לגוגל דרייב
  * כל דוח שהמחסנאי שולח נשמר בתיקייה "דוח יומי מחסן":
- *   - PDF של הדוח, בתת-תיקייה לפי חודש (למשל 2026-12)
- *   - קובץ נתונים (JSON) לאותו דוח
+ *   - קובץ PDF אחד לכל דוח, הדוח המלא כמו בוואטסאפ, בתת-תיקייה לפי חודש (למשל 2026-12)
  *   - שורה בגיליון "מאגר דוחות מחסן" (לשונית "דוחות"), ושורה לכל פעולה (לשונית "פעולות")
  *
  * התקנה: להדביק את כל הקובץ, להריץ פעם אחת את setup (ולאשר הרשאות),
@@ -45,8 +44,11 @@ function doPost(e) {
 
     const month = sub_(folder, day.date.slice(0, 7));
     const name = 'דוח מחסן ' + day.date + ' ' + clean_(day.keeper || 'מחסנאי');
-    const pdf = month.createFile(HtmlService.createHtmlOutput(html_(day)).getBlob().getAs('application/pdf').setName(name + '.pdf'));
-    month.createFile(name + '.json', JSON.stringify(day), 'application/json');
+    // הדוח המלא, אותו PDF שנשלח בוואטסאפ (הטופס מכין אותו ושולח). אם חסר: גרסה פשוטה.
+    const blob = day.pdf ? Utilities.newBlob(Utilities.base64Decode(day.pdf), 'application/pdf', name + '.pdf')
+      : HtmlService.createHtmlOutput(html_(day)).getBlob().getAs('application/pdf').setName(name + '.pdf');
+    delete day.pdf;
+    const pdf = month.createFile(blob);
 
     const acts = day.acts;
     const n = k => acts.filter(a => a.k === k).length;
