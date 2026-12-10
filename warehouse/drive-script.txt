@@ -4,6 +4,8 @@
  *   - קובץ PDF אחד לכל דוח, הדוח המלא כמו בוואטסאפ, בתת-תיקייה לפי חודש (למשל 2026-12)
  *   - שורה בגיליון "מאגר דוחות מחסן" (לשונית "דוחות"), ושורה לכל פעולה (לשונית "פעולות")
  *
+ * מחיקה: PDF שנמחק מהתיקייה נמחק גם מהגיליון (בדיקה אוטומטית כל שעה, syncDeleted).
+ *
  * התקנה: להדביק את כל הקובץ, להריץ פעם אחת את setup (ולאשר הרשאות),
  * ואז Deploy > New deployment > Web app: Execute as: Me, Who has access: Anyone.
  */
@@ -29,7 +31,46 @@ const ACT_HEAD = ['מזהה דוח', 'תאריך', 'משעה', 'עד שעה', '�
 function setup() {
   const folder = DriveApp.getFolderById(FOLDER_ID);
   const book = book_(folder);
+  // בדיקה כל שעה: דוח שה-PDF שלו נמחק מהתיקייה נמחק גם מהגיליון
+  if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'syncDeleted')) {
+    ScriptApp.newTrigger('syncDeleted').timeBased().everyHours(1).create();
+  }
+  syncDeleted();
   Logger.log('מוכן. הגיליון: ' + book.getUrl());
+}
+
+/** PDF שנמחק (או הועבר לאשפה) מהתיקייה: מוחקים את שורת הדוח בלשונית "דוחות" ואת שורות הפעולות שלו בלשונית "פעולות". */
+function syncDeleted() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const book = book_(DriveApp.getFolderById(FOLDER_ID));
+    const rep = book.getSheetByName('דוחות');
+    const last = rep.getLastRow();
+    if (last < 2) return 0;
+    const col = REPORT_HEAD.indexOf('PDF') + 1;
+    const vals = rep.getRange(2, 1, last - 1, REPORT_HEAD.length).getValues();
+    const gone = [];
+    vals.forEach((r, i) => {
+      const m = String(r[col - 1]).match(/\/d\/([\w-]+)/);
+      if (!m) return;
+      let alive = false;
+      try { alive = !DriveApp.getFileById(m[1]).isTrashed(); } catch (x) { alive = false; }
+      if (!alive) gone.push({ row: i + 2, id: String(r[0]) });
+    });
+    if (!gone.length) return 0;
+    gone.reverse().forEach(g => rep.deleteRow(g.row));
+    const ids = new Set(gone.map(g => g.id));
+    const acts = book.getSheetByName('פעולות');
+    const al = acts.getLastRow();
+    if (al > 1) {
+      const a = acts.getRange(2, 1, al - 1, 1).getValues();
+      for (let i = a.length - 1; i >= 0; i--) if (ids.has(String(a[i][0]))) acts.deleteRow(i + 2);
+    }
+    return gone.length;
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function doPost(e) {
