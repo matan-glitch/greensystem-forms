@@ -11,6 +11,9 @@
 const FOLDER_ID = '15RYTxzcUGXQgwbEVzjyzqq7oyRTSZUdh'; // דוח יומי מחסן
 const BOOK_NAME = 'מאגר דוחות מחסן';
 const TZ = 'Asia/Jerusalem';
+// מפתח שהטופס שולח. בקשה בלי המפתח נדחית. (המפתח כתוב גם בטופס עצמו, אז הוא עוצר זרים ובוטים, לא מי שקורא את קוד הטופס.)
+const KEY = 'UteVldQ7cjUDMLZQRqQwKGdU';
+const MAX_PDF = 5 * 1024 * 1024; // 5MB, דוח רגיל שוקל בערך 0.3MB
 
 const TYPES = {
   load: 'העמסה', trader: 'קונה מתכות', recv: 'קבלת סחורה', pallet: 'משטחי ייצוא', sort: 'סלקציה',
@@ -35,6 +38,8 @@ function doPost(e) {
   try {
     const day = JSON.parse(e.postData.contents);
     if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day.date || '') || !Array.isArray(day.acts)) return out_({ ok: false, error: 'bad report' });
+    if (day.k !== KEY) return out_({ ok: false, error: 'bad key' });
+    delete day.k;
     const folder = DriveApp.getFolderById(FOLDER_ID);
     const book = book_(folder);
     const rep = book.getSheetByName('דוחות');
@@ -45,7 +50,12 @@ function doPost(e) {
     const month = sub_(folder, day.date.slice(0, 7));
     const name = 'דוח מחסן ' + day.date + ' ' + clean_(day.keeper || 'מחסנאי');
     // הדוח המלא, אותו PDF שנשלח בוואטסאפ (הטופס מכין אותו ושולח). אם חסר: גרסה פשוטה.
-    const blob = day.pdf ? Utilities.newBlob(Utilities.base64Decode(day.pdf), 'application/pdf', name + '.pdf')
+    // מקבלים רק PDF אמיתי (מתחיל ב-%PDF-) ועד 5MB. אחרת: גרסה פשוטה שהסקריפט מכין בעצמו.
+    let bytes = null;
+    try { bytes = day.pdf ? Utilities.base64Decode(day.pdf) : null; } catch (x) { bytes = null; }
+    const okPdf = bytes && bytes.length > 100 && bytes.length <= MAX_PDF &&
+      String.fromCharCode.apply(null, bytes.slice(0, 5).map(b => b & 255)) === '%PDF-';
+    const blob = okPdf ? Utilities.newBlob(bytes, 'application/pdf', name + '.pdf')
       : HtmlService.createHtmlOutput(html_(day)).getBlob().getAs('application/pdf').setName(name + '.pdf');
     delete day.pdf;
     const pdf = month.createFile(blob);
