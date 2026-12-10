@@ -128,7 +128,7 @@ dialog::backdrop{background:#0008}
 const PHONE='972548326321';
 const T=[
  {k:'load',i:'🚚',n:'העמסה',who:'לאיזו חברה? (חובה)',drv:true,what:true,qty:true,by:true},
- {k:'trader',i:'🤝',n:'קונה מתכות',who:'איזה קונה?',line:'מה קנה? (חובה, משפט אחד, למשל: מערכות ומצברים)'},
+ {k:'trader',i:'🤝',n:'קונה מתכות',who:'איזה קונה?',line:'מה קנה? (חובה, מילה או משפט קצר, למשל: מצברים)'},
  {k:'recv',i:'📥',n:'קבלת סחורה',who:'מאיזה ספק?',what:true,qty:true},
  {k:'pallet',i:'🧱',n:'משטחי ייצוא',what:true,pal:true},
  {k:'sort',i:'🔍',n:'סלקציה',what:true,qty:true,bat:true},
@@ -156,7 +156,7 @@ const SAMPLE={demo:true,keeper:'משה',from:'07:00',to:'17:00',workers:[{name:'
  {k:'tidy',s:'14:30',e:'15:15',who:'אזור הכניסה',min:45,ppl:['משה']},
  {k:'break',s:'14:00',e:'14:30',min:30,ppl:['משה']}]};
 const GH=/github\.io$/.test(location.hostname)||/[?&]gh=1/.test(location.search);
-const VER='2026-12-10e';
+const VER='2026-12-10f';
 const MAIL='https://formsubmit.co/ajax/matan@greensystem.co.il';
 const DRIVE='https://script.google.com/macros/s/AKfycbyt3oYTsCwwM2IFIaxqSfgUr-dFdFOglTR0VeLhUztWkdcXIz_U5sowphmZC9lsla4gvA/exec'; // Google Apps Script web app (/exec) that files each report into the Drive folder
 const toDrive=d=>DRIVE?fetch(DRIVE,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(()=>{save('wh-driveq',(load('wh-driveq')||[]).filter(x=>x.id!==d.id))},()=>{const q=(load('wh-driveq')||[]).filter(x=>x.id!==d.id);q.push(d);save('wh-driveq',q)}):Promise.resolve();
