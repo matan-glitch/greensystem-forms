@@ -161,9 +161,9 @@ const SAMPLE={demo:true,keeper:'משה',from:'07:00',to:'17:00',workers:[{name:'
  {k:'tidy',s:'14:30',e:'15:15',who:'אזור הכניסה',min:45,ppl:['משה']},
  {k:'break',s:'14:00',e:'14:30',min:30,ppl:['משה']}]};
 const GH=/github\.io$/.test(location.hostname)||/[?&]gh=1/.test(location.search);
-const VER='2026-12-10b';
+const VER='2026-12-10c';
 const MAIL='https://formsubmit.co/ajax/matan@greensystem.co.il';
-const DRIVE=''; // Google Apps Script web app (/exec) that files each report into the Drive folder
+const DRIVE='https://script.google.com/macros/s/AKfycbyt3oYTsCwwM2IFIaxqSfgUr-dFdFOglTR0VeLhUztWkdcXIz_U5sowphmZC9lsla4gvA/exec'; // Google Apps Script web app (/exec) that files each report into the Drive folder
 const toDrive=d=>DRIVE?fetch(DRIVE,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(()=>{save('wh-driveq',(load('wh-driveq')||[]).filter(x=>x.id!==d.id))},()=>{const q=(load('wh-driveq')||[]).filter(x=>x.id!==d.id);q.push(d);save('wh-driveq',q)}):Promise.resolve();
 const LIVE=GH||(typeof google!=='undefined'&&!!google.script);
 const b64u=b=>{let t='';b.forEach(x=>t+=String.fromCharCode(x));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
