@@ -157,7 +157,7 @@ const SAMPLE={demo:true,keeper:'משה',from:'07:00',to:'17:00',workers:[{name:'
  {k:'tidy',s:'14:30',e:'15:15',who:'אזור הכניסה',min:45,ppl:['משה']},
  {k:'break',s:'14:00',e:'14:30',min:30,ppl:['משה']}]};
 const GH=/github\.io$/.test(location.hostname)||/[?&]gh=1/.test(location.search);
-const VER='2026-12-10h';
+const VER='2026-12-10i';
 const MAIL='https://formsubmit.co/ajax/matan@greensystem.co.il';
 const DRIVE='https://script.google.com/macros/s/AKfycbyt3oYTsCwwM2IFIaxqSfgUr-dFdFOglTR0VeLhUztWkdcXIz_U5sowphmZC9lsla4gvA/exec'; // Google Apps Script web app (/exec) that files each report into the Drive folder
 const toDrive=d=>DRIVE?fetch(DRIVE,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(()=>{save('wh-driveq',(load('wh-driveq')||[]).filter(x=>x.id!==d.id))},()=>{const q=(load('wh-driveq')||[]).filter(x=>x.id!==d.id);q.push(d);save('wh-driveq',q)}):Promise.resolve();
@@ -311,7 +311,7 @@ $('#f').addEventListener('submit',e=>{e.preventDefault();const t=type(cur.k);con
  save(MEM,M);const nowIso=new Date().toISOString();if(editIdx>=0){cur.ed=nowIso;cur.at=cur.at||nowIso;D.acts[editIdx]=cur}else{cur.at=nowIso;D.acts.push(cur)}PRE=null;$('#pre').hidden=true;D.acts.sort((a,b)=>(a.s||'99').localeCompare(b.s||'99'));$('#dlg').close();persist();
 });
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.gs){PRE={s:b.dataset.gs,e:b.dataset.ge,p:b.dataset.gp};$('#preT').textContent=`מה עשה ${PRE.p} בין ${PRE.s} ל-${PRE.e}? לבחור פעולה:`;$('#pre').hidden=false;$('#pre').scrollIntoView({behavior:'smooth',block:'start'})}
+ if(b.dataset.gs){PRE={s:b.dataset.gs,e:b.dataset.ge,p:b.dataset.gp};$('#preT').textContent=`מה עשה ${PRE.p} בין ${PRE.s} ל-${PRE.e}? לבחור פעולה:`;$('#pre').hidden=false;$('#types').closest('section').scrollIntoView({behavior:'smooth',block:'start'})}
  if(b.id==='preX'){PRE=null;$('#pre').hidden=true}
  if(b.dataset.pstep){D.palDay=Math.max(0,(Number(D.palDay)||0)+ +b.dataset.pstep);persist()}
  if(b.id==='palZero'){D.palDay=0;persist()}
