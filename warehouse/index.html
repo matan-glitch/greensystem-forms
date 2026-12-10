@@ -131,6 +131,7 @@ const T=[
  {k:'load',i:'🚚',n:'העמסה',who:'לאיזו חברה? (חובה)',drv:true,what:true,qty:true,by:true},
  {k:'trader',i:'🤝',n:'קונה מתכות',who:'איזה קונה?',line:'מה קנה? (חובה, מילה או משפט קצר, למשל: מצברים)'},
  {k:'recv',i:'📥',n:'קבלת סחורה',who:'מאיזה ספק?',what:true,qty:true},
+ {k:'weigh',i:'⚖️',n:'שקילת סחורה',who:'של מי הסחורה? (חובה, חברה / ספק / קונה)',what:true,wl:'מה שקלנו? (חובה)',kg:true},
  {k:'pallet',i:'🧱',n:'משטחי ייצוא',pal:true,fixed:'מצברים'},
  {k:'sort',i:'🔍',n:'סלקציה',what:true,qty:true,bat:true},
  {k:'tidy',i:'🧹',n:'סידור מחסן',who:'איפה? (לא חובה)'},
@@ -157,7 +158,7 @@ const SAMPLE={demo:true,keeper:'משה',from:'07:00',to:'17:00',workers:[{name:'
  {k:'tidy',s:'14:30',e:'15:15',who:'אזור הכניסה',min:45,ppl:['משה']},
  {k:'break',s:'14:00',e:'14:30',min:30,ppl:['משה']}]};
 const GH=/github\.io$/.test(location.hostname)||/[?&]gh=1/.test(location.search);
-const VER='2026-12-10k';
+const VER='2026-12-10l';
 const MAIL='https://formsubmit.co/ajax/matan@greensystem.co.il';
 const DRIVE='https://script.google.com/macros/s/AKfycbyt3oYTsCwwM2IFIaxqSfgUr-dFdFOglTR0VeLhUztWkdcXIz_U5sowphmZC9lsla4gvA/exec'; // Google Apps Script web app (/exec) that files each report into the Drive folder
 const qDrive=d=>{const q=(load('wh-driveq')||[]).filter(x=>x.id!==d.id);const{pdf,...r}=d;q.push(r);save('wh-driveq',q)};
@@ -215,7 +216,7 @@ function stats(){
  D.acts.forEach(a=>{byType[a.k]=(byType[a.k]||0)+a.min;a.ppl.forEach(p=>byP[p]=(byP[p]||0)+a.min)});
  const mine=byP[keeper]||0;return{shift,keeper,byType,byP,mine,left:shift-mine};
 }
-const TCOL={load:'#257de0',trader:'#f47230',recv:'#00b894',pallet:'#f2a600',sort:'#ee7fac',tidy:'#008a17',fix:'#6a4ce2',break:'#a8a297',wait:'#a8a297',other:'#a8a297'};
+const TCOL={weigh:'#0e7c86',load:'#257de0',trader:'#f47230',recv:'#00b894',pallet:'#f2a600',sort:'#ee7fac',tidy:'#008a17',fix:'#6a4ce2',break:'#a8a297',wait:'#a8a297',other:'#a8a297'};
 function personLane(p,c){const[h0,h1]=hoursOf(p);const a0=tm(h0),sp=Math.max(1,tm(h1)-a0);const pos=(x,y)=>`right:${(x-a0)/sp*100}%;width:${(y-x)/sp*100}%`;
  const bl=D.acts.filter(a=>a.s&&a.e&&a.ppl.includes(p)).map(a=>{const x=Math.max(a0,tm(a.s)),y=Math.min(tm(h1),tm(a.e));return y>x?`<span class="pb" style="${pos(x,y)};background:${TCOL[a.k]||'#a8a297'}" title="${esc(a.s+'-'+a.e+' '+type(a.k).n)}"></span>`:''}).join('');
  const gp=c.gaps.map(g=>`<button type="button" class="pg" style="${pos(g[0],g[1])}" data-gs="${t2s(g[0])}" data-ge="${t2s(g[1])}" data-gp="${esc(p)}" aria-label="להוסיף פעולה ל${esc(p)} ${t2s(g[0])}-${t2s(g[1])}">${g[1]-g[0]>=60?'חסר':''}</button>`).join('');
@@ -273,9 +274,10 @@ function openDlg(k,idx){
  $('#f').innerHTML=`<h2><span>${t.i}</span>${esc(t.n)}</h2>`+
   (t.who?`<label for="fwho">${esc(t.who)}</label><input id="fwho" type="text" list="dlw" value="${esc(cur.who)}"><datalist id="dlw">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>${names.length?`<div class="chips" style="margin-top:6px">${names.slice(0,6).map(n=>`<button type="button" class="chip" data-pick="fwho">${esc(n)}</button>`).join('')}</div>`:''}`:'')+
   (t.drv?`<label for="fdrv">מי הגיע מטעם החברה? (חובה, שם קצר)</label><input id="fdrv" type="text" list="dldrv" maxlength="30" value="${esc(cur.drv||'')}"><datalist id="dldrv">${(M.drv||[]).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>${(M.drv||[]).length?`<div class="chips" style="margin-top:6px">${M.drv.slice(0,6).map(n=>`<button type="button" class="chip" data-pick="fdrv">${esc(n)}</button>`).join('')}</div>`:''}`:'')+
-  (t.what?`<label>${t.drv?'מה העמסנו? (חובה)':'מה? (לא חובה)'}</label><div class="chips">${mats.map(m=>`<button type="button" class="chip" data-mat aria-pressed="${cur.what===m}">${esc(m)}</button>`).join('')}</div><input id="fwhat" type="text" value="${esc(cur.what)}" placeholder="או לכתוב" style="margin-top:6px" aria-label="חומר">`:'')+
+  (t.what?`<label>${t.wl||(t.drv?'מה העמסנו? (חובה)':'מה? (לא חובה)')}</label><div class="chips">${mats.map(m=>`<button type="button" class="chip" data-mat aria-pressed="${cur.what===m}">${esc(m)}</button>`).join('')}</div><input id="fwhat" type="text" value="${esc(cur.what)}" placeholder="או לכתוב" style="margin-top:6px" aria-label="חומר">`:'')+
   (t.line?`<label for="fwhat">${esc(t.line)}</label><input id="fwhat" type="text" maxlength="120" value="${esc(cur.what)}">`:'')+
   (t.fixed?`<p class="sub" style="margin:4px 0 0">חומר: <b>${esc(t.fixed)}</b></p>`:'')+
+  (t.kg?`<label for="fkg">כמה שקל? בק"ג (חובה)</label><input id="fkg" type="number" inputmode="decimal" min="0" step="any" value="${cur.kg??''}" placeholder="למשל 1250">`:'')+
   (t.pal?`<label for="fpal">כמה משטחי ייצוא בנית? (חובה, אפשר חצי, 0 אם לא נבנה)</label><div class="stepper"><button type="button" class="chip" data-step="-0.5" aria-label="פחות חצי">−</button><input id="fpal" type="number" inputmode="decimal" step="0.5" min="0" value="${cur.pal??''}" placeholder="למשל 2.5"><button type="button" class="chip" data-step="0.5" aria-label="עוד חצי">+</button></div><div class="sticker" id="palNote" ${(cur.pal||0)>0?'':'hidden'}><b>⚠ לא לשכוח מדבקה על כל משטח:</b><span>שם · משקל · תאריך</span></div>`:'')+
   (t.bat?`<div id="batbox" ${cur.what==='מצברים'?'':'hidden'}><label for="fbn">כמה מצברים עברו סלקציה? (חובה)</label><input id="fbn" type="number" inputmode="numeric" min="0" step="1" value="${cur.bat?cur.bat.n:''}"><div class="row"><div><label for="fbc">מתוכם לטעינה (הערכה)</label><input id="fbc" type="number" inputmode="numeric" min="0" step="1" value="${cur.bat?cur.bat.chg:''}"></div><div><label for="fbo">מתוכם תקינים (הערכה)</label><input id="fbo" type="number" inputmode="numeric" min="0" step="1" value="${cur.bat?cur.bat.ok:''}"></div></div><p class="sub" id="fbr" style="margin:6px 0 0"></p></div>`:'')+
   (t.qty?`<div id="qtybox" ${t.bat&&cur.what==='מצברים'?'hidden':''}><label for="fqty">${esc(t.qn||'כמה? (לא חובה)')}</label><input id="fqty" type="text" inputmode="${t.qn?'numeric':'text'}" value="${esc(t.bat&&cur.bat?'':cur.qty)}" placeholder="משטחים / טון / שקים"></div>`:'')+
@@ -301,11 +303,12 @@ $('#f').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
 $('#f').addEventListener('submit',e=>{e.preventDefault();const t=type(cur.k);const v=id=>($('#'+id)?.value||'').trim();
  cur.who=v('fwho');if(t.drv)cur.drv=v('fdrv');cur.what=t.fixed||v('fwhat');cur.qty=v('fqty');cur.note=v('fnote');cur.s=v('fs');cur.e=v('fe');const sp=cur.s&&cur.e?tm(cur.e)-tm(cur.s):0;cur.min=sp>0?sp:0;
  let xerr='';if(t.pal){const n=parseFloat(v('fpal'));if(v('fpal')===''||isNaN(n)||n<0||Math.round(n*2)!==n*2)xerr='כמה משטחי ייצוא בנית? מספר שלם או חצי, למשל 2 או 2.5. אם לא נבנה אף משטח, לרשום 0';else{cur.pal=n;cur.qty=n+' משטחים'}}
+ if(t.kg){const n=parseFloat(v('fkg').replace(',','.'));if(!(n>0))xerr='כמה שקל? לרשום את המשקל בק"ג, למשל 1250';else{cur.kg=n;cur.qty=n.toLocaleString('he-IL')+' ק"ג'}}
  if(t.bat){if(cur.what==='מצברים'){const n=parseInt(v('fbn')),c=parseInt(v('fbc')),o=parseInt(v('fbo'));
   if(!(n>0))xerr='כמה מצברים עברו סלקציה?';else if(isNaN(c)||isNaN(o))xerr='כמה מהם לטעינה וכמה תקינים? הערכה מספיקה, גם 0';else if(c<0||o<0||c+o>n)xerr=`לטעינה (${c}) ועוד תקינים (${o}) לא יכולים להיות יותר מ-${n} מצברים`;
   else{cur.bat={n,chg:c,ok:o};cur.qty=`${n} מצברים: ${c} לטעינה, ${o} תקינים, ${n-c-o} לא תקינים`}}else delete cur.bat}
  cur.ppl=[...$('#f').querySelectorAll('[data-ppl][aria-pressed=true]')].map(b=>b.textContent);
- let err=t.drv&&!cur.who?'לאיזו חברה העמסנו?':t.drv&&!cur.drv?'מי הגיע מטעם החברה? מספיק שם קצר':t.drv&&!cur.what?'מה העמסנו? לבחור או לכתוב':!cur.s||!cur.e?'מאיזו שעה עד איזו שעה?':sp<=0?'שעת הסיום צריכה להיות אחרי ההתחלה':t.line&&!cur.what?'מה קנה?':t.req&&!cur.who?'מה עשית?':!cur.ppl.length?'מי עבד על זה?':'';
+ let err=t.drv&&!cur.who?'לאיזו חברה העמסנו?':t.drv&&!cur.drv?'מי הגיע מטעם החברה? מספיק שם קצר':t.drv&&!cur.what?'מה העמסנו? לבחור או לכתוב':t.kg&&!cur.who?'של מי הסחורה ששקלנו?':t.kg&&!cur.what?'מה שקלנו? לבחור או לכתוב':!cur.s||!cur.e?'מאיזו שעה עד איזו שעה?':sp<=0?'שעת הסיום צריכה להיות אחרי ההתחלה':t.line&&!cur.what?'מה קנה?':t.req&&!cur.who?'מה עשית?':!cur.ppl.length?'מי עבד על זה?':'';
  if(!err&&xerr)err=xerr;
  if(err){$('#ferr').textContent=err;$('#ferr').hidden=false;return}
  const cl=clash(cur,editIdx);if(cl.length){$('#ferr').innerHTML=cl.join('<br>')+'<br>לתקן את השעות, או להוריד את הסימון של מי שלא עבד על זה.';$('#ferr').hidden=false;return}

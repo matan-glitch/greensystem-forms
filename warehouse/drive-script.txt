@@ -18,7 +18,7 @@ const KEY = 'UteVldQ7cjUDMLZQRqQwKGdU';
 const MAX_PDF = 5 * 1024 * 1024; // 5MB, דוח רגיל שוקל בערך 0.3MB
 
 const TYPES = {
-  load: 'העמסה', trader: 'קונה מתכות', recv: 'קבלת סחורה', pallet: 'משטחי ייצוא', sort: 'סלקציה',
+  weigh: 'שקילת סחורה', load: 'העמסה', trader: 'קונה מתכות', recv: 'קבלת סחורה', pallet: 'משטחי ייצוא', sort: 'סלקציה',
   tidy: 'סידור מחסן', fix: 'תקלה / תחזוקה', break: 'הפסקה', wait: 'המתנה / אין עבודה', other: 'אחר'
 };
 const REPORT_HEAD = ['מזהה', 'תאריך', 'מחסנאי', 'משמרת', 'שעות משמרת', 'שעות רשומות', 'עובדי שטח',

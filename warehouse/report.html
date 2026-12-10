@@ -13,7 +13,7 @@
    COLOUR and TYPE: paper and ink, type colours from the validated categorical order; Heebo.
    LAYOUT: one column up to 760px: header, figures, strip, totals, timeline of jobs, notes. */
 :root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#15140f);--card:light-dark(#fff,#201e18);--ink:light-dark(#17150f,#f1eee6);--mute:light-dark(#6b665a,#a59f90);--line:light-dark(#e2ddd2,#36322a);--y:#f2b705;--bad:light-dark(#b3261e,#ff8a80);
---c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--c5:light-dark(#ee7fac,#e24d8b);--c6:light-dark(#008a17,#0aac23);--c7:light-dark(#6a4ce2,#9887ef);--c0:light-dark(#a8a297,#6f6a5f)}
+--c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--c5:light-dark(#ee7fac,#e24d8b);--c6:light-dark(#008a17,#0aac23);--c7:light-dark(#6a4ce2,#9887ef);--c8:light-dark(#0e7c86,#2bb3bd);--c0:light-dark(#a8a297,#6f6a5f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip}
@@ -58,7 +58,7 @@ body.pdf{background:#fff}body.pdf *{letter-spacing:.01px}body.pdf main{padding-b
 <div id="tip" hidden></div>
 <script>
 {
-const TYPES={load:['העמסה','c1'],trader:['קונה מתכות','c2'],recv:['קבלת סחורה','c3'],pallet:['משטחי ייצוא','c4'],sort:['סלקציה','c5'],tidy:['סידור מחסן','c6'],fix:['תקלה / תחזוקה','c7'],break:['הפסקה','c0'],wait:['המתנה','c0'],other:['אחר','c0']};
+const TYPES={weigh:['שקילת סחורה','c8'],load:['העמסה','c1'],trader:['קונה מתכות','c2'],recv:['קבלת סחורה','c3'],pallet:['משטחי ייצוא','c4'],sort:['סלקציה','c5'],tidy:['סידור מחסן','c6'],fix:['תקלה / תחזוקה','c7'],break:['הפסקה','c0'],wait:['המתנה','c0'],other:['אחר','c0']};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tm=s=>{const[h,m]=(s||'0:0').split(':').map(Number);return h*60+m};
 const hm=n=>{n=Math.max(0,Math.round(n));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
@@ -85,7 +85,7 @@ function draw(R){CUR=R;document.getElementById('share').hidden=false;
  const people=[R.keeper,...(R.workers||[]).map(w=>w.name)];
  const ttl=a=>a.k==='load'&&a.drv?`העמסה: ${a.what||''} ל${a.who} · ${a.drv}`:tn(a.k)+(a.who?' – '+a.who:'');
  const hrs=p=>{const w=(R.workers||[]).find(x=>x.name===p);return w?[w.from,w.to]:[R.from,R.to]};
- const lanes=people.map(p=>{const[h0,h1]=hrs(p);return `<div class="who" title="${esc(p)} ${esc(h0+'-'+h1)}">${esc(p)}<small><bdi>${esc(h0)}-${esc(h1)}</bdi></small></div><div class="lane">${h0&&h1?`<span class="on" style="${pos(h0,h1)}"></span>`:''}${R.acts.filter(a=>a.s&&a.e&&(a.ppl||[]).includes(p)).map(a=>`<span class="blk" tabindex="0" style="${pos(a.s,a.e)};background:${tc(a.k)}" data-tip="${esc(a.s+'-'+a.e+' · '+ttl(a)+(a.what&&!(a.k==='load'&&a.drv)?' · '+a.what:'')+(a.k==='pallet'&&a.pal!=null?' · '+a.pal+' משטחים':''))}">${a.k==='pallet'&&a.pal!=null?`<i class="bl">${esc(a.pal+' משטחים')}</i>`:''}</span>`).join('')}</div>`}).join('');
+ const lanes=people.map(p=>{const[h0,h1]=hrs(p);return `<div class="who" title="${esc(p)} ${esc(h0+'-'+h1)}">${esc(p)}<small><bdi>${esc(h0)}-${esc(h1)}</bdi></small></div><div class="lane">${h0&&h1?`<span class="on" style="${pos(h0,h1)}"></span>`:''}${R.acts.filter(a=>a.s&&a.e&&(a.ppl||[]).includes(p)).map(a=>`<span class="blk" tabindex="0" style="${pos(a.s,a.e)};background:${tc(a.k)}" data-tip="${esc(a.s+'-'+a.e+' · '+ttl(a)+(a.what&&!(a.k==='load'&&a.drv)?' · '+a.what:'')+(a.k==='pallet'&&a.pal!=null?' · '+a.pal+' משטחים':'')+(a.k==='weigh'&&a.qty?' · '+a.qty:''))}">${a.k==='pallet'&&a.pal!=null?`<i class="bl">${esc(a.pal+' משטחים')}</i>`:a.k==='weigh'&&a.qty?`<i class="bl">${esc(a.qty)}</i>`:''}</span>`).join('')}</div>`}).join('');
  const ticks=[];for(let h=Math.ceil(t0/60)*60;h<=t1;h+=120)ticks.push(`<span style="right:${(h-t0)/span*100}%">${String(h/60).padStart(2,'0')}:00</span>`);
  const used=Object.keys(byT);
  const maxT=Math.max(...Object.values(byT),1),maxP=Math.max(...Object.values(byP),1);
@@ -97,7 +97,8 @@ function draw(R){CUR=R;document.getElementById('share').hidden=false;
  (typeof google==='undefined'&&!location.hash.startsWith('#d=')?'<p class="demo"><a href="index.html">חזרה לטופס</a> · <a href="trends.html">מגמות</a></p>':'')+(R.demo?'<p class="demo">דוח לדוגמה, השמות מומצאים.</p>':'')+
  `<h1>דוח מחסן ${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}</h1><p class="sub">${d.toLocaleDateString('he-IL',{weekday:'long'})} · ${esc(R.keeper)} · משמרת ${esc(R.from)}-${esc(R.to)}${(R.workers||[]).length?' · עובדים שהצטרפו: '+R.workers.map(w=>esc(w.name)+' '+esc(w.from)+'-'+esc(w.to)).join(', '):''}</p>`+
  `<div class="figs"><div class="fig"><b>${hm(mine)}</b><span>שעות רשומות מתוך ${hm(shift)}</span></div><div class="fig"><b>${n('load')}</b><span>העמסות</span></div><div class="fig"><b>${n('trader')}</b><span>קונים</span></div><div class="fig"><b>${n('recv')}</b><span>קבלות סחורה</span></div>${(()=>{const A=R.acts||[];const palA=A.filter(a=>a.k==='pallet').reduce((x,a)=>x+(Number(a.pal)||parseFloat(String(a.qty||'').replace(',','.'))||0),0);const palActs=A.filter(a=>a.k==='pallet').length;const hasDay=R.palDay!=null&&R.palDay!=='';const pal=palActs?palA:(hasDay?Number(R.palDay):0);const B=A.filter(a=>a.bat).reduce((x,a)=>({n:x.n+a.bat.n,c:x.c+a.bat.chg,o:x.o+a.bat.ok}),{n:0,c:0,o:0});
- return (palActs||hasDay?`<div class="fig"><b>${pal||(palActs?'?':0)}</b><span>משטחי ייצוא${!pal&&palActs?' (לא נרשמה כמות)':''}</span></div>`:'')+(B.n?`<div class="fig" style="grid-column:1/-1"><b>${B.n}</b><span>מצברים בסלקציה</span><span style="display:block;font-size:12px">${B.c} לטעינה · ${B.o} תקינים · ${B.n-B.c-B.o} לא תקינים</span></div>`:'')})()}</div>`+
+ const W=A.filter(a=>a.k==='weigh');const kg=W.reduce((x,a)=>x+(Number(a.kg)||0),0);
+ return (W.length?`<div class="fig"><b>${kg.toLocaleString('he-IL')}</b><span>ק"ג נשקלו · ${W.length===1?'שקילה אחת':W.length+' שקילות'}</span></div>`:'')+(palActs||hasDay?`<div class="fig"><b>${pal||(palActs?'?':0)}</b><span>משטחי ייצוא${!pal&&palActs?' (לא נרשמה כמות)':''}</span></div>`:'')+(B.n?`<div class="fig" style="grid-column:1/-1"><b>${B.n}</b><span>מצברים בסלקציה</span><span style="display:block;font-size:12px">${B.c} לטעינה · ${B.o} תקינים · ${B.n-B.c-B.o} לא תקינים</span></div>`:'')})()}</div>`+
  (left>15?`<p class="note warn">לא נרשמו ${hm(left)} שעות. הסבר המחסנאי: ${esc(R.gap||'לא הוסבר')}</p>`:'')+
  (R.notes?`<p class="note"><strong>לדיווח:</strong> ${esc(R.notes)}</p>`:'')+
  `<section class="card"><h2>היום על ציר הזמן</h2><div class="strip">${lanes}<div></div><div class="axis">${ticks.join('')}</div></div><div class="legend">${used.map(k=>`<span><i style="background:${tc(k)}"></i>${esc(tn(k))}</span>`).join('')}</div></section>`+
