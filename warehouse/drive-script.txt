@@ -39,24 +39,40 @@ function setup() {
   Logger.log('מוכן. הגיליון: ' + book.getUrl());
 }
 
-/** PDF שנמחק (או הועבר לאשפה) מהתיקייה: מוחקים את שורת הדוח בלשונית "דוחות" ואת שורות הפעולות שלו בלשונית "פעולות". */
+/**
+ * PDF שנמחק (או הועבר לאשפה) מהתיקייה: מוחקים את שורת הדוח בלשונית "דוחות" ואת שורות הפעולות שלו בלשונית "פעולות".
+ * בטיחות: קודם עוברים על כל הקבצים בתיקייה ובתיקיות החודש. אם משהו נכשל באמצע (תקלה זמנית בדרייב), הריצה נעצרת ולא נמחק כלום.
+ * רק דוח שהקובץ שלו בטוח לא נמצא בתיקייה (או נמצא באשפה) נמחק. אם לא נמצא אף PDF בכלל ויש יותר מ-3 דוחות: לא מוחקים (חשוד).
+ */
 function syncDeleted() {
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
-    const book = book_(DriveApp.getFolderById(FOLDER_ID));
+    const folder = DriveApp.getFolderById(FOLDER_ID);
+    const live = new Set();
+    const scan = f => {
+      const it = f.getFiles();
+      while (it.hasNext()) { const x = it.next(); if (!x.isTrashed()) live.add(x.getId()); }
+      const sub = f.getFolders();
+      while (sub.hasNext()) { const d = sub.next(); if (!d.isTrashed()) scan(d); }
+    };
+    scan(folder); // תקלה כאן זורקת שגיאה, והריצה נעצרת לפני כל מחיקה
+
+    const book = book_(folder);
     const rep = book.getSheetByName('דוחות');
     const last = rep.getLastRow();
     if (last < 2) return 0;
-    const col = REPORT_HEAD.indexOf('PDF') + 1;
+    const col = REPORT_HEAD.indexOf('PDF');
     const vals = rep.getRange(2, 1, last - 1, REPORT_HEAD.length).getValues();
+    const withPdf = vals.filter(r => /\/d\/[\w-]+/.test(String(r[col])));
+    if (withPdf.length > 3 && !withPdf.some(r => live.has(String(r[col]).match(/\/d\/([\w-]+)/)[1]))) {
+      Logger.log('לא נמצא אף PDF בתיקייה. לא מוחק כלום.');
+      return 0;
+    }
     const gone = [];
     vals.forEach((r, i) => {
-      const m = String(r[col - 1]).match(/\/d\/([\w-]+)/);
-      if (!m) return;
-      let alive = false;
-      try { alive = !DriveApp.getFileById(m[1]).isTrashed(); } catch (x) { alive = false; }
-      if (!alive) gone.push({ row: i + 2, id: String(r[0]) });
+      const m = String(r[col]).match(/\/d\/([\w-]+)/);
+      if (m && !live.has(m[1])) gone.push({ row: i + 2, id: String(r[0]) });
     });
     if (!gone.length) return 0;
     gone.reverse().forEach(g => rep.deleteRow(g.row));
