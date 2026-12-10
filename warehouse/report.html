@@ -27,7 +27,7 @@ h2{font-size:19px;margin:0 0 10px}
 .fig b{display:block;font-size:30px;font-weight:800;line-height:1.1}.fig span{color:var(--mute);font-size:14px}
 .strip{display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px 10px;align-items:center}
 .lane{position:relative;height:30px;background:light-dark(#f7f5f1,#221f1a);border-radius:6px}
-.blk{position:absolute;top:0;bottom:0;border-radius:4px;border-inline:1px solid var(--card)}
+.blk{position:absolute;top:0;bottom:0;border-radius:4px;border-inline:1px solid var(--card);display:flex;align-items:center;justify-content:center;overflow:hidden}.bl{font-style:normal;font-size:12px;font-weight:800;color:#17150f;white-space:nowrap;padding:0 4px}
 .blk:hover,.blk:focus{outline:2px solid var(--ink);z-index:2}
 .axis{position:relative;height:18px;font-size:12px;color:var(--mute)}.axis span{position:absolute;transform:translateX(50%)}
 .who{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}.who small{display:block;font-size:11px;font-weight:400;color:var(--mute)}
@@ -85,7 +85,7 @@ function draw(R){CUR=R;document.getElementById('share').hidden=false;
  const people=[R.keeper,...(R.workers||[]).map(w=>w.name)];
  const ttl=a=>a.k==='load'&&a.drv?`העמסה: ${a.what||''} ל${a.who} · ${a.drv}`:tn(a.k)+(a.who?' – '+a.who:'');
  const hrs=p=>{const w=(R.workers||[]).find(x=>x.name===p);return w?[w.from,w.to]:[R.from,R.to]};
- const lanes=people.map(p=>{const[h0,h1]=hrs(p);return `<div class="who" title="${esc(p)} ${esc(h0+'-'+h1)}">${esc(p)}<small><bdi>${esc(h0)}-${esc(h1)}</bdi></small></div><div class="lane">${h0&&h1?`<span class="on" style="${pos(h0,h1)}"></span>`:''}${R.acts.filter(a=>a.s&&a.e&&(a.ppl||[]).includes(p)).map(a=>`<span class="blk" tabindex="0" style="${pos(a.s,a.e)};background:${tc(a.k)}" data-tip="${esc(a.s+'-'+a.e+' · '+ttl(a)+(a.what&&!(a.k==='load'&&a.drv)?' · '+a.what:''))}"></span>`).join('')}</div>`}).join('');
+ const lanes=people.map(p=>{const[h0,h1]=hrs(p);return `<div class="who" title="${esc(p)} ${esc(h0+'-'+h1)}">${esc(p)}<small><bdi>${esc(h0)}-${esc(h1)}</bdi></small></div><div class="lane">${h0&&h1?`<span class="on" style="${pos(h0,h1)}"></span>`:''}${R.acts.filter(a=>a.s&&a.e&&(a.ppl||[]).includes(p)).map(a=>`<span class="blk" tabindex="0" style="${pos(a.s,a.e)};background:${tc(a.k)}" data-tip="${esc(a.s+'-'+a.e+' · '+ttl(a)+(a.what&&!(a.k==='load'&&a.drv)?' · '+a.what:'')+(a.k==='pallet'&&a.pal!=null?' · '+a.pal+' משטחים':''))}">${a.k==='pallet'&&a.pal!=null?`<i class="bl">${esc(a.pal+' משטחים')}</i>`:''}</span>`).join('')}</div>`}).join('');
  const ticks=[];for(let h=Math.ceil(t0/60)*60;h<=t1;h+=120)ticks.push(`<span style="right:${(h-t0)/span*100}%">${String(h/60).padStart(2,'0')}:00</span>`);
  const used=Object.keys(byT);
  const maxT=Math.max(...Object.values(byT),1),maxP=Math.max(...Object.values(byP),1);
