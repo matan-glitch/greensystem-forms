@@ -67,6 +67,7 @@ dialog::backdrop{background:#0008}
 .daybar{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 12px}.daybar label{margin-top:0}
 .dayrow{display:flex;gap:8px;align-items:stretch}.dayrow input{flex:1;font-weight:700}.dayrow button{flex:none;min-height:44px}
 .dl{margin:6px 0 0;font-weight:700}.dl.old{color:#8a5a00;background:#fff4d6;border:1px solid var(--y);border-radius:8px;padding:6px 8px}.sv{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.sticker{margin-top:10px;border:2px solid #c0392b;background:light-dark(#fdecea,#3a1e1a);color:light-dark(#8e1f12,#ffb4a8);border-radius:10px;padding:10px 12px;font-size:17px;display:flex;flex-direction:column;gap:2px}.sticker span{font-size:20px;font-weight:800}.sticker[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -156,7 +157,7 @@ const SAMPLE={demo:true,keeper:'משה',from:'07:00',to:'17:00',workers:[{name:'
  {k:'tidy',s:'14:30',e:'15:15',who:'אזור הכניסה',min:45,ppl:['משה']},
  {k:'break',s:'14:00',e:'14:30',min:30,ppl:['משה']}]};
 const GH=/github\.io$/.test(location.hostname)||/[?&]gh=1/.test(location.search);
-const VER='2026-12-10g';
+const VER='2026-12-10h';
 const MAIL='https://formsubmit.co/ajax/matan@greensystem.co.il';
 const DRIVE='https://script.google.com/macros/s/AKfycbyt3oYTsCwwM2IFIaxqSfgUr-dFdFOglTR0VeLhUztWkdcXIz_U5sowphmZC9lsla4gvA/exec'; // Google Apps Script web app (/exec) that files each report into the Drive folder
 const toDrive=d=>DRIVE?fetch(DRIVE,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(()=>{save('wh-driveq',(load('wh-driveq')||[]).filter(x=>x.id!==d.id))},()=>{const q=(load('wh-driveq')||[]).filter(x=>x.id!==d.id);q.push(d);save('wh-driveq',q)}):Promise.resolve();
@@ -271,7 +272,7 @@ function openDlg(k,idx){
   (t.what?`<label>${t.drv?'מה העמסנו? (חובה)':'מה? (לא חובה)'}</label><div class="chips">${mats.map(m=>`<button type="button" class="chip" data-mat aria-pressed="${cur.what===m}">${esc(m)}</button>`).join('')}</div><input id="fwhat" type="text" value="${esc(cur.what)}" placeholder="או לכתוב" style="margin-top:6px" aria-label="חומר">`:'')+
   (t.line?`<label for="fwhat">${esc(t.line)}</label><input id="fwhat" type="text" maxlength="120" value="${esc(cur.what)}">`:'')+
   (t.fixed?`<p class="sub" style="margin:4px 0 0">חומר: <b>${esc(t.fixed)}</b></p>`:'')+
-  (t.pal?`<label for="fpal">כמה משטחי ייצוא בנית? (חובה, אפשר חצי, 0 אם לא נבנה)</label><div class="stepper"><button type="button" class="chip" data-step="-0.5" aria-label="פחות חצי">−</button><input id="fpal" type="number" inputmode="decimal" step="0.5" min="0" value="${cur.pal??''}" placeholder="למשל 2.5"><button type="button" class="chip" data-step="0.5" aria-label="עוד חצי">+</button></div>`:'')+
+  (t.pal?`<label for="fpal">כמה משטחי ייצוא בנית? (חובה, אפשר חצי, 0 אם לא נבנה)</label><div class="stepper"><button type="button" class="chip" data-step="-0.5" aria-label="פחות חצי">−</button><input id="fpal" type="number" inputmode="decimal" step="0.5" min="0" value="${cur.pal??''}" placeholder="למשל 2.5"><button type="button" class="chip" data-step="0.5" aria-label="עוד חצי">+</button></div><div class="sticker" id="palNote" ${(cur.pal||0)>0?'':'hidden'}><b>⚠ לא לשכוח מדבקה על כל משטח:</b><span>שם · משקל · תאריך</span></div>`:'')+
   (t.bat?`<div id="batbox" ${cur.what==='מצברים'?'':'hidden'}><label for="fbn">כמה מצברים עברו סלקציה? (חובה)</label><input id="fbn" type="number" inputmode="numeric" min="0" step="1" value="${cur.bat?cur.bat.n:''}"><div class="row"><div><label for="fbc">מתוכם לטעינה (הערכה)</label><input id="fbc" type="number" inputmode="numeric" min="0" step="1" value="${cur.bat?cur.bat.chg:''}"></div><div><label for="fbo">מתוכם תקינים (הערכה)</label><input id="fbo" type="number" inputmode="numeric" min="0" step="1" value="${cur.bat?cur.bat.ok:''}"></div></div><p class="sub" id="fbr" style="margin:6px 0 0"></p></div>`:'')+
   (t.qty?`<div id="qtybox" ${t.bat&&cur.what==='מצברים'?'hidden':''}><label for="fqty">${esc(t.qn||'כמה? (לא חובה)')}</label><input id="fqty" type="text" inputmode="${t.qn?'numeric':'text'}" value="${esc(t.bat&&cur.bat?'':cur.qty)}" placeholder="משטחים / טון / שקים"></div>`:'')+
   (t.by?`<label>מי העמיס?</label><div class="chips">${['אנחנו','הנהג לבד','ביחד'].map(b=>`<button type="button" class="chip" data-by aria-pressed="${cur.by===b}">${b}</button>`).join('')}</div>`:'')+
@@ -283,10 +284,10 @@ function openDlg(k,idx){
 }
 function batToggle(){const bx=$('#batbox');if(!bx)return;const on=$('#fwhat').value.trim()==='מצברים';bx.hidden=!on;const q=$('#qtybox');if(q)q.hidden=on;batRest()}
 function batRest(){const r=$('#fbr');if(!r)return;const n=parseInt($('#fbn').value),c=parseInt($('#fbc').value)||0,o=parseInt($('#fbo').value)||0;r.textContent=n>0?(c+o>n?'לטעינה ועוד תקינים יותר מהסך הכול':`השאר: ${n-c-o} לא תקינים`):''}
-$('#f').addEventListener('input',e=>{$('#ferr').hidden=true;if(e.target.id==='fwhat')batToggle();if(/^fb[nco]$/.test(e.target.id))batRest()});
+$('#f').addEventListener('input',e=>{$('#ferr').hidden=true;if(e.target.id==='fpal')$('#palNote').hidden=!(parseFloat(e.target.value)>0);if(e.target.id==='fwhat')batToggle();if(/^fb[nco]$/.test(e.target.id))batRest()});
 $('#f').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.pick){$('#'+b.dataset.pick).value=b.textContent}
- if(b.dataset.step){const x=$('#fpal');x.value=Math.max(0,(parseFloat(x.value)||0)+ +b.dataset.step)}
+ if(b.dataset.step){const x=$('#fpal');x.value=Math.max(0,(parseFloat(x.value)||0)+ +b.dataset.step);$('#palNote').hidden=!(parseFloat(x.value)>0)}
  if(b.hasAttribute('data-mat')){$('#fwhat').value=b.textContent;batToggle();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}
  if(b.hasAttribute('data-by')){cur.by=b.textContent;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}
  if(b.hasAttribute('data-ppl')){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')}
