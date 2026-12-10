@@ -156,6 +156,7 @@ const SAMPLE={demo:true,keeper:'משה',from:'07:00',to:'17:00',workers:[{name:'
  {k:'tidy',s:'14:30',e:'15:15',who:'אזור הכניסה',min:45,ppl:['משה']},
  {k:'break',s:'14:00',e:'14:30',min:30,ppl:['משה']}]};
 const GH=/github\.io$/.test(location.hostname)||/[?&]gh=1/.test(location.search);
+const VER='2026-12-10a';
 const MAIL='https://formsubmit.co/ajax/matan@greensystem.co.il';
 const DRIVE=''; // Google Apps Script web app (/exec) that files each report into the Drive folder
 const toDrive=d=>DRIVE?fetch(DRIVE,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(()=>{save('wh-driveq',(load('wh-driveq')||[]).filter(x=>x.id!==d.id))},()=>{const q=(load('wh-driveq')||[]).filter(x=>x.id!==d.id);q.push(d);save('wh-driveq',q)}):Promise.resolve();
@@ -175,6 +176,8 @@ let D=load(KEY)||(LIVE?fresh():JSON.parse(JSON.stringify(SAMPLE)));
 const switchDay=d=>{CUR=d;KEY=dKey(d);D=load(KEY)||fresh();PRE=null;render()};
 const newDay=()=>{if(today()===CUR||hasWork(D))return render();switchDay(today())};
 if(LIVE){const old=drafts().filter(d=>d<CUR&&d>=daysAgo(14)&&hasWork(load(dKey(d)))).pop();if(old&&!hasWork(D)){const d=new Date(old+'T12:00');setTimeout(()=>ask('יש דוח שלא נשלח מ'+d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'numeric'}),'להמשיך אותו? אם לא, מתחילים את הדוח של היום, והדוח הישן נשאר שמור (אפשר לחזור אליו מהתאריך למעלה).','להמשיך את הדוח הישן',()=>switchDay(old)),300)}}
+const checkVer=()=>{if(!LIVE||document.querySelector('dialog[open]'))return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER&&!document.querySelector('dialog[open]'))location.reload()}).catch(()=>{})};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});setTimeout(checkVer,2000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LIVE)newDay()});window.addEventListener('pageshow',()=>{if(LIVE)newDay()});
 let M=load(MEM)||{names:{},mats:[]};
 const tm=s=>{const[h,m]=(s||'0:0').split(':').map(Number);return h*60+m};
