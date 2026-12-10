@@ -99,6 +99,11 @@ dialog::backdrop{background:#0008}
   <div id="acts"></div>
 </section>
 
+<section class="card" id="palCard">
+  <h2>🧱 משטחי ייצוא</h2>
+  <p class="sub" style="margin:0 0 8px">חובה לרשום בכל דוח כמה משטחי ייצוא נבנו ביום של הדוח. אם לא נבנו בכלל, לרשום 0.</p>
+  <div id="palBox"></div>
+</section>
 <section class="card">
   <h2>סיכום</h2>
   <div id="sum"></div>
@@ -156,7 +161,7 @@ const SAMPLE={demo:true,keeper:'משה',from:'07:00',to:'17:00',workers:[{name:'
  {k:'tidy',s:'14:30',e:'15:15',who:'אזור הכניסה',min:45,ppl:['משה']},
  {k:'break',s:'14:00',e:'14:30',min:30,ppl:['משה']}]};
 const GH=/github\.io$/.test(location.hostname)||/[?&]gh=1/.test(location.search);
-const VER='2026-12-10a';
+const VER='2026-12-10b';
 const MAIL='https://formsubmit.co/ajax/matan@greensystem.co.il';
 const DRIVE=''; // Google Apps Script web app (/exec) that files each report into the Drive folder
 const toDrive=d=>DRIVE?fetch(DRIVE,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(()=>{save('wh-driveq',(load('wh-driveq')||[]).filter(x=>x.id!==d.id))},()=>{const q=(load('wh-driveq')||[]).filter(x=>x.id!==d.id);q.push(d);save('wh-driveq',q)}):Promise.resolve();
@@ -216,7 +221,13 @@ function personLane(p,c){const[h0,h1]=hoursOf(p);const a0=tm(h0),sp=Math.max(1,t
  const gp=c.gaps.map(g=>`<button type="button" class="pg" style="${pos(g[0],g[1])}" data-gs="${t2s(g[0])}" data-ge="${t2s(g[1])}" data-gp="${esc(p)}" aria-label="להוסיף פעולה ל${esc(p)} ${t2s(g[0])}-${t2s(g[1])}">${g[1]-g[0]>=60?'חסר':''}</button>`).join('');
  const chips=c.gaps.map(g=>`<button type="button" class="chip gapc" data-gs="${t2s(g[0])}" data-ge="${t2s(g[1])}" data-gp="${esc(p)}">+ <bdi>${t2s(g[0])}-${t2s(g[1])}</bdi></button>`).join('');
  return `<div class="pl"><div class="plh"><b>${esc(p)}</b> <small class="sub"><bdi>${esc(h0)}-${esc(h1)}</bdi></small><span>${c.cov>=c.shift?'✓ 100%':`<span class="warn" style="margin:0">${Math.floor(c.pct)}% · חסר ${hm(c.shift-c.cov)}</span>`}</span></div><div class="plane">${bl}${gp}</div><div class="pax"><bdi>${esc(h0)}</bdi><bdi>${esc(h1)}</bdi></div>${chips?`<div class="chips" style="margin-top:4px">${chips}</div>`:''}</div>`}
-function renderSum(){
+const palSum=()=>D.acts.filter(a=>a.k==='pallet').reduce((x,a)=>x+(Number(a.pal)||0),0);
+const palDay=()=>D.acts.some(a=>a.k==='pallet')?palSum():(D.palDay===''||D.palDay==null?null:Number(D.palDay));
+function renderPal(){const d=new Date(CUR+'T12:00'),dd=d.getDate()+'.'+(d.getMonth()+1);
+ $('#palBox').innerHTML=D.acts.some(a=>a.k==='pallet')?`<p style="margin:0;font-weight:700">ב-${dd} נבנו ${palSum()} משטחי ייצוא ✓</p><p class="sub" style="margin:2px 0 0">נספר לבד מפעולות "משטחי ייצוא" שרשמת.</p>`:
+ `<label for="palDay">כמה משטחי ייצוא נבנו ב-${dd}? (חובה, אפשר חצי, 0 אם לא נבנו)</label><div class="stepper"><button type="button" class="chip" data-pstep="-0.5" aria-label="פחות חצי">−</button><input id="palDay" type="number" inputmode="decimal" min="0" step="0.5" value="${D.palDay??''}" placeholder="0"><button type="button" class="chip" data-pstep="0.5" aria-label="עוד חצי">+</button></div>
+ <button type="button" class="ghost" id="palZero" style="margin-top:6px">לא נבנו משטחים היום (0)</button>${palDay()===null?'':`<p class="sub" style="margin:4px 0 0">נרשם: ${palDay()} משטחים ✓</p>`}`}
+function renderSum(){renderPal();
  const s=stats();const pct=s.shift>0?Math.min(100,s.mine/s.shift*100):0;
  const rows=Object.entries(s.byType).sort((a,b)=>b[1]-a[1]).map(([k,m])=>`<tr><td>${type(k).i} ${esc(type(k).n)}</td><td>${hm(m)}</td></tr>`).join('');
  const prow=Object.entries(s.byP).map(([p,m])=>`<tr><td>${esc(p)}</td><td>${hm(m)}</td></tr>`).join('');
@@ -305,6 +316,8 @@ $('#f').addEventListener('submit',e=>{e.preventDefault();const t=type(cur.k);con
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.gs){PRE={s:b.dataset.gs,e:b.dataset.ge,p:b.dataset.gp};$('#preT').textContent=`מה עשה ${PRE.p} בין ${PRE.s} ל-${PRE.e}? לבחור פעולה:`;$('#pre').hidden=false;$('#pre').scrollIntoView({behavior:'smooth',block:'start'})}
  if(b.id==='preX'){PRE=null;$('#pre').hidden=true}
+ if(b.dataset.pstep){D.palDay=Math.max(0,(Number(D.palDay)||0)+ +b.dataset.pstep);persist()}
+ if(b.id==='palZero'){D.palDay=0;persist()}
  if(b.dataset.type)openDlg(b.dataset.type,-1);
  if(b.dataset.edit)openDlg(D.acts[+b.dataset.edit].k,+b.dataset.edit);
  if(b.dataset.del){const i=+b.dataset.del;const [gone]=D.acts.splice(i,1);lastDel={i,a:gone};$('#undoT').textContent='נמחק: '+type(gone.k).n+(gone.who?' – '+gone.who:'');$('#undo').hidden=false;clearTimeout(undoTimer);undoTimer=setTimeout(()=>$('#undo').hidden=true,6000);persist()}
@@ -320,6 +333,7 @@ $('#rdate').addEventListener('change',e=>{const v=e.target.value;if(!v||v===CUR)
  const has=hasWork(load(dKey(v)));const d=new Date(v+'T12:00');switchDay(v);if(has){$('#need').textContent='נפתח הדוח השמור של '+d.getDate()+'.'+(d.getMonth()+1);$('#need').hidden=false}});
 $('#resetDay').addEventListener('click',()=>{const d=new Date(CUR+'T12:00');ask('לאפס את הדוח של '+d.getDate()+'.'+(d.getMonth()+1)+'?','כל הפעולות שנרשמו בדוח הזה יימחקו מהטלפון. אי אפשר לבטל.','כן, לאפס',()=>{try{localStorage.removeItem(KEY)}catch(e){}D=fresh();D.savedAt=null;PRE=null;render()})});
 $('#submit').addEventListener('click',e=>{const miss=!D.keeper?'צריך למלא שם ושם משפחה של המחסנאי למעלה':!D.acts.length?'עוד לא נרשמה אף פעולה':'';if(miss){e.preventDefault();$('#need').textContent=miss;$('#need').hidden=false;if(!D.keeper)$('#keeper').focus();return}
+ if(palDay()===null){$('#need').textContent='חסר: כמה משטחי ייצוא נבנו? אם לא נבנו, ללחוץ "לא נבנו משטחים היום (0)"';$('#need').hidden=false;$('#palCard').scrollIntoView({behavior:'smooth',block:'center'});return}
  const bad=[];D.acts.forEach((a,i)=>{if(!a.s||!a.e)return;clash(a,i).forEach(m=>bad.push(`<li><b>${type(a.k).n} <bdi>${a.s}-${a.e}</bdi>:</b> ${m}</li>`))});
  if(bad.length){$('#ruleB').innerHTML=`<p>יש עובד שרשום על יותר שעות ממה שהיה בפועל:</p><ul>${[...new Set(bad)].join('')}</ul><p class="sub">מה לתקן: ללחוץ "עריכה" על הפעולה, לשנות את השעות או להוריד את הסימון של העובד. כל אדם יכול להיות רשום רק על פעולה אחת בכל רגע, ורק בתוך שעות העבודה שלו.</p>`;$('#rule').showModal();return}
  const lack=people().map(p=>({p,c:cover(p)})).filter(x=>x.c.cov<x.c.shift);
@@ -329,7 +343,7 @@ $('#submit').addEventListener('click',e=>{const miss=!D.keeper?'צריך למל�
 $('#ruleX').addEventListener('click',()=>$('#rule').close());
 
 const GAS=typeof google!=='undefined'&&google.script&&google.script.run;
-function payload(){const s=stats();return{date:CUR,keeper:D.keeper,from:D.from,to:D.to,workers:D.workers.filter(w=>w.name),acts:D.acts.map(a=>({...a,typeName:type(a.k).n})),gap:cover().shift-cover().cov>15?D.gap:'',notes:D.notes,shift:s.shift,recorded:cover().cov,demo:!!D.demo}}
+function payload(){const s=stats();return{date:CUR,palDay:palDay(),keeper:D.keeper,from:D.from,to:D.to,workers:D.workers.filter(w=>w.name),acts:D.acts.map(a=>({...a,typeName:type(a.k).n})),gap:cover().shift-cover().cov>15?D.gap:'',notes:D.notes,shift:s.shift,recorded:cover().cov,demo:!!D.demo}}
 async function saveGH(day){day={...day,id:day.id||(day.date+'-'+Math.random().toString(36).slice(2,8)),submittedAt:day.submittedAt||new Date().toISOString()};
  const url=new URL('report.html#d='+await packDay(day),location.href).href;
  toDrive({...day,url});
@@ -357,6 +371,7 @@ document.addEventListener('change',e=>{const el=e.target;if(el.closest('#f'))ret
  if(el.id==='keeper'){const old=D.keeper;D.keeper=el.value.trim();D.acts.forEach(a=>a.ppl=a.ppl.map(p=>p===old?D.keeper:p));if(LIVE&&D.keeper)save('wh-last-keeper',D.keeper);persist()}
  if(el.id==='from'||el.id==='to'){D[el.id]=el.value;persist()}
  if(el.id==='gap'||el.id==='notes'){D[el.id]=el.value;persist()}
+ if(el.id==='palDay'){const v=parseFloat(el.value);D.palDay=isNaN(v)?'':Math.max(0,Math.round(v*2)/2);persist()}
 });
 render();
 }
