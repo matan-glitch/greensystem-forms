@@ -1,0 +1,141 @@
+/**
+ * דוח יומי מחסן – שמירה לגוגל דרייב
+ * כל דוח שהמחסנאי שולח נשמר בתיקייה "דוח יומי מחסן":
+ *   - PDF של הדוח, בתת-תיקייה לפי חודש (למשל 2026-12)
+ *   - קובץ נתונים (JSON) לאותו דוח
+ *   - שורה בגיליון "מאגר דוחות מחסן" (לשונית "דוחות"), ושורה לכל פעולה (לשונית "פעולות")
+ *
+ * התקנה: להדביק את כל הקובץ, להריץ פעם אחת את setup (ולאשר הרשאות),
+ * ואז Deploy > New deployment > Web app: Execute as: Me, Who has access: Anyone.
+ */
+
+const FOLDER_ID = '15RYTxzcUGXQgwbEVzjyzqq7oyRTSZUdh'; // דוח יומי מחסן
+const BOOK_NAME = 'מאגר דוחות מחסן';
+const TZ = 'Asia/Jerusalem';
+
+const TYPES = {
+  load: 'העמסה', trader: 'קונה מתכות', recv: 'קבלת סחורה', pallet: 'משטחי ייצוא', sort: 'סלקציה',
+  tidy: 'סידור מחסן', fix: 'תקלה / תחזוקה', break: 'הפסקה', wait: 'המתנה / אין עבודה', other: 'אחר'
+};
+const REPORT_HEAD = ['מזהה', 'תאריך', 'מחסנאי', 'משמרת', 'שעות משמרת', 'שעות רשומות', 'עובדי שטח',
+  'העמסות', 'קוני מתכות', 'קבלות סחורה', 'משטחי ייצוא', 'מצברים בסלקציה', 'מצברים לטעינה', 'מצברים תקינים',
+  'מצברים לא תקינים', 'פעולות', 'נרשמו מאוחר', 'לדיווח', 'נשלח', 'PDF', 'דוח מלא'];
+const ACT_HEAD = ['מזהה דוח', 'תאריך', 'משעה', 'עד שעה', 'דקות', 'פעולה', 'חברה / ספק / פרט', 'מטעם החברה',
+  'חומר', 'כמות', 'משטחים', 'מצברים', 'לטעינה', 'תקינים', 'מי העמיס', 'עובדים', 'הערה', 'נרשם', 'תוקן'];
+
+/** הרצה ראשונה: מאשרת הרשאות ויוצרת את הגיליון. */
+function setup() {
+  const folder = DriveApp.getFolderById(FOLDER_ID);
+  const book = book_(folder);
+  Logger.log('מוכן. הגיליון: ' + book.getUrl());
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const day = JSON.parse(e.postData.contents);
+    if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day.date || '') || !Array.isArray(day.acts)) return out_({ ok: false, error: 'bad report' });
+    const folder = DriveApp.getFolderById(FOLDER_ID);
+    const book = book_(folder);
+    const rep = book.getSheetByName('דוחות');
+    const id = String(day.id || (day.date + '-' + Utilities.getUuid().slice(0, 6)));
+    const last = rep.getLastRow();
+    if (last > 1 && rep.getRange(2, 1, last - 1, 1).getValues().some(r => String(r[0]) === id)) return out_({ ok: true, duplicate: true });
+
+    const month = sub_(folder, day.date.slice(0, 7));
+    const name = 'דוח מחסן ' + day.date + ' ' + clean_(day.keeper || 'מחסנאי');
+    const pdf = month.createFile(HtmlService.createHtmlOutput(html_(day)).getBlob().getAs('application/pdf').setName(name + '.pdf'));
+    month.createFile(name + '.json', JSON.stringify(day), 'application/json');
+
+    const acts = day.acts;
+    const n = k => acts.filter(a => a.k === k).length;
+    const pal = acts.some(a => a.k === 'pallet') ? acts.reduce((x, a) => x + (Number(a.pal) || 0), 0) : (Number(day.palDay) || 0);
+    const bat = acts.filter(a => a.bat).reduce((x, a) => ({ n: x.n + a.bat.n, c: x.c + a.bat.chg, o: x.o + a.bat.ok }), { n: 0, c: 0, o: 0 });
+    const late = acts.filter(a => a.at && a.e && mins_(a.at) > tm_(a.e) + 60).length;
+    rep.appendRow([id, day.date, day.keeper || '', (day.from || '') + '-' + (day.to || ''), hm_(day.shift), hm_(day.recorded),
+      (day.workers || []).map(w => w.name + ' ' + w.from + '-' + w.to).join(', '),
+      n('load'), n('trader'), n('recv'), pal, bat.n, bat.c, bat.o, bat.n - bat.c - bat.o, acts.length, late, day.notes || '',
+      day.submittedAt ? Utilities.formatDate(new Date(day.submittedAt), TZ, 'dd/MM/yyyy HH:mm') : '', pdf.getUrl(), day.url || '']);
+
+    const rows = acts.map(a => [id, day.date, a.s || '', a.e || '', a.min || 0, TYPES[a.k] || a.k, a.who || '', a.drv || '',
+      a.what || '', a.qty || '', a.pal || '', a.bat ? a.bat.n : '', a.bat ? a.bat.chg : '', a.bat ? a.bat.ok : '', a.by || '',
+      (a.ppl || []).join(', '), a.note || '', a.at ? Utilities.formatDate(new Date(a.at), TZ, 'HH:mm') : '',
+      a.ed ? Utilities.formatDate(new Date(a.ed), TZ, 'HH:mm') : '']);
+    if (rows.length) {
+      const sh = book.getSheetByName('פעולות');
+      sh.getRange(sh.getLastRow() + 1, 1, rows.length, ACT_HEAD.length).setValues(rows);
+    }
+    return out_({ ok: true, pdf: pdf.getUrl() });
+  } catch (err) {
+    return out_({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doGet() {
+  return out_({ ok: true, service: 'warehouse-report-drive' });
+}
+
+function book_(folder) {
+  const it = folder.getFilesByName(BOOK_NAME);
+  let book;
+  if (it.hasNext()) book = SpreadsheetApp.open(it.next());
+  else {
+    book = SpreadsheetApp.create(BOOK_NAME);
+    DriveApp.getFileById(book.getId()).moveTo(folder);
+  }
+  sheet_(book, 'דוחות', REPORT_HEAD);
+  sheet_(book, 'פעולות', ACT_HEAD);
+  const def = book.getSheetByName('Sheet1') || book.getSheetByName('גיליון1');
+  if (def && book.getSheets().length > 2) book.deleteSheet(def);
+  return book;
+}
+
+function sheet_(book, name, head) {
+  let sh = book.getSheetByName(name);
+  if (!sh) {
+    sh = book.insertSheet(name);
+    sh.setRightToLeft(true);
+    sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground('#f2b705');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function sub_(folder, name) {
+  const it = folder.getFoldersByName(name);
+  return it.hasNext() ? it.next() : folder.createFolder(name);
+}
+
+function out_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+const tm_ = s => { const p = String(s || '0:0').split(':').map(Number); return p[0] * 60 + (p[1] || 0); };
+const hm_ = n => { n = Math.max(0, Math.round(Number(n) || 0)); return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); };
+const mins_ = iso => { const t = Utilities.formatDate(new Date(iso), TZ, 'HH:mm'); return tm_(t); };
+const esc_ = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const clean_ = s => String(s).replace(/[\\/:*?"<>|]/g, ' ').trim();
+
+/** PDF פשוט ומסודר לארכיון (הדוח המעוצב נשאר בקישור "דוח מלא"). */
+function html_(d) {
+  const acts = [...d.acts].sort((a, b) => String(a.s || '99').localeCompare(String(b.s || '99')));
+  const line = a => {
+    const title = a.k === 'load' && a.drv ? 'העמסה: ' + (a.what || '') + ' ל' + a.who + ' · ' + a.drv : (TYPES[a.k] || a.k) + (a.who ? ' – ' + a.who : '');
+    const det = [a.k === 'load' && a.drv ? '' : a.what, a.qty, a.by && ('העמיס: ' + a.by), a.note].filter(Boolean).join(' · ');
+    const at = a.at ? 'נרשם ' + Utilities.formatDate(new Date(a.at), TZ, 'HH:mm') + (a.e && mins_(a.at) > tm_(a.e) + 60 ? ' (מאוחר)' : '') : '';
+    return '<tr><td class="t">' + esc_((a.s || '') + '-' + (a.e || '')) + '</td><td><b>' + esc_(title) + '</b>' + (det ? '<br><span class="m">' + esc_(det) + '</span>' : '') +
+      '<br><span class="m">' + esc_((a.ppl || []).join(', ')) + '</span></td><td class="t">' + hm_(a.min) + '<br><span class="m">' + esc_(at) + '</span></td></tr>';
+  };
+  const workers = (d.workers || []).map(w => esc_(w.name + ' ' + w.from + '-' + w.to)).join(', ');
+  return '<html dir="rtl"><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;font-size:12px;color:#17150f}' +
+    'h1{font-size:22px;margin:0 0 4px}.m{color:#6b665a;font-size:11px}table{width:100%;border-collapse:collapse;margin-top:10px}' +
+    'td{border-top:1px solid #e2ddd2;padding:6px 4px;vertical-align:top;text-align:right}.t{white-space:nowrap;width:80px}</style></head><body>' +
+    '<h1>דוח מחסן ' + esc_(d.date) + '</h1><div class="m">' + esc_(d.keeper || '') + ' · משמרת ' + esc_((d.from || '') + '-' + (d.to || '')) +
+    (workers ? ' · עובדי שטח: ' + workers : '') + ' · רשום ' + hm_(d.recorded) + ' מתוך ' + hm_(d.shift) + '</div>' +
+    (d.notes ? '<p><b>לדיווח:</b> ' + esc_(d.notes) + '</p>' : '') +
+    '<table>' + acts.map(line).join('') + '</table>' +
+    (d.url ? '<p class="m">הדוח המלא עם הגרפים: ' + esc_(d.url) + '</p>' : '') + '</body></html>';
+}
