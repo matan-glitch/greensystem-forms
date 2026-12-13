@@ -95,7 +95,8 @@ function doPost(e) {
   try {
     const day = JSON.parse(e.postData.contents);
     if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day.date || '') || !Array.isArray(day.acts)) return out_({ ok: false, error: 'bad report' });
-    if (day.k !== KEY) return out_({ ok: false, error: 'bad key' });
+    // בלי מפתח (טופס ישן שנשאר פתוח בטלפון): מקבלים רק את הנתונים, בלי קובץ מבחוץ. ה-PDF נוצר כאן.
+    if (day.k !== KEY) delete day.pdf;
     delete day.k;
     const folder = DriveApp.getFolderById(FOLDER_ID);
     const book = book_(folder);
