@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="gt-build" content="2026-12-14T10:36:27.188Z">
+<meta name="gt-build" content="2026-12-14T10:37:49.398Z">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>GREEN SYSTEM</title>
 <style>
@@ -115,10 +115,11 @@ function sellBlock(m, i, n){
      ((m.otherPack || (v.packing && pi < 0)) ? '<input type="text" data-k="packing" value="' + esc(pi < 0 ? v.packing : '') + '" placeholder="' + esc(t.otherPackPh) + '">' : '') + '</div>' +
    '<div class="lab" data-ctrwrap="' + i + '"' + (bigStock(m) ? '' : ' hidden') + '>' + esc(t.ctr) + chips(t.ctrSizes, v.ctr === '40' ? 1 : v.ctr === '20' ? 0 : -1, 'data-ct') + '<input type="text" inputmode="decimal" data-k="tonsPerContainer" value="' + esc(v.tonsPerContainer) + '" placeholder="' + esc(t.ctrPh) + '"><span class="mu">' + esc(t.ctrHint) + '</span></div>' +
    '<label data-f="pickup">' + esc(t.pickup) + '<input type="text" data-k="pickup" value="' + esc(v.pickup) + '"></label>' +
-   '<div class="lab" data-f="direction">' + esc(dd ? t.dirQD : t.dirQ) + chips(t.dirs, ['sell', 'disposal', 'unknown'].indexOf(v.direction), 'data-dr') + '<input type="text" data-k="price" value="' + esc(v.price) + '" placeholder="' + esc(t.pricePh) + '">' +
+   '<div class="lab" data-f="direction">' + esc(dd ? t.dirQD : t.dirQ) + chips(t.dirs, ['sell', 'disposal', 'unknown'].indexOf(v.direction), 'data-dr') + (v.direction === 'unknown' ? '' : '<input type="text" data-k="price" value="' + esc(v.price) + '" placeholder="' + esc(t.pricePh) + '">') +
      /* owner 14.12: "גם כאן שנבין לטון, לקילו או ליחידה" */
-     '<div class="lab" data-f="priceUnit"><span>' + esc(t.sunitL) + '</span>' + chips(t.sunits, t.sunits.indexOf(v.priceUnit), 'data-su') + '</div>' +
-     '<div class="lab" data-curq="' + i + '"' + (needCur(m) ? '' : ' hidden') + '><b style="color:var(--fg)">' + esc(t.curQ) + '</b>' + '<div class="chips">' + ['₪', '$', '€'].map(function(c, j){ return '<button type="button" class="chip" data-cv="' + c + '">' + esc(t.curs[j]) + '</button>'; }).join('') + '</div></div></div>' +
+     /* owner 14.12: "אם הוא מסמן לא בטוח... הוא לא יודע": no price, unit or currency then */
+     (v.direction === 'unknown' ? '' : '<div class="lab" data-f="priceUnit"><span>' + esc(t.sunitL) + '</span>' + chips(t.sunits, t.sunits.indexOf(v.priceUnit), 'data-su') + '</div>') +
+     '<div class="lab" data-curq="' + i + '"' + (needCur(m) && v.direction !== 'unknown' ? '' : ' hidden') + '><b style="color:var(--fg)">' + esc(t.curQ) + '</b>' + '<div class="chips">' + ['₪', '$', '€'].map(function(c, j){ return '<button type="button" class="chip" data-cv="' + c + '">' + esc(t.curs[j]) + '</button>'; }).join('') + '</div></div></div>' +
    '<div class="lab" data-f="photos">' + esc(t.photos) + ' <span class="mu">(' + esc(t.photoHint) + ')</span>' + upl(i, 'photos', t.photo) + '</div>' +
    '<label style="flex-direction:row;align-items:center;gap:8px;color:var(--fg);font-size:15px"><input type="checkbox" data-hz="' + i + '"' + (v.hazmat ? ' checked' : '') + '> ' + esc(t.hazmat) + '</label>' +
    '<div class="lab" data-msdsw="' + i + '"' + (v.hazmat ? '' : ' hidden') + '>' + esc(t.msdsL) + upl(i, 'msdsFiles', t.msds) + '</div>' +
@@ -196,7 +197,7 @@ document.addEventListener('click', function(e){
   if (e.target.closest('[data-reset]')) { st = {role: null, contact: {biz: '', name: '', phone: '', mail: ''}, sell: [], buy: [], gn: '', known: st.known, force: 0, busy: 0, wantSend: 0, errs: {}, restored: false}; try { localStorage.removeItem(DK); } catch (x) {} render(); return; }
   if ((b = e.target.closest('[data-pk]'))) { m = mOf(b); if (b.dataset.pk === 'o') { m.otherPack = true; m.v.packing = ''; } else { m.otherPack = false; m.v.packing = t.packs[+b.dataset.pk]; } render(); return; }
   if ((b = e.target.closest('[data-ct]'))) { m = mOf(b); m.v.ctr = b.dataset.ct === '1' ? '40' : '20'; render(); return; }
-  if ((b = e.target.closest('[data-dr]'))) { m = mOf(b); m.v.direction = ['sell', 'disposal', 'unknown'][+b.dataset.dr]; render(); return; }
+  if ((b = e.target.closest('[data-dr]'))) { m = mOf(b); m.v.direction = ['sell', 'disposal', 'unknown'][+b.dataset.dr]; if (m.v.direction === 'unknown') { m.v.price = ''; m.v.priceUnit = ''; } render(); return; }
   if ((b = e.target.closest('[data-cv]'))) { m = mOf(b); m.v.price = String(m.v.price || '').trim() + ' ' + b.dataset.cv; b.closest('[data-s]').querySelector('input[data-k="price"]').value = m.v.price; b.closest('[data-curq]').hidden = true; saveSoon(); return; }
   if ((b = e.target.closest('[data-nc]'))) { m = mOf(b); m.v.needCert = b.dataset.nc === '0' ? 'yes' : 'no'; render(); return; }
   if ((b = e.target.closest('[data-bd]'))) { m = mOf(b); if (b.dataset.bd === 'o') { m.otherDel = true; m.v.delivery = ''; } else { m.otherDel = false; m.v.delivery = t.dels[+b.dataset.bd]; } render(); return; }
@@ -230,7 +231,7 @@ function prep(file, ok, bad){
 function setProg(h){ var p = document.getElementById('prog'); if (p) p.innerHTML = h; }
 function contactOk(){ var c = st.contact; return !!((c.biz || c.name).trim() && (c.phone.trim() || /@/.test(c.mail))); }
 function missingCount(){
-  var n = 0; st.sell.forEach(function(m){ ['monthlyTons', 'stockTons', 'packing', 'pickup', 'direction', 'price'].forEach(function(k){ if (!String(m.v[k] || '').trim()) n++; }); if (!m.files.photos.length) n++; });
+  var n = 0; st.sell.forEach(function(m){ ['monthlyTons', 'stockTons', 'packing', 'pickup', 'direction'].concat(m.v.direction === 'unknown' ? [] : ['price']).forEach(function(k){ if (!String(m.v[k] || '').trim()) n++; }); if (!m.files.photos.length) n++; });
   st.buy.forEach(function(m){ ['qty', 'price'].forEach(function(k){ if (!String(m.v[k] || '').trim()) n++; }); }); return n;
 }
 function mark(){
