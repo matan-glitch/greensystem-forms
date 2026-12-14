@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="gt-build" content="2026-12-14T10:07:32.651Z">
+<meta name="gt-build" content="2026-12-14T10:08:12.279Z">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>GREEN SYSTEM</title>
 <style>
@@ -59,7 +59,7 @@ var T = {
   analysis:'אנליזה / XRF (אם יש)', analysisNote:'מופיע רק לפסולת מתכת או לחומר מסוכן', hazmat:'חומר מסוכן (חומ"ס)', msdsL:'גיליון בטיחות (MSDS), אם יש',
   needCert:'צריך מאיתנו אישור מיחזור / גריטה / קליטה?', yes:'כן', no:'לא', certReq:'נא לבחור כן או לא: האם צריך מאיתנו אישור מיחזור / גריטה / קליטה?',
   notes:'הערות על החומר', notesPh:'כל מה שחשוב לדעת: איכות, מועדים, תנאים…', gnotes:'הערות כלליות', gnotesPh:'משהו נוסף שתרצו שנדע?',
-  bqty:'כמות לחודש (טון)', bprice:'המחיר שאתם מוכנים לשלם', bpricePh:'לטון, או % מ-LME', bmax:'מחיר מקסימלי (התקרה שלכם)', bmaxPh:'הכי הרבה שתשלמו, לטון או % מ-LME', delivery:'תנאי מסירה', dels:['אצלכם (איסוף)','בנמל','מגיע אליכם'], pay:'תנאי תשלום', payPh:'למשל: שוטף 30', spec:'מפרט / איכות נדרשת', specPh:'למשל: בלי פלסטיק, 98% נקי', needPhotos:'צריכים תמונות לפני הצעה?', np:['כן, שלחו תמונות לפני הצעה','לא צריך'],
+  bqty:'כמות לחודש (טון)', bprice:'המחיר שאתם מוכנים לשלם', bpricePh:'מספר, למשל 4500 או 80', bunitL:'המחיר הוא', bunits:['לטון','לק"ג','% מ-LME'], bcurL:'במטבע', bcurs:['₪ שקל','$ דולר','€ אירו'], bmax:'מחיר מקסימלי (התקרה שלכם)', bmaxPh:'הכי הרבה שתשלמו (אותה יחידה ומטבע)', delivery:'תנאי מסירה', dels:['אצלכם (איסוף)','בנמל','מגיע אליכם'], pay:'תנאי תשלום', payPh:'למשל: שוטף 30', spec:'מפרט / איכות נדרשת', specPh:'למשל: בלי פלסטיק, 98% נקי', needPhotos:'צריכים תמונות לפני הצעה?', np:['כן, שלחו תמונות לפני הצעה','לא צריך'],
   fail:'השליחה לא הצליחה. נסו שוב בעוד רגע.', sending:'שולח…', send:'שליחה', uploading:'מעלה…', uploaded:function(n){return '✓ '+n+' הועלו';}, upFail:'ההעלאה לא הצליחה. נסו שוב.', wait:'רגע, עוד מעלה קבצים…',
   blkH:'כדי לשלוח, חסר לענות על:', noRole:'נא לבחור קודם מה אתם מחפשים.', noMat:'צריך להוסיף חומר אחד לפחות (שם החומר).',
   photoSoft:'לפני השליחה: מאוד יעזור לצרף לפחות תמונה אחת. בלי תמונה קשה מאוד לקדם את העסקה.', addPhoto:'להוסיף תמונה', sendNoPhoto:'לשלוח בלי תמונה',
@@ -78,7 +78,7 @@ var T = {
   analysis:'Analysis / XRF (if you have one)', analysisNote:'Shown only for scrap metal or hazardous material', hazmat:'Hazardous material', msdsL:'Safety data sheet (MSDS), if you have one',
   needCert:'Do you need a recycling / scrapping / receiving certificate from us?', yes:'Yes', no:'No', certReq:'Please choose yes or no: do you need a recycling / scrapping / receiving certificate from us?',
   notes:'Notes on this material', notesPh:'Anything worth knowing: quality, timing, terms…', gnotes:'General notes', gnotesPh:'Anything else we should know?',
-  bqty:'Quantity per month (tons)', bprice:'Price you are willing to pay', bpricePh:'per ton, or % of LME', bmax:'Maximum price (your ceiling)', bmaxPh:'the most you would pay, per ton or % of LME', delivery:'Delivery terms', dels:['At your site (ex works)','Port','Delivered to you'], pay:'Payment terms', payPh:'e.g. net 30', spec:'Spec / required quality', specPh:'e.g. no plastic, 98% clean', needPhotos:'Do you need photos before an offer?', np:['Yes, send photos before an offer','No'],
+  bqty:'Quantity per month (tons)', bprice:'Price you are willing to pay', bpricePh:'a number, e.g. 4500 or 80', bunitL:'The price is', bunits:['per ton','per kg','% of LME'], bcurL:'Currency', bcurs:['₪ ILS','$ USD','€ EUR'], bmax:'Maximum price (your ceiling)', bmaxPh:'the most you would pay (same unit and currency)', delivery:'Delivery terms', dels:['At your site (ex works)','Port','Delivered to you'], pay:'Payment terms', payPh:'e.g. net 30', spec:'Spec / required quality', specPh:'e.g. no plastic, 98% clean', needPhotos:'Do you need photos before an offer?', np:['Yes, send photos before an offer','No'],
   fail:'Sending failed. Please try again in a moment.', sending:'Sending…', send:'Send', uploading:'Uploading…', uploaded:function(n){return '✓ '+n+' uploaded';}, upFail:'Upload failed. Please try again.', wait:'One moment, files are still uploading…',
   blkH:'To send, please answer:', noRole:'Please choose first what you are looking for.', noMat:'Please add at least one material (its name).',
   photoSoft:'Before you send: it helps a lot to add at least one photo. Without a photo it is very hard to move the deal forward.', addPhoto:'Add a photo', sendNoPhoto:'Send without a photo',
@@ -94,7 +94,7 @@ var METAL_RE = /ברזל|פלדה|נחושת|פליז|אלומיניום|אבץ|
 var st = {role: null, contact: {biz: '', name: '', phone: '', mail: ''}, sell: [], buy: [], gn: '', known: null, force: 0, busy: 0, wantSend: 0, errs: {}, restored: false};
 function newSell(){ return {id: undefined, v: {name: '', monthlyTons: '', stockTons: '', packing: '', ctr: '', tonsPerContainer: '', pickup: '', direction: '', price: '', hazmat: false, needCert: '', analysis: '', notes: ''}, files: {photos: [], analysisFiles: [], msdsFiles: []}, otherPack: false};
 }
-function newBuy(){ return {v: {name: '', qty: '', price: '', maxPrice: '', delivery: '', pay: '', spec: '', needPhotos: '', notes: ''}, otherDel: false}; }
+function newBuy(){ return {v: {name: '', qty: '', price: '', maxPrice: '', unit: '', cur: '', delivery: '', pay: '', spec: '', needPhotos: '', notes: ''}, otherDel: false}; }
 function bigStock(m){ var n = String(m.v.stockTons || '').match(/\d+(?:[.,]\d+)?/g); return !!n && Math.max.apply(null, n.map(function(x){ return +x.replace(',', '.'); })) > 14; }
 function needCur(m){ var x = String(m.v.price || ''); return /\d/.test(x) && !CUR_RE.test(x); }
 function isMetal(m){ return METAL_RE.test(m.v.name || ''); }
@@ -131,6 +131,9 @@ function buyBlock(m, i, n){
    '<div class="g"><label data-f="qty">' + esc(t.bqty) + '<input type="text" data-bk="qty" value="' + esc(v.qty) + '" placeholder="' + esc(t.numPh) + '"></label>' +
    '<label data-f="price">' + esc(t.bprice) + '<input type="text" data-bk="price" value="' + esc(v.price) + '" placeholder="' + esc(t.bpricePh) + '"></label>' +
    '<label data-f="maxPrice">' + esc(t.bmax) + '<input type="text" data-bk="maxPrice" value="' + esc(v.maxPrice || '') + '" placeholder="' + esc(t.bmaxPh) + '"></label></div>' +
+   /* owner 14.12: "הם צריכים לסמן האם זה מחיר לטון / לקילו והאם זה שקל או דולר" */
+   '<div class="lab" data-f="unit">' + esc(t.bunitL) + chips(t.bunits, t.bunits.indexOf(v.unit), 'data-bu') + '</div>' +
+   (v.unit === t.bunits[2] ? '' : '<div class="lab" data-f="cur">' + esc(t.bcurL) + chips(t.bcurs, t.bcurs.indexOf(v.cur), 'data-bc') + '</div>') +
    /* owner 14.12: "מסבך, אין צורך כרגע בסעיף הזה": delivery terms are not asked in the form for now (asked later in the conversation) */
    '<div class="g"><label data-f="pay">' + esc(t.pay) + '<input type="text" data-bk="pay" value="' + esc(v.pay) + '" placeholder="' + esc(t.payPh) + '"></label>' +
    '<label data-f="spec">' + esc(t.spec) + '<input type="text" data-bk="spec" value="' + esc(v.spec) + '" placeholder="' + esc(t.specPh) + '"></label></div>' +
@@ -191,6 +194,8 @@ document.addEventListener('click', function(e){
   if ((b = e.target.closest('[data-cv]'))) { m = mOf(b); m.v.price = String(m.v.price || '').trim() + ' ' + b.dataset.cv; b.closest('[data-s]').querySelector('input[data-k="price"]').value = m.v.price; b.closest('[data-curq]').hidden = true; saveSoon(); return; }
   if ((b = e.target.closest('[data-nc]'))) { m = mOf(b); m.v.needCert = b.dataset.nc === '0' ? 'yes' : 'no'; render(); return; }
   if ((b = e.target.closest('[data-bd]'))) { m = mOf(b); if (b.dataset.bd === 'o') { m.otherDel = true; m.v.delivery = ''; } else { m.otherDel = false; m.v.delivery = t.dels[+b.dataset.bd]; } render(); return; }
+  if ((b = e.target.closest('[data-bu]'))) { m = mOf(b); m.v.unit = t.bunits[+b.dataset.bu]; if (m.v.unit === t.bunits[2]) m.v.cur = ''; render(); return; }
+  if ((b = e.target.closest('[data-bc]'))) { m = mOf(b); m.v.cur = t.bcurs[+b.dataset.bc]; render(); return; }
   if ((b = e.target.closest('[data-bn]'))) { m = mOf(b); m.v.needPhotos = b.dataset.bn === '0' ? 'yes' : 'no'; render(); return; }
   if (e.target.closest('#send')) { submit(); return; }
 });
