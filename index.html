@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="gt-build" content="2026-12-14T14:45:37.536Z">
+<meta name="gt-build" content="2026-12-14T14:53:48.964Z">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>GREEN SYSTEM</title>
 <style>
@@ -282,16 +282,9 @@ function item(x, i){
     '<div class="up" data-upst="' + i + ':photos"></div>' +
     (x.files.photos.length ? '<div class="thumbs">' + x.files.photos.map(function(u, j){ return '<span class="th"><img src="' + esc(thumb(u)) + '" alt="📷" loading="lazy" referrerpolicy="no-referrer" onerror="this.removeAttribute(\'src\')"><button type="button" data-i="' + i + '" data-rm="' + j + '" aria-label="✕">✕</button></span>'; }).join('') + '</div>' : '');
   x._vis = (showAn(x) ? 1 : 0) + (bigQty(x) ? 2 : 0);
-  h += '<details class="more" data-det="' + i + '"' + (x.open ? ' open' : '') + '><summary>' + esc(t.more) + '</summary>';
-  if (w) {
-    h += inp(i, 'pack', t.pack, x.pack);
-    h += '<div class="q">' + esc(t.haz) + '</div><div class="chips">' + chip('data-haz', 'yes', x.haz, t.yes) + chip('data-haz', 'no', x.haz, t.no) + '</div>';
-    if (!b) h += '<div class="q">' + esc(t.cert) + '</div><div class="chips">' + chip('data-cert', 'yes', x.cert, t.yes) + chip('data-cert', 'no', x.cert, t.no) + '</div>';
-    if (showAn(x)) h += '<div class="q">' + esc(t.analysis) + '</div><div class="files">' + fileBtn(i, 'analysisFiles', t.upload) + '</div>';
-    if (!b && x.haz === 'yes') h += '<div class="q">' + esc(t.msds) + '</div><div class="files">' + fileBtn(i, 'msdsFiles', t.upload) + '</div>';
-    if (bigQty(x) && !b) h += '<div class="q">' + esc(t.ctr) + '</div><div class="chips">' + chip('data-ctr', '20', x.ctr, '20 ft') + chip('data-ctr', '40', x.ctr, '40 ft') + '</div>' + inp(i, 'ctrT', t.ctrT, x.ctrT, ' inputmode="decimal"');
-  } else h += inp(i, 'wt', t.wt, x.wt);
-  h += inp(i, 'notes', t.notes, x.notes) + '</details></div>';
+  // owner 14.12: "תשאיר את האפשרות לסמן בפסולת רק את הנושא של המחזור. כל השאר לא צריך": no "more details" fold; a waste seller gets only the recycling-certificate question
+  if (w && !b) h += '<div class="q">' + esc(t.cert) + '</div><div class="chips">' + chip('data-cert', 'yes', x.cert, t.yes) + chip('data-cert', 'no', x.cert, t.no) + '</div>';
+  h += '</div>';
   return h;
 }
 /* Drive links from the upload come back as a view URL; the thumbnail endpoint shows the picture. */
