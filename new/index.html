@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="gt-build" content="2026-12-14T10:24:57.483Z">
+<meta name="gt-build" content="2026-12-14T10:36:27.188Z">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>GREEN SYSTEM</title>
 <style>
@@ -138,7 +138,7 @@ function buyBlock(m, i, n){
    (v.unit === t.bunits[2] ? '' : '<div class="lab" data-f="cur">' + esc(t.bcurL) + chips(t.bcurs, t.bcurs.indexOf(v.cur), 'data-bc') + '</div>') +
    /* owner 14.12: "מסבך, אין צורך כרגע בסעיף הזה": delivery terms are not asked in the form for now (asked later in the conversation) */
    /* owner 14.12: payment terms and spec are not asked in the form ("את השורה הזאת תשכח, סתם מקשה"); asked later in the conversation */
-   '<div class="lab">' + esc(t.needPhotos) + chips(t.np, v.needPhotos === 'yes' ? 0 : v.needPhotos === 'no' ? 1 : -1, 'data-bn') + '</div>' +
+   /* owner 14.12: no 'need photos before an offer' question ("סתם מעיק") */
    /* owner 14.12: "אפשרות שמי שרוצה לקנות יצרף תמונה של מה שהוא רוצה לקנות... לא חייב" */
    '<div class="lab">' + esc(t.bphotoL) + '<label class="photo">' + esc(t.bphoto) + '<input type="file" data-bup="' + i + '" accept="image/*" multiple hidden></label><div class="up" data-upst="b' + i + ':photos">' + ((m.files && m.files.photos.length) ? esc(t.uploaded(m.files.photos.length)) : '') + '</div></div>' +
    '<label>' + esc(t.notes) + '<textarea rows="2" data-bk="notes" placeholder="' + esc(t.notesPh) + '">' + esc(v.notes) + '</textarea></label></div>';
