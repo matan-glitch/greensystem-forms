@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="gt-build" content="2026-12-14T09:26:46.540Z">
+<meta name="gt-build" content="2026-12-14T09:29:11.963Z">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>GREEN SYSTEM</title>
 <style>
@@ -286,7 +286,9 @@ function boot(){
     if (r && r.ok) { if (!Q.get('lang') && r.data.lang) { L = r.data.lang === 'en' ? 'en' : 'he'; t = T[L]; }
       if (!st.role && r.data.materials && r.data.materials.length) { st.role = 'sell'; st.contact.name = r.data.contact || ''; st.contact.biz = (r.data.seller && r.data.seller !== 'GREEN SYSTEM') ? r.data.seller : '';
         st.sell = r.data.materials.map(function(x){ var m = newSell(), p = x.prefill || {}; m.id = x.id; m.v.name = x.name || ''; ['monthlyTons', 'stockTons', 'pickup', 'price', 'analysis'].forEach(function(k){ if (p[k] != null) m.v[k] = String(p[k]); }); if (['sell', 'disposal', 'unknown'].indexOf(p.direction) >= 0) m.v.direction = p.direction; m.known = true; return m; }); } }
-    render(); }).catch(function(){ render(); });
+    /* Owner 14.12: a link with a token (old or personal) pre-selects 'sell' but the three options stay visible and changeable. */
+    if (!st.role) { st.role = 'sell'; if (!st.sell.length) st.sell.push(newSell()); }
+    render(); }).catch(function(){ if (!st.role) { st.role = 'sell'; if (!st.sell.length) st.sell.push(newSell()); } render(); });
 }
 boot();
 </script></body></html>
