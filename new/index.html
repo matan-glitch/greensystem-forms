@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="gt-build" content="2026-12-14T09:26:46.540Z">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>GREEN SYSTEM</title>
+<style>
+:root{--bg:#f6f7f5;--fg:#1d2a24;--mu:#5d6b64;--line:#c9d2cc;--box:#fff;--acc:#1f7a52;--accbg:#e3f2ea;--bad:#b42318;--badbg:#fdecea;--font:system-ui,-apple-system,'Segoe UI',Heebo,Arial,sans-serif}
+@media (prefers-color-scheme: dark){:root{--bg:#121815;--fg:#e6ede9;--mu:#9aaaa2;--line:#33423a;--box:#1b2420;--acc:#4cc38a;--accbg:#173326;--bad:#ff8a7a;--badbg:#3a1f1c;color-scheme:dark}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);margin:0;padding:18px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left));line-height:1.5}
+main{max-width:660px;margin-inline:auto;display:flex;flex-direction:column;gap:14px}
+h1{font-size:23px;margin:0;text-wrap:balance}h2{font-size:17px;margin:0}p{margin:0}.mu{color:var(--mu);font-size:14px}
+.panel{background:var(--box);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.ch,.chip{border:1.5px solid var(--line);background:var(--box);color:var(--fg);border-radius:12px;padding:14px 10px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;text-align:center;min-height:48px}
+.chip{padding:9px 14px;font-size:15px;font-weight:500;border-radius:99px;min-height:44px}
+.ch[aria-pressed=true],.chip[aria-pressed=true]{border-color:var(--acc);background:var(--accbg);color:var(--acc);font-weight:700}
+.ch small{display:block;font-weight:400;color:var(--mu);margin-top:4px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+label,.lab{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu)}
+input[type=text],input[type=tel],input[type=email],textarea{font:inherit;font-size:16px;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--fg);width:100%}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.mat{border:1px dashed var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:12px}
+.mat .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.add{background:var(--box);color:var(--acc);border:1.5px dashed var(--acc);border-radius:10px;padding:12px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;min-height:46px}
+.rm,.link{background:none;border:0;color:var(--mu);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;min-height:36px}
+.send{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:15px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;min-height:52px}
+.send[disabled]{opacity:.6}.ghost{background:var(--box);color:var(--fg);border:1.5px solid var(--line);border-radius:10px;padding:13px;font:inherit;font-size:15px;cursor:pointer;min-height:48px}
+.tip{background:var(--accbg);border:1px solid var(--acc);border-radius:10px;padding:12px;font-size:15px}
+.err{color:var(--bad);font-size:13px;display:none}.bad .err{display:block}.bad input,.bad textarea{border-color:var(--bad)}
+.bad>.chips{outline:1.5px solid var(--bad);outline-offset:3px;border-radius:12px}
+.errbox{background:var(--badbg);border:1px solid var(--bad);color:var(--bad);border-radius:10px;padding:12px;font-size:15px}
+.photo{display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--line);border-radius:10px;padding:11px 14px;font-size:15px;color:var(--fg);cursor:pointer;min-height:46px;background:var(--bg)}
+.up{font-size:13px;color:var(--mu);min-height:18px}
+.lang{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mu)}
+.lang button{border:1px solid var(--line);background:var(--box);color:var(--fg);border-radius:99px;padding:7px 15px;font:inherit;cursor:pointer;min-height:40px}
+.lang button[aria-pressed=true]{border-color:var(--acc);background:var(--accbg);color:var(--acc);font-weight:700}
+.done{background:var(--accbg);border:1px solid var(--acc);border-radius:12px;padding:18px;line-height:1.8}
+.twobtn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+[hidden]{display:none!important}
+</style></head><body>
+<main id="app"><div class="mu" style="text-align:center;padding:30px">טוען… · Loading…</div></main>
+<script>
+var EXEC = 'https://script.google.com/macros/s/AKfycbzNy9Hu-60YRAsCwzbqALQ2-XMyBkdTqPD6dQ4rJl1qx8dUpLXGBoo0mHZJMMdeckTLHA/exec';
+var Q = new URLSearchParams(location.search);
+var L = Q.get('lang') === 'en' ? 'en' : Q.get('lang') === 'he' ? 'he' : (/^he/i.test(navigator.language || '') ? 'he' : 'en');
+var TOKEN = Q.get('t') || '';
+var T = {
+ he: {dir:'rtl', title:'רוצים לקנות או למכור חומרים? ספרו לנו', sub:'ממלאים פעם אחת, בערך 2 דקות. נחזור אליכם אישית.',
+  what:'מה אתם מחפשים?', sell:'יש לי חומר למכירה', sellS:'פסולת, עודפים, שאריות', buy:'אני רוצה לקנות חומר', buyS:'מה, כמה ובאילו תנאים', both:'גם וגם', bothS:'אנחנו קונים וגם מוכרים',
+  contact:'פרטי התקשרות', co:'שם העסק / המפעל', person:'שם איש הקשר', phone:'טלפון', mail:'מייל', contactNote:'חובה: שם (עסק או איש קשר), ועוד טלפון או מייל, כדי שנוכל לחזור אליכם.', contactErr:'צריך שם, וטלפון או מייל',
+  sellH:'📦 חומר שאתם מוכרים', buyH:'🛒 חומר שאתם רוצים לקנות', addSell:'+ הוסף חומר למכירה', addBuy:'+ הוסף חומר לקנייה', mat:'חומר', remove:'הסר',
+  name:'איזה חומר (בחרו מהרשימה או כתבו חופשי)', namePh:'למשל: פלסטיק HDPE, פסולת נחושת', monthly:'כמות בחודש (טון)', stock:'במלאי עכשיו (טון)', numPh:'מספר או מלל, למשל 100-150',
+  packing:'אריזה', packs:['חבילות','ביגבגים','פרוק'], other:'אחר', otherPackPh:'איך ארוז?', ctr:'כמה טון נכנס במכולה (לא חובה)', ctrSizes:['20 פיט','40 פיט'], ctrPh:'טון, למשל: 24', ctrHint:'רק אם יש כמות גדולה',
+  pickup:'מיקום איסוף', dirQ:'כמה אתם מקבלים היום לטון, או אם אתם משלמים על הפינוי כמה לטון (ובאיזה תנאי מסירה)', dirQD:'כמה אתם משלמים היום על פינוי, לטון', dirs:['אני מוכר: מקבל כסף','צריך פינוי: מוכן לשלם','לא בטוח'], pricePh:'מחיר, מטבע ותנאי מסירה',
+  curQ:'באיזה מטבע?', curs:['₪ שקל','$ דולר','€ יורו'], curReq:'נא לבחור מטבע למחיר, כדי שנדע למה הכוונה.',
+  photos:'תמונות', photoHint:'מאוד יעזור לצרף לפחות תמונה אחת', photo:'📷 צלם או העלה תמונות', file:'📎 העלה קובץ אנליזה / XRF', msds:'📎 העלה גיליון בטיחות (MSDS)',
+  analysis:'אנליזה / XRF (אם יש)', analysisNote:'מופיע רק לפסולת מתכת או לחומר מסוכן', hazmat:'חומר מסוכן (חומ"ס)', msdsL:'גיליון בטיחות (MSDS), אם יש',
+  needCert:'צריך מאיתנו אישור מיחזור / גריטה / קליטה?', yes:'כן', no:'לא', certReq:'נא לבחור כן או לא: האם צריך מאיתנו אישור מיחזור / גריטה / קליטה?',
+  notes:'הערות על החומר', notesPh:'כל מה שחשוב לדעת: איכות, מועדים, תנאים…', gnotes:'הערות כלליות', gnotesPh:'משהו נוסף שתרצו שנדע?',
+  bqty:'כמות לחודש (טון)', bprice:'המחיר שאתם מוכנים לשלם', bpricePh:'לטון, או % מ-LME', delivery:'תנאי מסירה', dels:['אצלכם (איסוף)','בנמל','מגיע אליכם'], pay:'תנאי תשלום', payPh:'למשל: שוטף 30', spec:'מפרט / איכות נדרשת', specPh:'למשל: בלי פלסטיק, 98% נקי', needPhotos:'צריכים תמונות לפני הצעה?', np:['כן, שלחו תמונות לפני הצעה','לא צריך'],
+  fail:'השליחה לא הצליחה. נסו שוב בעוד רגע.', sending:'שולח…', send:'שליחה', uploading:'מעלה…', uploaded:function(n){return '✓ '+n+' הועלו';}, upFail:'ההעלאה לא הצליחה. נסו שוב.', wait:'רגע, עוד מעלה קבצים…',
+  blkH:'כדי לשלוח, חסר לענות על:', noRole:'נא לבחור קודם מה אתם מחפשים.', noMat:'צריך להוסיף חומר אחד לפחות (שם החומר).',
+  photoSoft:'לפני השליחה: מאוד יעזור לצרף לפחות תמונה אחת. בלי תמונה קשה מאוד לקדם את העסקה.', addPhoto:'להוסיף תמונה', sendNoPhoto:'לשלוח בלי תמונה',
+  missing:function(n){return '💡 כדי שנוכל לקדם את זה הכי מהר, כדאי למלא את כל השדות. חסרים '+n+' (מסומנים).';}, sendAny:'שלח בכל זאת', fill:'להשלים',
+  doneH:'✓ נשלח בהצלחה', done2:'קיבלנו את הפרטים. אני אישית על זה כדי לקדם את העסקה, ואעדכן ברגע שיהיה חדש. מתן', startOver:'להתחיל מחדש', restored:'שחזרנו את מה שמילאתם קודם. הוא נשמר רק בדפדפן הזה.',
+  mats:['ברזל (גרוטאות)','אלומיניום','נחושת','פליז נקי','אבץ / זמק','פלסטיק LDPE','פלסטיק HDPE','PET','צמיגים','עופרת / מצברים','נירוסטה','כבלים']},
+ en: {dir:'ltr', title:'Want to buy or sell materials? Tell us', sub:'Fill it in once, about 2 minutes. We will get back to you personally.',
+  what:'What are you looking for?', sell:'I have material to sell', sellS:'Scrap, surplus, leftovers', buy:'I want to buy material', buyS:'What, how much and on what terms', both:'Both', bothS:'We both buy and sell',
+  contact:'Your contact details', co:'Company name', person:'Contact name', phone:'Phone', mail:'Email', contactNote:'Required: a name (company or person), plus a phone or an email, so we can get back to you.', contactErr:'Please give a name, and a phone or an email',
+  sellH:'📦 Material you are selling', buyH:'🛒 Material you want to buy', addSell:'+ Add material to sell', addBuy:'+ Add material to buy', mat:'Material', remove:'Remove',
+  name:'Which material (pick from the list or type freely)', namePh:'e.g. HDPE plastic, copper scrap', monthly:'Tons per month', stock:'In stock now (tons)', numPh:'A number or text, e.g. 100-150',
+  packing:'Packing', packs:['Bales','Big bags','Loose'], other:'Other', otherPackPh:'How is it packed?', ctr:'Tons per container (optional)', ctrSizes:['20 ft','40 ft'], ctrPh:'Tons, e.g. 24', ctrHint:'Only for large quantities',
+  pickup:'Pickup place', dirQ:'What you get today per ton, or, if you pay for its disposal, how much per ton (and on what terms)', dirQD:'What you pay today for disposal, per ton', dirs:['I sell: I get paid','I need disposal: I pay','Not sure'], pricePh:'Price, currency and delivery terms',
+  curQ:'Which currency?', curs:['₪ shekel','$ dollar','€ euro'], curReq:'Please choose a currency for the price, so we know what you mean.',
+  photos:'Photos', photoHint:'It helps a lot to add at least one photo', photo:'📷 Take or upload photos', file:'📎 Upload analysis / XRF file', msds:'📎 Upload data sheet (MSDS)',
+  analysis:'Analysis / XRF (if you have one)', analysisNote:'Shown only for scrap metal or hazardous material', hazmat:'Hazardous material', msdsL:'Safety data sheet (MSDS), if you have one',
+  needCert:'Do you need a recycling / scrapping / receiving certificate from us?', yes:'Yes', no:'No', certReq:'Please choose yes or no: do you need a recycling / scrapping / receiving certificate from us?',
+  notes:'Notes on this material', notesPh:'Anything worth knowing: quality, timing, terms…', gnotes:'General notes', gnotesPh:'Anything else we should know?',
+  bqty:'Quantity per month (tons)', bprice:'Price you are willing to pay', bpricePh:'per ton, or % of LME', delivery:'Delivery terms', dels:['At your site (ex works)','Port','Delivered to you'], pay:'Payment terms', payPh:'e.g. net 30', spec:'Spec / required quality', specPh:'e.g. no plastic, 98% clean', needPhotos:'Do you need photos before an offer?', np:['Yes, send photos before an offer','No'],
+  fail:'Sending failed. Please try again in a moment.', sending:'Sending…', send:'Send', uploading:'Uploading…', uploaded:function(n){return '✓ '+n+' uploaded';}, upFail:'Upload failed. Please try again.', wait:'One moment, files are still uploading…',
+  blkH:'To send, please answer:', noRole:'Please choose first what you are looking for.', noMat:'Please add at least one material (its name).',
+  photoSoft:'Before you send: it helps a lot to add at least one photo. Without a photo it is very hard to move the deal forward.', addPhoto:'Add a photo', sendNoPhoto:'Send without a photo',
+  missing:function(n){return '💡 To move this forward as fast as possible, please fill in all fields. '+n+' are missing (marked).';}, sendAny:'Send anyway', fill:'Complete them',
+  doneH:'✓ Sent successfully', done2:'We received your details. I am personally on it to move the deal forward, and I will update you as soon as there is news. Matan', startOver:'Start over', restored:'We restored what you filled in earlier. It is kept only in this browser.',
+  mats:['Iron (scrap)','Aluminum','Copper','Clean brass','Zinc / Zamak','Plastic LDPE','Plastic HDPE','PET','Tyres','Lead / batteries','Stainless steel','Cables']}
+};
+var t = T[L];
+var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+var CUR_RE = /[₪$€]|ש["'״׳]?ח|שקל|דולר|יורו|אירו|\b(?:nis|ils|usd|eur|dollars?|euros?|shekels?)\b/i;
+/* Owner 14.12: analysis / XRF only for hazardous material or scrap metal. */
+var METAL_RE = /ברזל|פלדה|נחושת|פליז|אלומיניום|אבץ|זמק|עופרת|מצבר|נירוסטה|סגסוגת|מתכת|כבל|סוללה|iron|steel|copper|brass|alumin|zinc|zamak|lead|batter|stainless|metal|cable|scrap/i;
+var st = {role: null, contact: {biz: '', name: '', phone: '', mail: ''}, sell: [], buy: [], gn: '', known: null, force: 0, busy: 0, wantSend: 0, errs: {}, restored: false};
+function newSell(){ return {id: undefined, v: {name: '', monthlyTons: '', stockTons: '', packing: '', ctr: '', tonsPerContainer: '', pickup: '', direction: '', price: '', hazmat: false, needCert: '', analysis: '', notes: ''}, files: {photos: [], analysisFiles: [], msdsFiles: []}, otherPack: false};
+}
+function newBuy(){ return {v: {name: '', qty: '', price: '', delivery: '', pay: '', spec: '', needPhotos: '', notes: ''}, otherDel: false}; }
+function bigStock(m){ var n = String(m.v.stockTons || '').match(/\d+(?:[.,]\d+)?/g); return !!n && Math.max.apply(null, n.map(function(x){ return +x.replace(',', '.'); })) > 14; }
+function needCur(m){ var x = String(m.v.price || ''); return /\d/.test(x) && !CUR_RE.test(x); }
+function isMetal(m){ return METAL_RE.test(m.v.name || ''); }
+function showAnalysis(m){ return !!m.v.hazmat || isMetal(m); }
+function sellOn(){ return st.role === 'sell' || st.role === 'both'; }
+function buyOn(){ return st.role === 'buy' || st.role === 'both'; }
+
+function chips(arr, cur, attr, extra){ return '<div class="chips">' + arr.map(function(o, i){ return '<button type="button" class="chip" ' + attr + '="' + i + '" aria-pressed="' + (cur === i) + '">' + esc(o) + '</button>'; }).join('') + (extra || '') + '</div>'; }
+function upl(i, k, label){ var m = st.sell[i], n = m.files[k].length;
+  return '<label class="photo">' + esc(label) + '<input type="file" data-up="' + i + '" data-uk="' + k + '" accept="' + (k === 'photos' ? 'image/*' : 'image/*,application/pdf') + '" multiple hidden></label><div class="up" data-upst="' + i + ':' + k + '">' + (n ? esc(t.uploaded(n)) : '') + '</div>'; }
+function sellBlock(m, i, n){
+  var v = m.v, pi = t.packs.indexOf(v.packing), dd = v.direction === 'disposal';
+  return '<div class="mat" data-s="' + i + '"><div class="top"><b>' + esc(t.mat) + ' ' + n + '</b>' + (st.sell.length > 1 ? '<button type="button" class="rm" data-rms="' + i + '">' + esc(t.remove) + '</button>' : '') + '</div>' +
+   '<label data-f="name">' + esc(t.name) + '<input type="text" list="mats" data-k="name" value="' + esc(v.name) + '" placeholder="' + esc(t.namePh) + '"><span class="err">' + esc(t.noMat) + '</span></label>' +
+   '<div class="g"><label data-f="monthlyTons">' + esc(t.monthly) + '<input type="text" data-k="monthlyTons" value="' + esc(v.monthlyTons) + '" placeholder="' + esc(t.numPh) + '"></label>' +
+   '<label data-f="stockTons">' + esc(t.stock) + '<input type="text" data-k="stockTons" value="' + esc(v.stockTons) + '" placeholder="' + esc(t.numPh) + '"></label></div>' +
+   '<div class="lab" data-f="packing">' + esc(t.packing) + chips(t.packs, pi, 'data-pk', '<button type="button" class="chip" data-pk="o" aria-pressed="' + (m.otherPack || (v.packing && pi < 0)) + '">' + esc(t.other) + '</button>') +
+     ((m.otherPack || (v.packing && pi < 0)) ? '<input type="text" data-k="packing" value="' + esc(pi < 0 ? v.packing : '') + '" placeholder="' + esc(t.otherPackPh) + '">' : '') + '</div>' +
+   '<div class="lab" data-ctrwrap="' + i + '"' + (bigStock(m) ? '' : ' hidden') + '>' + esc(t.ctr) + chips(t.ctrSizes, v.ctr === '40' ? 1 : v.ctr === '20' ? 0 : -1, 'data-ct') + '<input type="text" inputmode="decimal" data-k="tonsPerContainer" value="' + esc(v.tonsPerContainer) + '" placeholder="' + esc(t.ctrPh) + '"><span class="mu">' + esc(t.ctrHint) + '</span></div>' +
+   '<label data-f="pickup">' + esc(t.pickup) + '<input type="text" data-k="pickup" value="' + esc(v.pickup) + '"></label>' +
+   '<div class="lab" data-f="direction">' + esc(dd ? t.dirQD : t.dirQ) + chips(t.dirs, ['sell', 'disposal', 'unknown'].indexOf(v.direction), 'data-dr') + '<input type="text" data-k="price" value="' + esc(v.price) + '" placeholder="' + esc(t.pricePh) + '">' +
+     '<div class="lab" data-curq="' + i + '"' + (needCur(m) ? '' : ' hidden') + '><b style="color:var(--fg)">' + esc(t.curQ) + '</b>' + '<div class="chips">' + ['₪', '$', '€'].map(function(c, j){ return '<button type="button" class="chip" data-cv="' + c + '">' + esc(t.curs[j]) + '</button>'; }).join('') + '</div></div></div>' +
+   '<div class="lab" data-f="photos">' + esc(t.photos) + ' <span class="mu">(' + esc(t.photoHint) + ')</span>' + upl(i, 'photos', t.photo) + '</div>' +
+   '<label style="flex-direction:row;align-items:center;gap:8px;color:var(--fg);font-size:15px"><input type="checkbox" data-hz="' + i + '"' + (v.hazmat ? ' checked' : '') + '> ' + esc(t.hazmat) + '</label>' +
+   '<div class="lab" data-msdsw="' + i + '"' + (v.hazmat ? '' : ' hidden') + '>' + esc(t.msdsL) + upl(i, 'msdsFiles', t.msds) + '</div>' +
+   '<div class="lab" data-anw="' + i + '"' + (showAnalysis(m) ? '' : ' hidden') + '>' + esc(t.analysis) + '<input type="text" data-k="analysis" value="' + esc(v.analysis) + '">' + upl(i, 'analysisFiles', t.file) + '<span class="mu">' + esc(t.analysisNote) + '</span></div>' +
+   '<div class="lab" data-f="needCert">' + esc(t.needCert) + chips([t.yes, t.no], v.needCert === 'yes' ? 0 : v.needCert === 'no' ? 1 : -1, 'data-nc') + '<span class="err">' + esc(t.certReq) + '</span></div>' +
+   '<label>' + esc(t.notes) + '<textarea rows="2" data-k="notes" placeholder="' + esc(t.notesPh) + '">' + esc(v.notes) + '</textarea></label></div>';
+}
+function buyBlock(m, i, n){
+  var v = m.v, di = t.dels.indexOf(v.delivery), other = m.otherDel || (v.delivery && di < 0);
+  return '<div class="mat" data-b="' + i + '"><div class="top"><b>' + esc(t.mat) + ' ' + n + '</b>' + (st.buy.length > 1 ? '<button type="button" class="rm" data-rmb="' + i + '">' + esc(t.remove) + '</button>' : '') + '</div>' +
+   '<label data-f="name">' + esc(t.name) + '<input type="text" list="mats" data-bk="name" value="' + esc(v.name) + '" placeholder="' + esc(t.namePh) + '"><span class="err">' + esc(t.noMat) + '</span></label>' +
+   '<div class="g"><label data-f="qty">' + esc(t.bqty) + '<input type="text" data-bk="qty" value="' + esc(v.qty) + '" placeholder="' + esc(t.numPh) + '"></label>' +
+   '<label data-f="price">' + esc(t.bprice) + '<input type="text" data-bk="price" value="' + esc(v.price) + '" placeholder="' + esc(t.bpricePh) + '"></label></div>' +
+   '<div class="lab" data-f="delivery">' + esc(t.delivery) + chips(t.dels, di, 'data-bd', '<button type="button" class="chip" data-bd="o" aria-pressed="' + !!other + '">' + esc(t.other) + '</button>') + (other ? '<input type="text" data-bk="delivery" value="' + esc(di < 0 ? v.delivery : '') + '">' : '') + '</div>' +
+   '<div class="g"><label data-f="pay">' + esc(t.pay) + '<input type="text" data-bk="pay" value="' + esc(v.pay) + '" placeholder="' + esc(t.payPh) + '"></label>' +
+   '<label data-f="spec">' + esc(t.spec) + '<input type="text" data-bk="spec" value="' + esc(v.spec) + '" placeholder="' + esc(t.specPh) + '"></label></div>' +
+   '<div class="lab">' + esc(t.needPhotos) + chips(t.np, v.needPhotos === 'yes' ? 0 : v.needPhotos === 'no' ? 1 : -1, 'data-bn') + '</div>' +
+   '<label>' + esc(t.notes) + '<textarea rows="2" data-bk="notes" placeholder="' + esc(t.notesPh) + '">' + esc(v.notes) + '</textarea></label></div>';
+}
+function render(){
+  document.documentElement.lang = L; document.documentElement.dir = t.dir; document.title = 'GREEN SYSTEM';
+  var c = st.contact, h = '<div class="lang"><span>🌐</span><button data-l="he" aria-pressed="' + (L === 'he') + '">עברית</button><button data-l="en" aria-pressed="' + (L === 'en') + '">English</button></div>' +
+   '<h1>' + esc(t.title) + '</h1><p class="mu">' + esc(t.sub) + '</p>' +
+   (st.restored ? '<div class="tip">' + esc(t.restored) + ' <button type="button" class="link" data-reset>' + esc(t.startOver) + '</button></div>' : '') +
+   '<div class="panel"><h2>' + esc(t.what) + '</h2><div class="choices">' + [['sell', t.sell, t.sellS], ['buy', t.buy, t.buyS], ['both', t.both, t.bothS]].map(function(x){ return '<button type="button" class="ch" data-r="' + x[0] + '" aria-pressed="' + (st.role === x[0]) + '">' + esc(x[1]) + '<small>' + esc(x[2]) + '</small></button>'; }).join('') + '</div></div>';
+  if (st.role) {
+    h += '<div class="panel' + (st.errs.contact ? ' bad' : '') + '" id="contactbox"><h2>' + esc(t.contact) + '</h2><div class="g">' +
+      [['biz', t.co, 'text'], ['name', t.person, 'text'], ['phone', t.phone, 'tel'], ['mail', t.mail, 'email']].map(function(x){ return '<label>' + esc(x[1]) + '<input type="' + (x[2] === 'text' ? 'text' : x[2]) + '" data-c="' + x[0] + '" value="' + esc(c[x[0]]) + '"' + (x[2] !== 'text' ? ' dir="ltr" inputmode="' + x[2] + '" style="text-align:start"' : '') + '></label>'; }).join('') +
+      '</div><p class="mu">' + esc(t.contactNote) + '</p><span class="err">' + esc(t.contactErr) + '</span></div>';
+    if (sellOn()) h += '<div class="panel"><h2>' + esc(t.sellH) + '</h2>' + st.sell.map(function(m, i){ return sellBlock(m, i, i + 1); }).join('') + '<button type="button" class="add" data-add="sell">' + esc(t.addSell) + '</button></div>';
+    if (buyOn()) h += '<div class="panel"><h2>' + esc(t.buyH) + '</h2>' + st.buy.map(function(m, i){ return buyBlock(m, i, i + 1); }).join('') + '<button type="button" class="add" data-add="buy">' + esc(t.addBuy) + '</button></div>';
+    h += '<div class="panel"><label>' + esc(t.gnotes) + '<textarea rows="3" id="gn" placeholder="' + esc(t.gnotesPh) + '">' + esc(st.gn) + '</textarea></label></div>' +
+      '<div id="prog" role="status" style="display:flex;flex-direction:column;gap:10px"></div><div id="fail" class="errbox" hidden></div>' +
+      '<button type="button" class="send" id="send">' + esc(t.send) + '</button>';
+  }
+  h += '<datalist id="mats">' + t.mats.map(function(m){ return '<option value="' + esc(m) + '">'; }).join('') + '</datalist>';
+  document.getElementById('app').innerHTML = h;
+  saveSoon();
+}
+/* ---------- events ---------- */
+function mOf(el){ var s = el.closest('[data-s]'), b = el.closest('[data-b]'); return s ? st.sell[+s.dataset.s] : b ? st.buy[+b.dataset.b] : null; }
+document.addEventListener('input', function(e){
+  var el = e.target, m;
+  if (el.id === 'gn') { st.gn = el.value; saveSoon(); return; }
+  if (el.dataset.c) { st.contact[el.dataset.c] = el.value; var cb = document.getElementById('contactbox'); if (cb) cb.classList.remove('bad'); saveSoon(); return; }
+  if (el.dataset.k && (m = mOf(el))) { m.v[el.dataset.k] = el.value; var box = el.closest('[data-s]'), i = box.dataset.s;
+    if (el.dataset.k === 'price') { var cq = box.querySelector('[data-curq]'); if (cq) cq.hidden = !needCur(m); }
+    if (el.dataset.k === 'stockTons') { var cw = box.querySelector('[data-ctrwrap]'); if (cw) cw.hidden = !bigStock(m); }
+    if (el.dataset.k === 'name') { var aw = box.querySelector('[data-anw]'); if (aw) aw.hidden = !showAnalysis(m); }
+    var f = el.closest('[data-f]'); if (f) f.classList.remove('bad'); saveSoon(); return; }
+  if (el.dataset.bk && (m = mOf(el))) { m.v[el.dataset.bk] = el.value; var f2 = el.closest('[data-f]'); if (f2) f2.classList.remove('bad'); saveSoon(); }
+});
+document.addEventListener('change', function(e){
+  var el = e.target;
+  if (el.dataset.hz !== undefined) { var m = st.sell[+el.dataset.hz]; m.v.hazmat = el.checked; var box = el.closest('[data-s]'); box.querySelector('[data-msdsw]').hidden = !m.v.hazmat; box.querySelector('[data-anw]').hidden = !showAnalysis(m); saveSoon(); return; }
+  if (el.dataset.up !== undefined) { var mm = st.sell[+el.dataset.up], k = el.dataset.uk, stEl = document.querySelector('[data-upst="' + el.dataset.up + ':' + k + '"]');
+    Array.prototype.forEach.call(el.files || [], function(file){ st.busy++; stEl.textContent = t.uploading; upQ.push(function(){ prep(file, function(name, mime, b64){ doUp(mm, k, stEl, name, mime, b64, 0); }, function(){ st.busy--; stEl.textContent = t.upFail; upRun--; upDone(); upPump(); }); }); });
+    el.value = ''; upPump(); }
+});
+document.addEventListener('click', function(e){
+  var b, m;
+  if ((b = e.target.closest('[data-l]'))) { L = b.dataset.l; t = T[L]; render(); return; }
+  if ((b = e.target.closest('[data-r]'))) { st.role = b.dataset.r; if (sellOn() && !st.sell.length) st.sell.push(newSell()); if (buyOn() && !st.buy.length) st.buy.push(newBuy()); st.errs = {}; render(); return; }
+  if ((b = e.target.closest('[data-add]'))) { if (b.dataset.add === 'sell') st.sell.push(newSell()); else st.buy.push(newBuy()); render(); var nb = document.querySelectorAll(b.dataset.add === 'sell' ? '[data-s]' : '[data-b]'); var li = nb[nb.length - 1].querySelector('input'); li.scrollIntoView({behavior: 'smooth', block: 'center'}); li.focus({preventScroll: true}); return; }
+  if ((b = e.target.closest('[data-rms]'))) { st.sell.splice(+b.dataset.rms, 1); render(); return; }
+  if ((b = e.target.closest('[data-rmb]'))) { st.buy.splice(+b.dataset.rmb, 1); render(); return; }
+  if (e.target.closest('[data-reset]')) { st = {role: null, contact: {biz: '', name: '', phone: '', mail: ''}, sell: [], buy: [], gn: '', known: st.known, force: 0, busy: 0, wantSend: 0, errs: {}, restored: false}; try { localStorage.removeItem(DK); } catch (x) {} render(); return; }
+  if ((b = e.target.closest('[data-pk]'))) { m = mOf(b); if (b.dataset.pk === 'o') { m.otherPack = true; m.v.packing = ''; } else { m.otherPack = false; m.v.packing = t.packs[+b.dataset.pk]; } render(); return; }
+  if ((b = e.target.closest('[data-ct]'))) { m = mOf(b); m.v.ctr = b.dataset.ct === '1' ? '40' : '20'; render(); return; }
+  if ((b = e.target.closest('[data-dr]'))) { m = mOf(b); m.v.direction = ['sell', 'disposal', 'unknown'][+b.dataset.dr]; render(); return; }
+  if ((b = e.target.closest('[data-cv]'))) { m = mOf(b); m.v.price = String(m.v.price || '').trim() + ' ' + b.dataset.cv; b.closest('[data-s]').querySelector('input[data-k="price"]').value = m.v.price; b.closest('[data-curq]').hidden = true; saveSoon(); return; }
+  if ((b = e.target.closest('[data-nc]'))) { m = mOf(b); m.v.needCert = b.dataset.nc === '0' ? 'yes' : 'no'; render(); return; }
+  if ((b = e.target.closest('[data-bd]'))) { m = mOf(b); if (b.dataset.bd === 'o') { m.otherDel = true; m.v.delivery = ''; } else { m.otherDel = false; m.v.delivery = t.dels[+b.dataset.bd]; } render(); return; }
+  if ((b = e.target.closest('[data-bn]'))) { m = mOf(b); m.v.needPhotos = b.dataset.bn === '0' ? 'yes' : 'no'; render(); return; }
+  if (e.target.closest('#send')) { submit(); return; }
+});
+/* ---------- uploads (same backend call as the existing form: {action:'upload'}) ---------- */
+var upQ = [], upRun = 0;
+function gsPost(body){ var ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(function(){ ac.abort(); }, 60000) : 0;
+  return fetch(EXEC, {method: 'POST', credentials: 'omit', redirect: 'follow', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(body), signal: ac ? ac.signal : undefined}).then(function(r){ clearTimeout(tm); return r.json(); }); }
+function tok(){ return TOKEN || ('new-seller-' + L); }
+function upPump(){ while (upRun < 3 && upQ.length) { upRun++; upQ.shift()(); } }
+function doUp(m, k, stEl, name, mime, b64, tries){
+  gsPost({action: 'upload', token: tok(), name: name, mime: mime, b64: b64}).then(function(r){ if (!r || !r.ok) throw 0; upRun--; st.busy--; m.files[k].push(r.url); stEl.textContent = t.uploaded(m.files[k].length); upDone(); upPump(); },
+    function(){ if (tries < 1) { doUp(m, k, stEl, name, mime, b64, tries + 1); return; } upRun--; st.busy--; stEl.textContent = t.upFail; upDone(); upPump(); }).catch(function(){ upRun--; st.busy--; stEl.textContent = t.upFail; upDone(); upPump(); });
+}
+function upDone(){ if (st.busy > 0) { if (st.wantSend) setProg('<div class="tip">' + esc(t.wait) + ' (' + st.busy + ')</div>'); return; } if (st.wantSend) { st.wantSend = 0; setProg(''); submit(); } }
+function prep(file, ok, bad){
+  var rd = new FileReader();
+  if (file.type === 'application/pdf') { if (file.size > 10e6) return bad(); rd.onload = function(){ ok(file.name, file.type, String(rd.result).split(',')[1]); }; rd.onerror = bad; rd.readAsDataURL(file); return; }
+  rd.onload = function(){ var img = new Image(); img.onload = function(){ var s = Math.min(1, 1024 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    ok(file.name.replace(/\.\w+$/, '') + '.jpg', 'image/jpeg', c.toDataURL('image/jpeg', 0.72).split(',')[1]); };
+    img.onerror = function(){ if (file.size > 10e6) return bad(); ok(file.name, file.type || 'image/jpeg', String(rd.result).split(',')[1]); }; img.src = rd.result; };
+  rd.onerror = bad; rd.readAsDataURL(file);
+}
+/* ---------- submit ---------- */
+function setProg(h){ var p = document.getElementById('prog'); if (p) p.innerHTML = h; }
+function contactOk(){ var c = st.contact; return !!((c.biz || c.name).trim() && (c.phone.trim() || /@/.test(c.mail))); }
+function missingCount(){
+  var n = 0; st.sell.forEach(function(m){ ['monthlyTons', 'stockTons', 'packing', 'pickup', 'direction', 'price'].forEach(function(k){ if (!String(m.v[k] || '').trim()) n++; }); if (!m.files.photos.length) n++; });
+  st.buy.forEach(function(m){ ['qty', 'price', 'delivery', 'pay', 'spec'].forEach(function(k){ if (!String(m.v[k] || '').trim()) n++; }); }); return n;
+}
+function mark(){
+  var first = null, bad = 0;
+  document.querySelectorAll('[data-s]').forEach(function(box){ var m = st.sell[+box.dataset.s]; box.querySelectorAll('[data-f]').forEach(function(f){ var k = f.dataset.f, empty = k === 'photos' ? !m.files.photos.length : !String(m.v[k] || '').trim(); if (k === 'direction') empty = !m.v.direction || !String(m.v.price || '').trim(); f.classList.toggle('bad', empty && k !== 'name' && k !== 'needCert'); if (f.classList.contains('bad')) { bad++; first = first || f; } }); });
+  document.querySelectorAll('[data-b]').forEach(function(box){ var m = st.buy[+box.dataset.b]; box.querySelectorAll('[data-f]').forEach(function(f){ var k = f.dataset.f, empty = !String(m.v[k] || '').trim(); f.classList.toggle('bad', empty && k !== 'name'); if (f.classList.contains('bad')) { bad++; first = first || f; } }); });
+  return {bad: bad, first: first};
+}
+function buyerJson(){
+  return JSON.stringify({items: st.buy.filter(function(m){ return m.v.name.trim(); }).map(function(m){ var o = {}; Object.keys(m.v).forEach(function(k){ if (String(m.v[k]).trim()) o[k] = String(m.v[k]).trim().slice(0, 300); }); return o; })});
+}
+function submit(){
+  var fail = document.getElementById('fail'); fail.hidden = true; setProg('');
+  if (!st.role) { fail.textContent = t.noRole; fail.hidden = false; return; }
+  if (st.busy > 0) { st.wantSend = 1; setProg('<div class="tip">' + esc(t.wait) + ' (' + st.busy + ')</div>'); return; }
+  if (!contactOk()) { st.errs.contact = 1; var cb = document.getElementById('contactbox'); cb.classList.add('bad'); cb.scrollIntoView({behavior: 'smooth', block: 'center'}); return; }
+  var sells = st.sell.filter(function(m){ return m.v.name.trim(); }), buys = st.buy.filter(function(m){ return m.v.name.trim(); });
+  document.querySelectorAll('[data-s] > [data-f="name"], [data-b] > [data-f="name"]').forEach(function(l){ var box = l.closest('[data-s],[data-b]'), m = box.dataset.s !== undefined ? st.sell[+box.dataset.s] : st.buy[+box.dataset.b]; l.classList.toggle('bad', !m.v.name.trim()); });
+  if ((sellOn() && !sells.length) || (buyOn() && !buys.length)) { var fb = document.querySelector('.bad'); if (fb) fb.scrollIntoView({behavior: 'smooth', block: 'center'}); fail.textContent = t.noMat; fail.hidden = false; return; }
+  /* required: needCert yes/no and a currency on a numeric price (owner 10.12) */
+  var blk = [];
+  sells.forEach(function(m){ var i = st.sell.indexOf(m); if (!m.v.needCert) blk.push({i: i, k: 'cert'}); if (needCur(m)) blk.push({i: i, k: 'cur'}); });
+  if (blk.length) {
+    var h = '<div class="tip"><b>' + esc(t.blkH) + '</b>';
+    blk.forEach(function(b){ var m = st.sell[b.i]; h += '<div style="margin-top:8px"><div>' + esc(m.v.name) + ': ' + esc(b.k === 'cert' ? t.needCert : t.curQ + ' (' + m.v.price + ')') + '</div><div class="chips">' +
+      (b.k === 'cert' ? ['yes', 'no'].map(function(o){ return '<button type="button" class="chip" data-bkq="cert" data-bi="' + b.i + '" data-bv="' + o + '">' + esc(t[o]) + '</button>'; }).join('') : ['₪', '$', '€'].map(function(c, j){ return '<button type="button" class="chip" data-bkq="cur" data-bi="' + b.i + '" data-bv="' + c + '">' + esc(t.curs[j]) + '</button>'; }).join('')) + '</div></div>'; });
+    setProg(h + '</div>'); document.getElementById('prog').scrollIntoView({behavior: 'smooth', block: 'center'}); return; }
+  var mk = mark();
+  var nop = sells.some(function(m){ return !m.files.photos.length; });
+  if (nop && !st.force) { setProg('<div class="tip">' + esc(t.photoSoft) + '</div><div class="twobtn"><button type="button" class="send" data-act="addphoto">' + esc(t.addPhoto) + '</button><button type="button" class="ghost" data-act="force">' + esc(t.sendNoPhoto) + '</button></div>'); return; }
+  if (mk.bad && !st.force) { setProg('<div class="tip">' + esc(t.missing(mk.bad)) + '</div><div class="twobtn"><button type="button" class="send" data-act="fill">' + esc(t.fill) + '</button><button type="button" class="ghost" data-act="force">' + esc(t.sendAny) + '</button></div>'); return; }
+  var miss = missingCount(); st.force = 0;
+  var c = st.contact, cj = JSON.stringify({biz: c.biz.trim(), name: c.name.trim(), phone: c.phone.trim(), email: c.mail.trim()});
+  /* Role and the buyer fields travel inside the general notes (no change to the Apps Script payload needed). */
+  var notes = '[contact] ' + cj + '\n[role] ' + st.role + (buyOn() ? '\n[buyer] ' + buyerJson() : '') + (st.gn.trim() ? '\n' + st.gn.trim() : '');
+  var payload = {token: tok(), lang: L, materials: sellOn() ? sells.map(function(m){ var v = m.v, f = {};
+      ['monthlyTons', 'stockTons', 'packing', 'pickup', 'direction', 'price'].forEach(function(k){ if (String(v[k] || '').trim()) f[k] = String(v[k]).trim(); });
+      if (!bigStock(m)) { m.v.ctr = ''; } else if (v.ctr || String(v.tonsPerContainer).trim()) { var sz = v.ctr ? t.ctrSizes[v.ctr === '40' ? 1 : 0] : '', tn = String(v.tonsPerContainer).trim(); f.tonsPerContainer = sz && tn ? sz + ': ' + tn : sz || tn; }
+      if (f.price && !/היום|today|פינוי|disposal/i.test(f.price)) f.price += f.direction === 'disposal' ? (L === 'en' ? ' (they pay today for disposal)' : ' (משלמים היום על פינוי)') : (L === 'en' ? ' (they get today)' : ' (מקבלים היום)');
+      if (String(v.notes).trim()) f.notes = String(v.notes).trim();
+      if (showAnalysis(m) && String(v.analysis).trim()) f.analysis = String(v.analysis).trim();
+      f.photos = m.files.photos; f.analysisFiles = showAnalysis(m) ? m.files.analysisFiles : [];
+      if (v.hazmat) { f.hazmat = 'yes'; f.msdsFiles = m.files.msdsFiles; }
+      if (v.needCert) f.needCert = v.needCert;
+      return {id: m.id, name: v.name.trim(), removed: false, fields: f}; }) : [], notes: notes.slice(0, 2990)};
+  var btn = document.getElementById('send'); btn.disabled = true; btn.textContent = t.sending;
+  gsPost(payload).then(function(r){
+    if (!r || !r.ok) throw 0;
+    try { localStorage.removeItem(DK); } catch (x) {}
+    document.getElementById('app').innerHTML = '<div class="done"><b style="font-size:19px">' + esc(t.doneH) + '</b><p>' + esc(t.done2) + '</p></div>'; window.scrollTo(0, 0);
+  }).catch(function(){ btn.disabled = false; btn.textContent = t.send; fail.textContent = t.fail; fail.hidden = false; });
+}
+document.addEventListener('click', function(e){
+  var q = e.target.closest('[data-bkq]'), a = e.target.closest('[data-act]');
+  if (q) { var m = st.sell[+q.dataset.bi]; if (q.dataset.bkq === 'cert') m.v.needCert = q.dataset.bv; else m.v.price = String(m.v.price || '').trim() + ' ' + q.dataset.bv; render(); submit(); return; }
+  if (a) { if (a.dataset.act === 'force') { st.force = 1; submit(); } else if (a.dataset.act === 'fill') { setProg(''); var f = document.querySelector('.bad'); if (f) f.scrollIntoView({behavior: 'smooth', block: 'center'}); } else if (a.dataset.act === 'addphoto') { setProg(''); var p = document.querySelector('[data-f="photos"]'); if (p) p.scrollIntoView({behavior: 'smooth', block: 'center'}); } }
+});
+/* ---------- draft in this browser only (14 days) ---------- */
+var DK = 'gs-new-form-draft', SVT = 0;
+function saveSoon(){ clearTimeout(SVT); SVT = setTimeout(function(){ try { if (!st.role && !st.contact.biz && !st.contact.name) { localStorage.removeItem(DK); return; } localStorage.setItem(DK, JSON.stringify({at: Date.now(), role: st.role, contact: st.contact, sell: st.sell, buy: st.buy, gn: st.gn, L: L})); } catch (e) {} }, 500); }
+(function restore(){ try { var d = JSON.parse(localStorage.getItem(DK) || 'null'); if (d && d.at && Date.now() - d.at < 14 * 864e5 && d.role) { st.role = d.role; st.contact = d.contact || st.contact; st.sell = d.sell || []; st.buy = d.buy || []; st.gn = d.gn || ''; st.restored = true; if (d.L && !Q.get('lang')) { L = d.L; t = T[L]; } } } catch (e) {} })();
+/* A personal link (?t=<token>): the materials we already know are loaded as the seller's materials, as in the existing form. */
+function boot(){
+  if (!TOKEN) { render(); return; }
+  fetch(EXEC + '?format=json&t=' + encodeURIComponent(TOKEN) + '&lang=' + L, {credentials: 'omit', redirect: 'follow'}).then(function(r){ return r.json(); }).then(function(r){
+    if (r && r.ok) { if (!Q.get('lang') && r.data.lang) { L = r.data.lang === 'en' ? 'en' : 'he'; t = T[L]; }
+      if (!st.role && r.data.materials && r.data.materials.length) { st.role = 'sell'; st.contact.name = r.data.contact || ''; st.contact.biz = (r.data.seller && r.data.seller !== 'GREEN SYSTEM') ? r.data.seller : '';
+        st.sell = r.data.materials.map(function(x){ var m = newSell(), p = x.prefill || {}; m.id = x.id; m.v.name = x.name || ''; ['monthlyTons', 'stockTons', 'pickup', 'price', 'analysis'].forEach(function(k){ if (p[k] != null) m.v[k] = String(p[k]); }); if (['sell', 'disposal', 'unknown'].indexOf(p.direction) >= 0) m.v.direction = p.direction; m.known = true; return m; }); } }
+    render(); }).catch(function(){ render(); });
+}
+boot();
+</script></body></html>
