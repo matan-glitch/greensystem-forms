@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="gt-build" content="2026-12-14T10:10:54.949Z">
+<meta name="gt-build" content="2026-12-14T10:14:27.542Z">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>GREEN SYSTEM</title>
 <style>
@@ -137,8 +137,7 @@ function buyBlock(m, i, n){
    '<div class="lab" data-f="unit">' + esc(t.bunitL) + chips(t.bunits, t.bunits.indexOf(v.unit), 'data-bu') + '</div>' +
    (v.unit === t.bunits[2] ? '' : '<div class="lab" data-f="cur">' + esc(t.bcurL) + chips(t.bcurs, t.bcurs.indexOf(v.cur), 'data-bc') + '</div>') +
    /* owner 14.12: "מסבך, אין צורך כרגע בסעיף הזה": delivery terms are not asked in the form for now (asked later in the conversation) */
-   '<div class="g"><label data-f="pay">' + esc(t.pay) + '<input type="text" data-bk="pay" value="' + esc(v.pay) + '" placeholder="' + esc(t.payPh) + '"></label>' +
-   '<label data-f="spec">' + esc(t.spec) + '<input type="text" data-bk="spec" value="' + esc(v.spec) + '" placeholder="' + esc(t.specPh) + '"></label></div>' +
+   /* owner 14.12: payment terms and spec are not asked in the form ("את השורה הזאת תשכח, סתם מקשה"); asked later in the conversation */
    '<div class="lab">' + esc(t.needPhotos) + chips(t.np, v.needPhotos === 'yes' ? 0 : v.needPhotos === 'no' ? 1 : -1, 'data-bn') + '</div>' +
    '<label>' + esc(t.notes) + '<textarea rows="2" data-bk="notes" placeholder="' + esc(t.notesPh) + '">' + esc(v.notes) + '</textarea></label></div>';
 }
@@ -227,7 +226,7 @@ function setProg(h){ var p = document.getElementById('prog'); if (p) p.innerHTML
 function contactOk(){ var c = st.contact; return !!((c.biz || c.name).trim() && (c.phone.trim() || /@/.test(c.mail))); }
 function missingCount(){
   var n = 0; st.sell.forEach(function(m){ ['monthlyTons', 'stockTons', 'packing', 'pickup', 'direction', 'price'].forEach(function(k){ if (!String(m.v[k] || '').trim()) n++; }); if (!m.files.photos.length) n++; });
-  st.buy.forEach(function(m){ ['qty', 'price', 'pay', 'spec'].forEach(function(k){ if (!String(m.v[k] || '').trim()) n++; }); }); return n;
+  st.buy.forEach(function(m){ ['qty', 'price'].forEach(function(k){ if (!String(m.v[k] || '').trim()) n++; }); }); return n;
 }
 function mark(){
   var first = null, bad = 0;
