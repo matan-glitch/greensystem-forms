@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="gt-build" content="2026-12-14T10:53:04.103Z">
+<meta name="gt-build" content="2026-12-14T14:02:29.084Z">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>GREEN SYSTEM</title>
 <style>
@@ -48,7 +48,8 @@ var L = Q.get('lang') === 'en' ? 'en' : 'he';   // Hebrew unless the link says E
 var TOKEN = Q.get('t') || '';
 if (!Q.get('lang') && /^new-seller-(he|en)$/.test(TOKEN)) L = TOKEN.slice(-2);   // old links (?t=new-seller-he / -en) keep their language
 var T = {
- he: {dir:'rtl', title:'רוצים לקנות או למכור חומרים? ספרו לנו', sub:'ממלאים פעם אחת, בערך 2 דקות. נחזור אליכם אישית.',
+ he: {dir:'rtl', title:'רוצים למכור או לקנות חומר, ציוד או מלאי? ספרו לנו', titles:{sell:'יש לכם חומר, ציוד או מלאי למכור?', buy:'מה אתם מחפשים לקנות?', both:'רוצים למכור או לקנות חומר, ציוד או מלאי? ספרו לנו'}, sub:'פסולת למחזור, ציוד יד שנייה או סחורה חדשה ועודפי מלאי. נחזור אליכם עם הצעה.',
+  itQ:'מה זה?', its:['♻ פסולת / גרוטאות למחזור','🔁 יד שנייה, תקין לשימוש','✨ חדש / עודפי מלאי'], nameU:'מה הפריט?', namePhU:'למשל: מכונת אריזה, מלגזה, משטחים, ברזים', units:'כמה יחידות?', bunitsQ:'כמה יחידות אתם צריכים?', wt:'משקל משוער (לא חובה)', wtPh:'למשל: 2 טון', brand:'יצרן ודגם', brandPh:'למשל: Toyota 8FG25', bbrand:'יצרן / דגם (אם חשוב לכם)', year:'שנת ייצור', cond:'מצב', conds:['עובד','צריך תיקון','לחלקים'], uprice:'מחיר מבוקש', upricePh:'מספר, למשל 12000', uunitL:'המחיר הוא', uunits:['ליחידה','לכל הכמות'], ucurL:'במטבע', bmaxU:'המחיר המקסימלי שתשלמו', photosReq:'תמונות (חובה)', photoMust:'לציוד יד שנייה ולסחורה חדשה צריך לפחות תמונה אחת של הפריט, כדי שנוכל להציע אותו. בלי תמונה אי אפשר לשלוח:',
   what:'מה אתם מחפשים?', sell:'יש לי חומר למכירה', sellS:'פסולת, עודפים, שאריות', buy:'אני רוצה לקנות חומר', buyS:'מה, כמה ובאילו תנאים', both:'גם וגם', bothS:'אנחנו קונים וגם מוכרים',
   contact:'פרטי התקשרות', co:'שם העסק / המפעל', person:'שם איש הקשר', phone:'טלפון', mail:'מייל', contactNote:'חובה: שם (עסק או איש קשר), ועוד טלפון או מייל, כדי שנוכל לחזור אליכם.', contactErr:'צריך שם, וטלפון או מייל',
   sellH:'📦 חומר שאתם מוכרים', buyH:'🛒 חומר שאתם רוצים לקנות', addSell:'+ הוסף חומר למכירה', addBuy:'+ הוסף חומר לקנייה', mat:'חומר', remove:'הסר',
@@ -67,7 +68,8 @@ var T = {
   missing:function(n){return '💡 כדי שנוכל לקדם את זה הכי מהר, כדאי למלא את כל השדות. חסרים '+n+' (מסומנים).';}, sendAny:'שלח בכל זאת', fill:'להשלים',
   doneH:'✓ נשלח בהצלחה', done2:'קיבלנו את הפרטים. אני אישית על זה כדי לקדם את העסקה, ואעדכן ברגע שיהיה חדש. מתן', startOver:'להתחיל מחדש', restored:'שחזרנו את מה שמילאתם קודם. הוא נשמר רק בדפדפן הזה.',
   mats:['ברזל (גרוטאות)','אלומיניום','נחושת','פליז נקי','אבץ / זמק','פלסטיק LDPE','פלסטיק HDPE','PET','צמיגים','עופרת / מצברים','נירוסטה','כבלים']},
- en: {dir:'ltr', title:'Want to buy or sell materials? Tell us', sub:'Fill it in once, about 2 minutes. We will get back to you personally.',
+ en: {dir:'ltr', title:'Want to sell or buy material, equipment or stock? Tell us', titles:{sell:'Have material, equipment or stock to sell?', buy:'What are you looking to buy?', both:'Want to sell or buy material, equipment or stock? Tell us'}, sub:'Scrap for recycling, used equipment, or new goods and surplus stock. We will come back to you with an offer.',
+  itQ:'What is it?', its:['♻ Scrap / waste for recycling','🔁 Used, in working order','✨ New / surplus stock'], nameU:'What is the item?', namePhU:'e.g. packing machine, forklift, pallets, taps', units:'How many units?', bunitsQ:'How many units do you need?', wt:'Approx. weight (optional)', wtPh:'e.g. 2 tonnes', brand:'Make and model', brandPh:'e.g. Toyota 8FG25', bbrand:'Make / model (if it matters)', year:'Year made', cond:'Condition', conds:['Works','Needs repair','For parts'], uprice:'Asking price', upricePh:'a number, e.g. 12000', uunitL:'The price is', uunits:['per unit','for all'], ucurL:'Currency', bmaxU:'The most you would pay', photosReq:'Photos (required)', photoMust:'Used equipment and new goods need at least one photo of the item, so we can offer it. It cannot be sent without a photo:',
   what:'What are you looking for?', sell:'I have material to sell', sellS:'Scrap, surplus, leftovers', buy:'I want to buy material', buyS:'What, how much and on what terms', both:'Both', bothS:'We both buy and sell',
   contact:'Your contact details', co:'Company name', person:'Contact name', phone:'Phone', mail:'Email', contactNote:'Required: a name (company or person), plus a phone or an email, so we can get back to you.', contactErr:'Please give a name, and a phone or an email',
   sellH:'📦 Material you are selling', buyH:'🛒 Material you want to buy', addSell:'+ Add material to sell', addBuy:'+ Add material to buy', mat:'Material', remove:'Remove',
@@ -93,22 +95,43 @@ var CUR_RE = /[₪$€]|ש["'״׳]?ח|שקל|דולר|יורו|אירו|\b(?:nis
 /* Owner 14.12: analysis / XRF only for hazardous material or scrap metal. */
 var METAL_RE = /ברזל|פלדה|נחושת|פליז|אלומיניום|אבץ|זמק|עופרת|מצבר|נירוסטה|סגסוגת|מתכת|כבל|סוללה|iron|steel|copper|brass|alumin|zinc|zamak|lead|batter|stainless|metal|cable|scrap/i;
 var st = {role: null, contact: {biz: '', name: '', phone: '', mail: ''}, sell: [], buy: [], gn: '', known: null, force: 0, busy: 0, wantSend: 0, errs: {}, restored: false};
-function newSell(){ return {id: undefined, v: {name: '', monthlyTons: '', stockTons: '', packing: '', ctr: '', tonsPerContainer: '', pickup: '', direction: '', price: '', priceUnit: '', hazmat: false, needCert: '', analysis: '', notes: ''}, files: {photos: [], analysisFiles: [], msdsFiles: []}, otherPack: false};
+function newSell(){ return {id: undefined, v: {itemType: 'waste', units: '', weightApprox: '', brand: '', year: '', condition: '', ucur: '', name: '', monthlyTons: '', stockTons: '', packing: '', ctr: '', tonsPerContainer: '', pickup: '', direction: '', price: '', priceUnit: '', hazmat: false, needCert: '', analysis: '', notes: ''}, files: {photos: [], analysisFiles: [], msdsFiles: []}, otherPack: false};
 }
-function newBuy(){ return {v: {name: '', qty: '', price: '', maxPrice: '', unit: '', cur: '', delivery: '', pay: '', spec: '', needPhotos: '', notes: ''}, otherDel: false, files: {photos: []}}; }
+function newBuy(){ return {v: {itemType: 'waste', units: '', brand: '', condition: '', name: '', qty: '', price: '', maxPrice: '', unit: '', cur: '', delivery: '', pay: '', spec: '', needPhotos: '', notes: ''}, otherDel: false, files: {photos: []}}; }
 function bigStock(m){ var n = String(m.v.stockTons || '').match(/\d+(?:[.,]\d+)?/g); return !!n && Math.max.apply(null, n.map(function(x){ return +x.replace(',', '.'); })) > 14; }
 function needCur(m){ var x = String(m.v.price || ''); return /\d/.test(x) && !CUR_RE.test(x); }
 function isMetal(m){ return METAL_RE.test(m.v.name || ''); }
 function showAnalysis(m){ return !!m.v.hazmat || isMetal(m); }
+/* Owner 14.12: every item is ♻ waste (default), 🔁 used or ✨ new; used/new get units, make and model, (used) year and condition, price per unit or for all, photos required. */
+var ITS = ['waste', 'used', 'new'], CONDS = ['works', 'fix', 'parts'];
+function isGoods(m){ return (m.v.itemType || 'waste') !== 'waste'; }
+function itChips(m){ return '<div class="lab" data-f="itemType"><b style="color:var(--fg)">' + esc(t.itQ) + '</b>' + chips(t.its, ITS.indexOf(m.v.itemType || 'waste'), 'data-it') + '</div>'; }
 function sellOn(){ return st.role === 'sell' || st.role === 'both'; }
 function buyOn(){ return st.role === 'buy' || st.role === 'both'; }
 
 function chips(arr, cur, attr, extra){ return '<div class="chips">' + arr.map(function(o, i){ return '<button type="button" class="chip" ' + attr + '="' + i + '" aria-pressed="' + (cur === i) + '">' + esc(o) + '</button>'; }).join('') + (extra || '') + '</div>'; }
 function upl(i, k, label){ var m = st.sell[i], n = m.files[k].length;
   return '<label class="photo">' + esc(label) + '<input type="file" data-up="' + i + '" data-uk="' + k + '" accept="' + (k === 'photos' ? 'image/*' : 'image/*,application/pdf') + '" multiple hidden></label><div class="up" data-upst="' + i + ':' + k + '">' + (n ? esc(t.uploaded(n)) : '') + '</div>'; }
+function goodsSell(m, i, n){
+  var v = m.v;
+  return '<div class="mat" data-s="' + i + '"><div class="top"><b>' + esc(t.mat) + ' ' + n + '</b>' + (st.sell.length > 1 ? '<button type="button" class="rm" data-rms="' + i + '">' + esc(t.remove) + '</button>' : '') + '</div>' + itChips(m) +
+   '<label data-f="name">' + esc(t.nameU) + '<input type="text" data-k="name" value="' + esc(v.name) + '" placeholder="' + esc(t.namePhU) + '"><span class="err">' + esc(t.noMat) + '</span></label>' +
+   '<div class="g"><label data-f="units">' + esc(t.units) + '<input type="text" inputmode="decimal" data-k="units" value="' + esc(v.units) + '" placeholder="' + esc(t.numPh) + '"></label>' +
+   '<label>' + esc(t.wt) + '<input type="text" data-k="weightApprox" value="' + esc(v.weightApprox) + '" placeholder="' + esc(t.wtPh) + '"></label></div>' +
+   '<div class="g"><label data-f="brand">' + esc(t.brand) + '<input type="text" data-k="brand" value="' + esc(v.brand) + '" placeholder="' + esc(t.brandPh) + '"></label>' +
+   (v.itemType === 'used' ? '<label>' + esc(t.year) + '<input type="text" inputmode="numeric" data-k="year" value="' + esc(v.year) + '"></label>' : '<span></span>') + '</div>' +
+   (v.itemType === 'used' ? '<div class="lab" data-f="condition">' + esc(t.cond) + chips(t.conds, CONDS.indexOf(v.condition), 'data-cd') + '</div>' : '') +
+   '<label data-f="pickup">' + esc(t.pickup) + '<input type="text" data-k="pickup" value="' + esc(v.pickup) + '"></label>' +
+   '<div class="lab" data-f="price">' + esc(t.uprice) + '<input type="text" data-k="price" value="' + esc(v.price) + '" placeholder="' + esc(t.upricePh) + '">' +
+     '<span>' + esc(t.uunitL) + '</span>' + chips(t.uunits, t.uunits.indexOf(v.priceUnit), 'data-uu') +
+     '<div class="lab" data-curq="' + i + '"' + (needCur(m) ? '' : ' hidden') + '><b style="color:var(--fg)">' + esc(t.curQ) + '</b>' + '<div class="chips">' + ['₪', '$', '€'].map(function(c, j){ return '<button type="button" class="chip" data-cv="' + c + '">' + esc(t.curs[j]) + '</button>'; }).join('') + '</div></div></div>' +
+   '<div class="lab" data-f="photos">' + esc(t.photosReq) + upl(i, 'photos', t.photo) + '</div>' +
+   '<label>' + esc(t.notes) + '<textarea rows="2" data-k="notes" placeholder="' + esc(t.notesPh) + '">' + esc(v.notes) + '</textarea></label></div>';
+}
 function sellBlock(m, i, n){
+  if (isGoods(m)) return goodsSell(m, i, n);
   var v = m.v, pi = t.packs.indexOf(v.packing), dd = v.direction === 'disposal';
-  return '<div class="mat" data-s="' + i + '"><div class="top"><b>' + esc(t.mat) + ' ' + n + '</b>' + (st.sell.length > 1 ? '<button type="button" class="rm" data-rms="' + i + '">' + esc(t.remove) + '</button>' : '') + '</div>' +
+  return '<div class="mat" data-s="' + i + '"><div class="top"><b>' + esc(t.mat) + ' ' + n + '</b>' + (st.sell.length > 1 ? '<button type="button" class="rm" data-rms="' + i + '">' + esc(t.remove) + '</button>' : '') + '</div>' + itChips(m) +
    '<label data-f="name">' + esc(t.name) + '<input type="text" list="mats" data-k="name" value="' + esc(v.name) + '" placeholder="' + esc(t.namePh) + '"><span class="err">' + esc(t.noMat) + '</span></label>' +
    '<div class="g"><label data-f="monthlyTons">' + esc(t.monthly) + '<input type="text" data-k="monthlyTons" value="' + esc(v.monthlyTons) + '" placeholder="' + esc(t.numPh) + '"></label>' +
    '<label data-f="stockTons">' + esc(t.stock) + '<input type="text" data-k="stockTons" value="' + esc(v.stockTons) + '" placeholder="' + esc(t.numPh) + '"></label></div>' +
@@ -128,9 +151,23 @@ function sellBlock(m, i, n){
    '<div class="lab" data-f="needCert">' + esc(t.needCert) + chips([t.yes, t.no], v.needCert === 'yes' ? 0 : v.needCert === 'no' ? 1 : -1, 'data-nc') + '<span class="err">' + esc(t.certReq) + '</span></div>' +
    '<label>' + esc(t.notes) + '<textarea rows="2" data-k="notes" placeholder="' + esc(t.notesPh) + '">' + esc(v.notes) + '</textarea></label></div>';
 }
+function goodsBuy(m, i, n){
+  var v = m.v;
+  return '<div class="mat" data-b="' + i + '"><div class="top"><b>' + esc(t.mat) + ' ' + n + '</b>' + (st.buy.length > 1 ? '<button type="button" class="rm" data-rmb="' + i + '">' + esc(t.remove) + '</button>' : '') + '</div>' + itChips(m) +
+   '<label data-f="name">' + esc(t.nameU) + '<input type="text" data-bk="name" value="' + esc(v.name) + '" placeholder="' + esc(t.namePhU) + '"><span class="err">' + esc(t.noMat) + '</span></label>' +
+   '<div class="g"><label data-f="units">' + esc(t.bunitsQ) + '<input type="text" inputmode="decimal" data-bk="units" value="' + esc(v.units) + '" placeholder="' + esc(t.numPh) + '"></label>' +
+   '<label>' + esc(t.bbrand) + '<input type="text" data-bk="brand" value="' + esc(v.brand) + '" placeholder="' + esc(t.brandPh) + '"></label></div>' +
+   (v.itemType === 'used' ? '<div class="lab">' + esc(t.cond) + chips(t.conds, CONDS.indexOf(v.condition), 'data-cd') + '</div>' : '') +
+   '<label data-f="price">' + esc(t.bmaxU) + '<input type="text" data-bk="price" value="' + esc(v.price) + '" placeholder="' + esc(t.upricePh) + '"></label>' +
+   '<div class="lab" data-f="unit">' + esc(t.uunitL) + chips(t.uunits, t.uunits.indexOf(v.unit), 'data-bu2') + '</div>' +
+   '<div class="lab" data-f="cur">' + esc(t.bcurL) + chips(t.bcurs, t.bcurs.indexOf(v.cur), 'data-bc') + '</div>' +
+   '<div class="lab">' + esc(t.bphotoL) + '<label class="photo">' + esc(t.bphoto) + '<input type="file" data-bup="' + i + '" accept="image/*" multiple hidden></label><div class="up" data-upst="b' + i + ':photos">' + ((m.files && m.files.photos.length) ? esc(t.uploaded(m.files.photos.length)) : '') + '</div></div>' +
+   '<label>' + esc(t.notes) + '<textarea rows="2" data-bk="notes" placeholder="' + esc(t.notesPh) + '">' + esc(v.notes) + '</textarea></label></div>';
+}
 function buyBlock(m, i, n){
+  if (isGoods(m)) return goodsBuy(m, i, n);
   var v = m.v, di = t.dels.indexOf(v.delivery), other = m.otherDel || (v.delivery && di < 0);
-  return '<div class="mat" data-b="' + i + '"><div class="top"><b>' + esc(t.mat) + ' ' + n + '</b>' + (st.buy.length > 1 ? '<button type="button" class="rm" data-rmb="' + i + '">' + esc(t.remove) + '</button>' : '') + '</div>' +
+  return '<div class="mat" data-b="' + i + '"><div class="top"><b>' + esc(t.mat) + ' ' + n + '</b>' + (st.buy.length > 1 ? '<button type="button" class="rm" data-rmb="' + i + '">' + esc(t.remove) + '</button>' : '') + '</div>' + itChips(m) +
    '<label data-f="name">' + esc(t.name) + '<input type="text" list="mats" data-bk="name" value="' + esc(v.name) + '" placeholder="' + esc(t.namePh) + '"><span class="err">' + esc(t.noMat) + '</span></label>' +
    '<div class="g"><label data-f="qty">' + esc(t.bqty) + '<input type="text" data-bk="qty" value="' + esc(v.qty) + '" placeholder="' + esc(t.numPh) + '"></label>' +
    '<label data-f="price">' + esc(t.bprice) + '<input type="text" data-bk="price" value="' + esc(v.price) + '" placeholder="' + esc(t.bpricePh) + '"></label></div>' +
@@ -148,7 +185,7 @@ function buyBlock(m, i, n){
 function render(){
   document.documentElement.lang = L; document.documentElement.dir = t.dir; document.title = 'GREEN SYSTEM';
   var c = st.contact, h = '<div class="lang"><span>🌐</span><button data-l="he" aria-pressed="' + (L === 'he') + '">עברית</button><button data-l="en" aria-pressed="' + (L === 'en') + '">English</button></div>' +
-   '<h1>' + esc(t.title) + '</h1><p class="mu">' + esc(t.sub) + '</p>' +
+   '<h1>' + esc((st.role && t.titles[st.role]) || t.title) + '</h1><p class="mu">' + esc(t.sub) + '</p>' +
    (st.restored ? '<div class="tip">' + esc(t.restored) + ' <button type="button" class="link" data-reset>' + esc(t.startOver) + '</button></div>' : '') +
    '<div class="panel"><h2>' + esc(t.what) + '</h2><div class="choices">' + [['sell', t.sell, t.sellS], ['buy', t.buy, t.buyS], ['both', t.both, t.bothS]].map(function(x){ return '<button type="button" class="ch" data-r="' + x[0] + '" aria-pressed="' + (st.role === x[0]) + '">' + esc(x[1]) + '<small>' + esc(x[2]) + '</small></button>'; }).join('') + '</div></div>';
   if (st.role) {
@@ -202,6 +239,10 @@ document.addEventListener('click', function(e){
   if ((b = e.target.closest('[data-cv]'))) { m = mOf(b); m.v.price = String(m.v.price || '').trim() + ' ' + b.dataset.cv; b.closest('[data-s]').querySelector('input[data-k="price"]').value = m.v.price; b.closest('[data-curq]').hidden = true; saveSoon(); return; }
   if ((b = e.target.closest('[data-nc]'))) { m = mOf(b); m.v.needCert = b.dataset.nc === '0' ? 'yes' : 'no'; render(); return; }
   if ((b = e.target.closest('[data-bd]'))) { m = mOf(b); if (b.dataset.bd === 'o') { m.otherDel = true; m.v.delivery = ''; } else { m.otherDel = false; m.v.delivery = t.dels[+b.dataset.bd]; } render(); return; }
+  if ((b = e.target.closest('[data-it]'))) { m = mOf(b); m.v.itemType = ITS[+b.dataset.it]; m.v.priceUnit = ''; if (m.v.unit !== undefined && m.v.itemType !== 'waste') m.v.unit = ''; render(); return; }
+  if ((b = e.target.closest('[data-cd]'))) { m = mOf(b); m.v.condition = CONDS[+b.dataset.cd]; render(); return; }
+  if ((b = e.target.closest('[data-uu]'))) { m = mOf(b); m.v.priceUnit = t.uunits[+b.dataset.uu]; render(); return; }
+  if ((b = e.target.closest('[data-bu2]'))) { m = mOf(b); m.v.unit = t.uunits[+b.dataset.bu2]; render(); return; }
   if ((b = e.target.closest('[data-su]'))) { m = mOf(b); m.v.priceUnit = t.sunits[+b.dataset.su]; render(); return; }
   if ((b = e.target.closest('[data-bu]'))) { m = mOf(b); m.v.unit = t.bunits[+b.dataset.bu]; if (m.v.unit === t.bunits[2]) m.v.cur = ''; render(); return; }
   if ((b = e.target.closest('[data-bc]'))) { m = mOf(b); m.v.cur = t.bcurs[+b.dataset.bc]; render(); return; }
@@ -232,7 +273,7 @@ function prep(file, ok, bad){
 function setProg(h){ var p = document.getElementById('prog'); if (p) p.innerHTML = h; }
 function contactOk(){ var c = st.contact; return !!((c.biz || c.name).trim() && (c.phone.trim() || /@/.test(c.mail))); }
 function missingCount(){
-  var n = 0; st.sell.forEach(function(m){ ['monthlyTons', 'stockTons', 'packing', 'pickup', 'direction'].concat(m.v.direction === 'unknown' ? [] : ['price']).forEach(function(k){ if (!String(m.v[k] || '').trim()) n++; }); if (!m.files.photos.length) n++; });
+  var n = 0; st.sell.forEach(function(m){ if (isGoods(m)) { ['units', 'brand', 'pickup', 'price'].concat(m.v.itemType === 'used' ? ['condition'] : []).forEach(function(k){ if (!String(m.v[k] || '').trim()) n++; }); if (!m.files.photos.length) n++; return; } ['monthlyTons', 'stockTons', 'packing', 'pickup', 'direction'].concat(m.v.direction === 'unknown' ? [] : ['price']).forEach(function(k){ if (!String(m.v[k] || '').trim()) n++; }); if (!m.files.photos.length) n++; });
   st.buy.forEach(function(m){ ['qty', 'price'].forEach(function(k){ if (!String(m.v[k] || '').trim()) n++; }); }); return n;
 }
 function mark(){
@@ -254,21 +295,32 @@ function submit(){
   if ((sellOn() && !sells.length) || (buyOn() && !buys.length)) { var fb = document.querySelector('.bad'); if (fb) fb.scrollIntoView({behavior: 'smooth', block: 'center'}); fail.textContent = t.noMat; fail.hidden = false; return; }
   /* required: needCert yes/no and a currency on a numeric price (owner 10.12) */
   var blk = [];
-  sells.forEach(function(m){ var i = st.sell.indexOf(m); if (!m.v.needCert) blk.push({i: i, k: 'cert'}); if (needCur(m)) blk.push({i: i, k: 'cur'}); });
+  sells.forEach(function(m){ var i = st.sell.indexOf(m); if (!isGoods(m) && !m.v.needCert) blk.push({i: i, k: 'cert'}); if (needCur(m)) blk.push({i: i, k: 'cur'}); });
   if (blk.length) {
     var h = '<div class="tip"><b>' + esc(t.blkH) + '</b>';
     blk.forEach(function(b){ var m = st.sell[b.i]; h += '<div style="margin-top:8px"><div>' + esc(m.v.name) + ': ' + esc(b.k === 'cert' ? t.needCert : t.curQ + ' (' + m.v.price + ')') + '</div><div class="chips">' +
       (b.k === 'cert' ? ['yes', 'no'].map(function(o){ return '<button type="button" class="chip" data-bkq="cert" data-bi="' + b.i + '" data-bv="' + o + '">' + esc(t[o]) + '</button>'; }).join('') : ['₪', '$', '€'].map(function(c, j){ return '<button type="button" class="chip" data-bkq="cur" data-bi="' + b.i + '" data-bv="' + c + '">' + esc(t.curs[j]) + '</button>'; }).join('')) + '</div></div>'; });
     setProg(h + '</div>'); document.getElementById('prog').scrollIntoView({behavior: 'smooth', block: 'center'}); return; }
+  /* Owner 14.12: used equipment and new goods cannot be sent without a photo (no "send anyway"). */
+  var gnop = sells.filter(function(m){ return isGoods(m) && !m.files.photos.length; });
+  if (gnop.length) { setProg('<div class="tip" data-photomust><b>' + esc(t.photoMust) + '</b> ' + gnop.map(function(m){ return esc(m.v.name); }).join(', ') + '</div><div class="twobtn"><button type="button" class="send" data-act="addphoto">' + esc(t.addPhoto) + '</button></div>'); document.getElementById('prog').scrollIntoView({behavior: 'smooth', block: 'center'}); return; }
   var mk = mark();
-  var nop = sells.some(function(m){ return !m.files.photos.length; });
+  var nop = sells.some(function(m){ return !isGoods(m) && !m.files.photos.length; });
   if (nop && !st.force) { setProg('<div class="tip">' + esc(t.photoSoft) + '</div><div class="twobtn"><button type="button" class="send" data-act="addphoto">' + esc(t.addPhoto) + '</button><button type="button" class="ghost" data-act="force">' + esc(t.sendNoPhoto) + '</button></div>'); return; }
   if (mk.bad && !st.force) { setProg('<div class="tip">' + esc(t.missing(mk.bad)) + '</div><div class="twobtn"><button type="button" class="send" data-act="fill">' + esc(t.fill) + '</button><button type="button" class="ghost" data-act="force">' + esc(t.sendAny) + '</button></div>'); return; }
   var miss = missingCount(); st.force = 0;
   var c = st.contact, cj = JSON.stringify({biz: c.biz.trim(), name: c.name.trim(), phone: c.phone.trim(), email: c.mail.trim()});
   /* Role and the buyer fields travel inside the general notes (no change to the Apps Script payload needed). */
-  var notes = '[contact] ' + cj + '\n[role] ' + st.role + (buyOn() ? '\n[buyer] ' + buyerJson() : '') + (st.gn.trim() ? '\n' + st.gn.trim() : '');
+  var notes = '[contact] ' + cj + '\n[role] ' + st.role + (buyOn() ? '\n[buyer] ' + buyerJson() : '');
+  /* The item type and the goods fields travel in fields (for the newer backend) and in an "[items]" line of the general notes
+     (the backend in use keeps only its known keys; scripts/intake-import.ts reads either). */
+  var itemsLine = sellOn() ? sells.map(function(m, i){ var v = m.v, o = {i: i, itemType: v.itemType || 'waste'}; if (isGoods(m)) ['units', 'weightApprox', 'brand', 'year', 'condition'].forEach(function(k){ if (String(v[k] || '').trim() && (k !== 'year' && k !== 'condition' || v.itemType === 'used')) o[k] = String(v[k]).trim().slice(0, 200); }); return o; }).filter(function(o){ return o.itemType !== 'waste'; }) : [];
+  notes += (itemsLine.length ? '\n[items] ' + JSON.stringify(itemsLine) : '') + (st.gn.trim() ? '\n' + st.gn.trim() : '');
   var payload = {token: tok(), lang: L, materials: sellOn() ? sells.map(function(m){ var v = m.v, f = {};
+      if (isGoods(m)) { f.itemType = v.itemType; ['units', 'weightApprox', 'brand', 'pickup', 'price'].concat(v.itemType === 'used' ? ['year', 'condition'] : []).forEach(function(k){ if (String(v[k] || '').trim()) f[k] = String(v[k]).trim(); });
+        if (f.units) f.stockTons = f.units + (L === 'en' ? ' units' : ' יח\''); f.direction = 'sell'; if (f.price && v.priceUnit) f.price += ' ' + v.priceUnit;
+        if (String(v.notes).trim()) f.notes = String(v.notes).trim(); f.photos = m.files.photos;
+        return {id: m.id, name: v.name.trim(), removed: false, fields: f}; }
       ['monthlyTons', 'stockTons', 'packing', 'pickup', 'direction', 'price'].forEach(function(k){ if (String(v[k] || '').trim()) f[k] = String(v[k]).trim(); });
       if (!bigStock(m)) { m.v.ctr = ''; } else if (v.ctr || String(v.tonsPerContainer).trim()) { var sz = v.ctr ? t.ctrSizes[v.ctr === '40' ? 1 : 0] : '', tn = String(v.tonsPerContainer).trim(); f.tonsPerContainer = sz && tn ? sz + ': ' + tn : sz || tn; }
       if (f.price && v.priceUnit) f.price += ' ' + v.priceUnit;
@@ -301,7 +353,7 @@ function boot(){
   fetch(EXEC + '?format=json&t=' + encodeURIComponent(TOKEN) + '&lang=' + L, {credentials: 'omit', redirect: 'follow'}).then(function(r){ return r.json(); }).then(function(r){
     if (r && r.ok) { if (!Q.get('lang') && !/^new-seller-(he|en)$/.test(TOKEN) && r.data.lang) { L = r.data.lang === 'en' ? 'en' : 'he'; t = T[L]; }
       if (!st.role && r.data.materials && r.data.materials.length) { st.role = 'sell'; st.contact.name = r.data.contact || ''; st.contact.biz = (r.data.seller && r.data.seller !== 'GREEN SYSTEM') ? r.data.seller : '';
-        st.sell = r.data.materials.map(function(x){ var m = newSell(), p = x.prefill || {}; m.id = x.id; m.v.name = x.name || ''; ['monthlyTons', 'stockTons', 'pickup', 'price', 'analysis'].forEach(function(k){ if (p[k] != null) m.v[k] = String(p[k]); }); if (['sell', 'disposal', 'unknown'].indexOf(p.direction) >= 0) m.v.direction = p.direction; m.known = true; return m; }); } }
+        st.sell = r.data.materials.map(function(x){ var m = newSell(), p = x.prefill || {}; m.id = x.id; m.v.name = x.name || ''; if (ITS.indexOf(p.itemType) >= 0) m.v.itemType = p.itemType; ['monthlyTons', 'stockTons', 'pickup', 'price', 'analysis'].forEach(function(k){ if (p[k] != null) m.v[k] = String(p[k]); }); if (['sell', 'disposal', 'unknown'].indexOf(p.direction) >= 0) m.v.direction = p.direction; m.known = true; return m; }); } }
     /* Owner 14.12: a link with a token (old or personal) pre-selects 'sell' but the three options stay visible and changeable. */
     if (!st.role) { st.role = 'sell'; if (!st.sell.length) st.sell.push(newSell()); }
     render(); }).catch(function(){ if (!st.role) { st.role = 'sell'; if (!st.sell.length) st.sell.push(newSell()); } render(); });
