@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="gt-build" content="2026-12-14T10:51:05.269Z">
+<meta name="gt-build" content="2026-12-14T10:53:04.103Z">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>GREEN SYSTEM</title>
 <style>
@@ -44,8 +44,9 @@ input[type=text],input[type=tel],input[type=email],textarea{font:inherit;font-si
 <script>
 var EXEC = 'https://script.google.com/macros/s/AKfycbzNy9Hu-60YRAsCwzbqALQ2-XMyBkdTqPD6dQ4rJl1qx8dUpLXGBoo0mHZJMMdeckTLHA/exec';
 var Q = new URLSearchParams(location.search);
-var L = Q.get('lang') === 'en' ? 'en' : Q.get('lang') === 'he' ? 'he' : (/^he/i.test(navigator.language || '') ? 'he' : 'en');
+var L = Q.get('lang') === 'en' ? 'en' : 'he';   // Hebrew unless the link says English (lang=en or t=new-seller-en); the toggle switches
 var TOKEN = Q.get('t') || '';
+if (!Q.get('lang') && /^new-seller-(he|en)$/.test(TOKEN)) L = TOKEN.slice(-2);   // old links (?t=new-seller-he / -en) keep their language
 var T = {
  he: {dir:'rtl', title:'רוצים לקנות או למכור חומרים? ספרו לנו', sub:'ממלאים פעם אחת, בערך 2 דקות. נחזור אליכם אישית.',
   what:'מה אתם מחפשים?', sell:'יש לי חומר למכירה', sellS:'פסולת, עודפים, שאריות', buy:'אני רוצה לקנות חומר', buyS:'מה, כמה ובאילו תנאים', both:'גם וגם', bothS:'אנחנו קונים וגם מוכרים',
@@ -298,7 +299,7 @@ function saveSoon(){ clearTimeout(SVT); SVT = setTimeout(function(){ try { if (!
 function boot(){
   if (!TOKEN) { render(); return; }
   fetch(EXEC + '?format=json&t=' + encodeURIComponent(TOKEN) + '&lang=' + L, {credentials: 'omit', redirect: 'follow'}).then(function(r){ return r.json(); }).then(function(r){
-    if (r && r.ok) { if (!Q.get('lang') && r.data.lang) { L = r.data.lang === 'en' ? 'en' : 'he'; t = T[L]; }
+    if (r && r.ok) { if (!Q.get('lang') && !/^new-seller-(he|en)$/.test(TOKEN) && r.data.lang) { L = r.data.lang === 'en' ? 'en' : 'he'; t = T[L]; }
       if (!st.role && r.data.materials && r.data.materials.length) { st.role = 'sell'; st.contact.name = r.data.contact || ''; st.contact.biz = (r.data.seller && r.data.seller !== 'GREEN SYSTEM') ? r.data.seller : '';
         st.sell = r.data.materials.map(function(x){ var m = newSell(), p = x.prefill || {}; m.id = x.id; m.v.name = x.name || ''; ['monthlyTons', 'stockTons', 'pickup', 'price', 'analysis'].forEach(function(k){ if (p[k] != null) m.v[k] = String(p[k]); }); if (['sell', 'disposal', 'unknown'].indexOf(p.direction) >= 0) m.v.direction = p.direction; m.known = true; return m; }); } }
     /* Owner 14.12: a link with a token (old or personal) pre-selects 'sell' but the three options stay visible and changeable. */
