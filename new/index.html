@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="gt-build" content="2026-12-15T12:17:35.949Z">
+<meta name="gt-build" content="2026-12-15T14:21:13.330Z">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>GREEN SYSTEM</title>
 <style>
@@ -56,6 +56,9 @@ details.more{margin-top:12px}details.more>summary{cursor:pointer;color:var(--g);
 .tip{background:var(--gs);border:1px solid var(--g);border-radius:10px;padding:12px;font-size:15px;margin-top:10px}
 .bad input{border-color:var(--bad)}.bad .chips,.chips.bad{outline:1.5px solid var(--bad);outline-offset:3px;border-radius:12px}
 .hint{font-size:13px;color:var(--mu);margin-top:4px}
+/* owner 15.12: a calm note above "send" (as many details as possible, ideally all); amber, never red, when the soft check finds empty fields */
+.allnote{margin-top:14px;padding:10px 12px;border:1px solid var(--line);border-inline-start:4px solid var(--g);border-radius:10px;background:var(--card);color:var(--fg);font-size:14px;line-height:1.55}
+.allnote.hi{background:var(--ns);border-color:var(--n)}
 .done{background:var(--gs);border:1px solid var(--g);border-radius:12px;padding:18px;line-height:1.8;margin:16px}
 /* "your items" panel */
 .side{align-self:start}
@@ -162,6 +165,7 @@ he:{dir:'rtl',lang:'🌐 השפה שלי',otherOpt:'שפה אחרת…',other:'�
  whereS:'איפה זה נמצא?',whereB:'לאן צריך את זה?',dir2:'זה:',dirs:{sell:'למכירה: מקבלים כסף',disposal:'צריך פינוי: מוכנים לשלם',unknown:'לא בטוח'},
  priceS:'כמה רוצים?',priceD:'כמה משלמים היום על הפינוי?',priceB:'המחיר המקסימלי',unsure:'לא בטוח',per:{t:'לטון',kg:'לק"ג',lme:'% מ-LME',unit:'ליחידה',all:'לכל הכמות'},
  softMiss:'💡 השלמת השדות תעזור לנו מאוד למכור או לקנות בשבילכם. חסרים {n} שדות (מסומנים באדום).',fill:'להשלים',sendAny:'שלח בכל זאת',
+ allNote:{sell:'כדי לקדם את הפנייה ולמצוא לכם קונה מתאים, אנחנו צריכים כמה שיותר פרטים, ועדיף את כולם. כל פרט חסר מקשה על התהליך ומקטין משמעותית את הסיכוי לעסקה.',buy:'כדי לקדם את הפנייה ולמצוא לכם מוכר מתאים, אנחנו צריכים כמה שיותר פרטים, ועדיף את כולם. כל פרט חסר מקשה על התהליך ומקטין משמעותית את הסיכוי לעסקה.',both:'כדי לקדם את הפנייה ולמצוא לכם קונה או מוכר מתאים, אנחנו צריכים כמה שיותר פרטים, ועדיף את כולם. כל פרט חסר מקשה על התהליך ומקטין משמעותית את הסיכוי לעסקה.'},
  photo:'📷 תמונות',photoAdd:'＋ לחצו להוספה או צילום',rec:'מומלץ',must:'חובה',more:'עוד פרטים (לא חובה)',pack:'איך ארוז?',haz:'חומר מסוכן (חומ"ס)?',yes:'כן',no:'לא',cert:'צריכים מאיתנו אישור מחזור?',
  analysis:'אנליזה / XRF (אם יש)',msds:'גיליון בטיחות (MSDS)',upload:'📎 העלאת קובץ',ctr:'גודל מכולה (רק לכמות גדולה)',ctrT:'כמה טון נכנס במכולה',notes:'הערה',
  add:'＋ פריט נוסף',gen:'משהו נוסף שחשוב שנדע?',send:'שליחה',sending:'שולח…',errC:'נא למלא טלפון או מייל',errN:'נא להוסיף לפחות פריט אחד (מה הוא)',errP:'בפריט יד שנייה / חדש צריך לפחות תמונה אחת:',
@@ -177,6 +181,7 @@ en:{dir:'ltr',lang:'🌐 My language',otherOpt:'Other language…',other:'Type y
  whereS:'Where is it?',whereB:'Where do you need it?',dir2:'This is:',dirs:{sell:'For sale: we get paid',disposal:'Needs disposal: we pay',unknown:'Not sure'},
  priceS:'Asking price',priceD:'What do you pay today for disposal?',priceB:'Maximum price',unsure:'Not sure',per:{t:'per tonne',kg:'per kg',lme:'% of LME',unit:'per unit',all:'for all'},
  softMiss:'💡 Completing these fields will help us a lot to sell or buy for you. {n} fields are missing (marked in red).',fill:'Complete them',sendAny:'Send anyway',
+ allNote:{sell:'To move your request forward and find you the right buyer, we need as many details as possible, ideally all of them. Every missing detail makes the process harder and significantly lowers the chances of a deal.',buy:'To move your request forward and find you the right seller, we need as many details as possible, ideally all of them. Every missing detail makes the process harder and significantly lowers the chances of a deal.',both:'To move your request forward and find you the right buyer or seller, we need as many details as possible, ideally all of them. Every missing detail makes the process harder and significantly lowers the chances of a deal.'},
  photo:'📷 Photos',photoAdd:'＋ Tap to add or take one',rec:'recommended',must:'required',more:'More details (optional)',pack:'How is it packed?',haz:'Hazardous material?',yes:'Yes',no:'No',cert:'Do you need a recycling certificate from us?',
  analysis:'Analysis / XRF (if you have one)',msds:'Safety data sheet (MSDS)',upload:'📎 Upload a file',ctr:'Container size (large quantities only)',ctrT:'Tonnes per container',notes:'Note',
  add:'＋ Add another item',gen:'Anything else we should know?',send:'Send',sending:'Sending…',errC:'Please add a phone or an email',errN:'Please add at least one item (what it is)',errP:'A used / new item needs at least one photo:',
@@ -192,6 +197,7 @@ ar:{dir:'rtl',lang:'🌐 لغتي',otherOpt:'لغة أخرى…',other:'اكتب
  whereS:'أين توجد؟',whereB:'إلى أين تحتاجونها؟',dir2:'هذا:',dirs:{sell:'للبيع: نتقاضى مالاً',disposal:'يحتاج تخلّصاً: ندفع',unknown:'غير متأكد'},
  priceS:'السعر المطلوب',priceD:'كم تدفعون اليوم للتخلص منه؟',priceB:'أقصى سعر',unsure:'غير متأكد',per:{t:'للطن',kg:'للكيلو',lme:'% من LME',unit:'للوحدة',all:'للكمية كلها'},
  softMiss:'💡 إكمال هذه الحقول يساعدنا كثيرًا في البيع أو الشراء لكم. ينقص {n} حقول (مُعلَّمة بالأحمر).',fill:'إكمالها',sendAny:'إرسال على أي حال',
+ allNote:{sell:'لكي نمضي قدمًا في طلبكم ونجد لكم مشتريًا مناسبًا، نحتاج إلى أكبر قدر ممكن من التفاصيل، ويُفضَّل أن تكون كاملة. كل تفصيل ناقص يُصعّب العملية ويقلّل كثيرًا من فرص إتمام الصفقة.',buy:'لكي نمضي قدمًا في طلبكم ونجد لكم بائعًا مناسبًا، نحتاج إلى أكبر قدر ممكن من التفاصيل، ويُفضَّل أن تكون كاملة. كل تفصيل ناقص يُصعّب العملية ويقلّل كثيرًا من فرص إتمام الصفقة.',both:'لكي نمضي قدمًا في طلبكم ونجد لكم مشتريًا أو بائعًا مناسبًا، نحتاج إلى أكبر قدر ممكن من التفاصيل، ويُفضَّل أن تكون كاملة. كل تفصيل ناقص يُصعّب العملية ويقلّل كثيرًا من فرص إتمام الصفقة.'},
  photo:'📷 صور',photoAdd:'＋ اضغطوا للإضافة أو التصوير',rec:'مُستحسن',must:'إلزامي',more:'تفاصيل إضافية (اختياري)',pack:'كيف هي مغلّفة؟',haz:'مادة خطرة؟',yes:'نعم',no:'لا',cert:'هل تحتاجون منا شهادة إعادة تدوير؟',
  analysis:'تحليل / XRF (إن وُجد)',msds:'صحيفة بيانات السلامة (MSDS)',upload:'📎 رفع ملف',ctr:'حجم الحاوية (للكميات الكبيرة فقط)',ctrT:'كم طناً في الحاوية',notes:'ملاحظة',
  add:'＋ بند آخر',gen:'هل هناك شيء آخر مهم أن نعرفه؟',send:'إرسال',sending:'جارٍ الإرسال…',errC:'يرجى إدخال هاتف أو بريد إلكتروني',errN:'يرجى إضافة بند واحد على الأقل (ما هو)',errP:'البند المستعمل / الجديد يحتاج صورة واحدة على الأقل:',
@@ -207,6 +213,7 @@ es:{dir:'ltr',lang:'🌐 Mi idioma',otherOpt:'Otro idioma…',other:'Escriba su 
  whereS:'¿Dónde está?',whereB:'¿Dónde lo necesita?',dir2:'Esto es:',dirs:{sell:'En venta: cobramos',disposal:'Para retirar: pagamos',unknown:'No estoy seguro'},
  priceS:'Precio pedido',priceD:'¿Cuánto paga hoy por el retiro?',priceB:'Precio máximo',unsure:'No estoy seguro',per:{t:'por tonelada',kg:'por kg',lme:'% del LME',unit:'por unidad',all:'por todo'},
  softMiss:'💡 Completar estos campos nos ayudará mucho a vender o comprar por usted. Faltan {n} campos (marcados en rojo).',fill:'Completarlos',sendAny:'Enviar de todos modos',
+ allNote:{sell:'Para avanzar con su solicitud y encontrarle el comprador adecuado, necesitamos el máximo de datos posible, idealmente todos. Cada dato que falta complica el proceso y reduce considerablemente las posibilidades de cerrar un trato.',buy:'Para avanzar con su solicitud y encontrarle el vendedor adecuado, necesitamos el máximo de datos posible, idealmente todos. Cada dato que falta complica el proceso y reduce considerablemente las posibilidades de cerrar un trato.',both:'Para avanzar con su solicitud y encontrarle el comprador o vendedor adecuado, necesitamos el máximo de datos posible, idealmente todos. Cada dato que falta complica el proceso y reduce considerablemente las posibilidades de cerrar un trato.'},
  photo:'📷 Fotos',photoAdd:'＋ Toque para añadir o sacar una',rec:'recomendado',must:'obligatorio',more:'Más detalles (opcional)',pack:'¿Cómo está embalado?',haz:'¿Material peligroso?',yes:'Sí',no:'No',cert:'¿Necesita de nosotros un certificado de reciclaje?',
  analysis:'Análisis / XRF (si lo tiene)',msds:'Ficha de datos de seguridad (MSDS)',upload:'📎 Subir un archivo',ctr:'Tamaño del contenedor (solo grandes cantidades)',ctrT:'Toneladas por contenedor',notes:'Nota',
  add:'＋ Añadir otro artículo',gen:'¿Algo más que debamos saber?',send:'Enviar',sending:'Enviando…',errC:'Añada un teléfono o un correo',errN:'Añada al menos un artículo (qué es)',errP:'Un artículo usado / nuevo necesita al menos una foto:',
@@ -222,6 +229,7 @@ ru:{dir:'ltr',lang:'🌐 Мой язык',otherOpt:'Другой язык…',ot
  whereS:'Где находится?',whereB:'Куда нужно доставить?',dir2:'Это:',dirs:{sell:'Продажа: нам платят',disposal:'Нужен вывоз: мы платим',unknown:'Не уверен'},
  priceS:'Желаемая цена',priceD:'Сколько вы платите сейчас за вывоз?',priceB:'Максимальная цена',unsure:'Не уверен',per:{t:'за тонну',kg:'за кг',lme:'% от LME',unit:'за единицу',all:'за всё'},
  softMiss:'💡 Заполнение этих полей очень поможет нам продать или купить для вас. Не заполнено полей: {n} (отмечены красным).',fill:'Заполнить',sendAny:'Отправить всё равно',
+ allNote:{sell:'Чтобы продвинуть вашу заявку и найти для вас подходящего покупателя, нам нужно как можно больше сведений, а лучше все. Каждый недостающий пункт усложняет процесс и существенно снижает шансы на сделку.',buy:'Чтобы продвинуть вашу заявку и найти для вас подходящего продавца, нам нужно как можно больше сведений, а лучше все. Каждый недостающий пункт усложняет процесс и существенно снижает шансы на сделку.',both:'Чтобы продвинуть вашу заявку и найти для вас подходящего покупателя или продавца, нам нужно как можно больше сведений, а лучше все. Каждый недостающий пункт усложняет процесс и существенно снижает шансы на сделку.'},
  photo:'📷 Фото',photoAdd:'＋ Нажмите, чтобы добавить или сфотографировать',rec:'желательно',must:'обязательно',more:'Подробнее (необязательно)',pack:'Как упаковано?',haz:'Опасный материал?',yes:'Да',no:'Нет',cert:'Нужен ли от нас сертификат переработки?',
  analysis:'Анализ / XRF (если есть)',msds:'Паспорт безопасности (MSDS)',upload:'📎 Загрузить файл',ctr:'Размер контейнера (только для больших объёмов)',ctrT:'Тонн в контейнере',notes:'Примечание',
  add:'＋ Добавить позицию',gen:'Что-то ещё, что нам важно знать?',send:'Отправить',sending:'Отправка…',errC:'Укажите телефон или почту',errN:'Добавьте хотя бы одну позицию (что это)',errP:'Для б/у или новой позиции нужно хотя бы одно фото:',
@@ -237,6 +245,7 @@ fr:{dir:'ltr',lang:'🌐 Ma langue',otherOpt:'Autre langue…',other:'Écrivez v
  whereS:'Où se trouve-t-il ?',whereB:'Où en avez-vous besoin ?',dir2:'C’est :',dirs:{sell:'À vendre : nous sommes payés',disposal:'À évacuer : nous payons',unknown:'Pas sûr'},
  priceS:'Prix demandé',priceD:'Combien payez-vous aujourd’hui pour l’évacuation ?',priceB:'Prix maximum',unsure:'Pas sûr',per:{t:'la tonne',kg:'le kg',lme:'% du LME',unit:'l’unité',all:'le tout'},
  softMiss:'💡 Compléter ces champs nous aidera beaucoup à vendre ou acheter pour vous. Il manque {n} champs (en rouge).',fill:'Les compléter',sendAny:'Envoyer quand même',
+ allNote:{sell:'Pour faire avancer votre demande et vous trouver le bon acheteur, nous avons besoin d’un maximum d’informations, idéalement toutes. Chaque information manquante complique le processus et réduit nettement les chances de conclure une affaire.',buy:'Pour faire avancer votre demande et vous trouver le bon vendeur, nous avons besoin d’un maximum d’informations, idéalement toutes. Chaque information manquante complique le processus et réduit nettement les chances de conclure une affaire.',both:'Pour faire avancer votre demande et vous trouver le bon acheteur ou vendeur, nous avons besoin d’un maximum d’informations, idéalement toutes. Chaque information manquante complique le processus et réduit nettement les chances de conclure une affaire.'},
  photo:'📷 Photos',photoAdd:'＋ Touchez pour ajouter ou prendre une photo',rec:'recommandé',must:'obligatoire',more:'Plus de détails (facultatif)',pack:'Comment est-ce emballé ?',haz:'Matière dangereuse ?',yes:'Oui',no:'Non',cert:'Avez-vous besoin d’un certificat de recyclage de notre part ?',
  analysis:'Analyse / XRF (si vous en avez une)',msds:'Fiche de données de sécurité (FDS)',upload:'📎 Joindre un fichier',ctr:'Taille du conteneur (grandes quantités uniquement)',ctrT:'Tonnes par conteneur',notes:'Remarque',
  add:'＋ Ajouter un article',gen:'Autre chose que nous devrions savoir ?',send:'Envoyer',sending:'Envoi…',errC:'Ajoutez un téléphone ou un e-mail',errN:'Ajoutez au moins un article (ce que c’est)',errP:'Un article d’occasion / neuf doit avoir au moins une photo :',
@@ -252,6 +261,7 @@ tr:{dir:'ltr',lang:'🌐 Dilim',otherOpt:'Başka bir dil…',other:'Dilinizi yaz
  whereS:'Nerede?',whereB:'Nereye lazım?',dir2:'Bu:',dirs:{sell:'Satılık: para alıyoruz',disposal:'Bertaraf: ödüyoruz',unknown:'Emin değilim'},
  priceS:'İstenen fiyat',priceD:'Bertaraf için bugün ne ödüyorsunuz?',priceB:'En yüksek fiyat',unsure:'Emin değilim',per:{t:'ton başına',kg:'kg başına',lme:'LME’nin %’si',unit:'adet başına',all:'tamamı için'},
  softMiss:'💡 Bu alanları doldurmak sizin için satmamıza veya almamıza çok yardımcı olur. {n} alan eksik (kırmızıyla işaretli).',fill:'Tamamla',sendAny:'Yine de gönder',
+ allNote:{sell:'Talebinizi ilerletmek ve size uygun alıcıyı bulmak için mümkün olduğunca çok bilgiye, tercihen hepsine ihtiyacımız var. Eksik her bilgi süreci zorlaştırır ve anlaşma şansını önemli ölçüde azaltır.',buy:'Talebinizi ilerletmek ve size uygun satıcıyı bulmak için mümkün olduğunca çok bilgiye, tercihen hepsine ihtiyacımız var. Eksik her bilgi süreci zorlaştırır ve anlaşma şansını önemli ölçüde azaltır.',both:'Talebinizi ilerletmek ve size uygun alıcıyı veya satıcıyı bulmak için mümkün olduğunca çok bilgiye, tercihen hepsine ihtiyacımız var. Eksik her bilgi süreci zorlaştırır ve anlaşma şansını önemli ölçüde azaltır.'},
  photo:'📷 Fotoğraflar',photoAdd:'＋ Eklemek veya çekmek için dokunun',rec:'önerilir',must:'zorunlu',more:'Daha fazla ayrıntı (isteğe bağlı)',pack:'Nasıl paketlenmiş?',haz:'Tehlikeli madde mi?',yes:'Evet',no:'Hayır',cert:'Bizden geri dönüşüm belgesi gerekiyor mu?',
  analysis:'Analiz / XRF (varsa)',msds:'Güvenlik bilgi formu (MSDS)',upload:'📎 Dosya yükle',ctr:'Konteyner boyutu (yalnızca büyük miktarlar)',ctrT:'Konteyner başına ton',notes:'Not',
  add:'＋ Başka kalem ekle',gen:'Bilmemiz gereken başka bir şey var mı?',send:'Gönder',sending:'Gönderiliyor…',errC:'Lütfen telefon veya e-posta ekleyin',errN:'Lütfen en az bir kalem ekleyin (ne olduğunu)',errP:'İkinci el / yeni bir kalem için en az bir fotoğraf gerekir:',
@@ -267,6 +277,7 @@ it:{dir:'ltr',lang:'🌐 La mia lingua',otherOpt:'Altra lingua…',other:'Scrive
  whereS:'Dove si trova?',whereB:'Dove vi serve?',dir2:'Questo è:',dirs:{sell:'In vendita: veniamo pagati',disposal:'Da smaltire: paghiamo noi',unknown:'Non so'},
  priceS:'Prezzo richiesto',priceD:'Quanto pagate oggi per lo smaltimento?',priceB:'Prezzo massimo',unsure:'Non so',per:{t:'a tonnellata',kg:'al kg',lme:'% del LME',unit:'a unità',all:'per tutto'},
  softMiss:'💡 Completare questi campi ci aiuterà molto a vendere o comprare per voi. Mancano {n} campi (in rosso).',fill:'Completali',sendAny:'Invia comunque',
+ allNote:{sell:'Per far avanzare la vostra richiesta e trovarvi l’acquirente giusto, ci servono più dettagli possibile, meglio se tutti. Ogni dettaglio mancante complica il processo e riduce sensibilmente le possibilità di concludere un affare.',buy:'Per far avanzare la vostra richiesta e trovarvi il venditore giusto, ci servono più dettagli possibile, meglio se tutti. Ogni dettaglio mancante complica il processo e riduce sensibilmente le possibilità di concludere un affare.',both:'Per far avanzare la vostra richiesta e trovarvi l’acquirente o il venditore giusto, ci servono più dettagli possibile, meglio se tutti. Ogni dettaglio mancante complica il processo e riduce sensibilmente le possibilità di concludere un affare.'},
  photo:'📷 Foto',photoAdd:'＋ Toccate per aggiungere o scattare',rec:'consigliate',must:'obbligatorie',more:'Altri dettagli (facoltativo)',pack:'Com’è imballato?',haz:'Materiale pericoloso?',yes:'Sì',no:'No',cert:'Vi serve da noi un certificato di riciclo?',
  analysis:'Analisi / XRF (se c’è)',msds:'Scheda di sicurezza (SDS)',upload:'📎 Carica un file',ctr:'Dimensione container (solo grandi quantità)',ctrT:'Tonnellate per container',notes:'Nota',
  add:'＋ Aggiungi un articolo',gen:'Altro che dovremmo sapere?',send:'Invia',sending:'Invio…',errC:'Inserite un telefono o un’e-mail',errN:'Aggiungete almeno un articolo (che cos’è)',errP:'Un articolo usato / nuovo richiede almeno una foto:',
@@ -282,6 +293,7 @@ de:{dir:'ltr',lang:'🌐 Meine Sprache',otherOpt:'Andere Sprache…',other:'Ihre
  whereS:'Wo befindet es sich?',whereB:'Wohin brauchen Sie es?',dir2:'Das ist:',dirs:{sell:'Verkauf: wir bekommen Geld',disposal:'Entsorgung: wir zahlen',unknown:'Nicht sicher'},
  priceS:'Preisvorstellung',priceD:'Was zahlen Sie heute für die Entsorgung?',priceB:'Höchstpreis',unsure:'Nicht sicher',per:{t:'pro Tonne',kg:'pro kg',lme:'% vom LME',unit:'pro Stück',all:'für alles'},
  softMiss:'💡 Wenn Sie diese Felder ausfüllen, hilft uns das sehr beim Verkauf oder Einkauf für Sie. Es fehlen {n} Felder (rot markiert).',fill:'Ergänzen',sendAny:'Trotzdem senden',
+ allNote:{sell:'Damit wir Ihre Anfrage voranbringen und den passenden Käufer für Sie finden können, brauchen wir möglichst viele Angaben, am besten alle. Jede fehlende Angabe erschwert den Ablauf und verringert die Chancen auf ein Geschäft deutlich.',buy:'Damit wir Ihre Anfrage voranbringen und den passenden Verkäufer für Sie finden können, brauchen wir möglichst viele Angaben, am besten alle. Jede fehlende Angabe erschwert den Ablauf und verringert die Chancen auf ein Geschäft deutlich.',both:'Damit wir Ihre Anfrage voranbringen und den passenden Käufer oder Verkäufer für Sie finden können, brauchen wir möglichst viele Angaben, am besten alle. Jede fehlende Angabe erschwert den Ablauf und verringert die Chancen auf ein Geschäft deutlich.'},
  photo:'📷 Fotos',photoAdd:'＋ Tippen zum Hinzufügen oder Fotografieren',rec:'empfohlen',must:'Pflicht',more:'Weitere Angaben (optional)',pack:'Wie ist es verpackt?',haz:'Gefahrstoff?',yes:'Ja',no:'Nein',cert:'Brauchen Sie von uns einen Recyclingnachweis?',
  analysis:'Analyse / RFA (falls vorhanden)',msds:'Sicherheitsdatenblatt (SDB)',upload:'📎 Datei hochladen',ctr:'Containergröße (nur bei großen Mengen)',ctrT:'Tonnen pro Container',notes:'Anmerkung',
  add:'＋ Weitere Position',gen:'Gibt es noch etwas, das wir wissen sollten?',send:'Senden',sending:'Wird gesendet…',errC:'Bitte Telefon oder E-Mail angeben',errN:'Bitte mindestens eine Position angeben (was es ist)',errP:'Eine gebrauchte / neue Position braucht mindestens ein Foto:',
@@ -297,6 +309,7 @@ pt:{dir:'ltr',lang:'🌐 Meu idioma',otherOpt:'Outro idioma…',other:'Escreva o
  whereS:'Onde está?',whereB:'Onde precisa?',dir2:'Isto é:',dirs:{sell:'Para venda: recebemos',disposal:'Para descarte: pagamos',unknown:'Não tenho certeza'},
  priceS:'Preço pedido',priceD:'Quanto paga hoje pelo descarte?',priceB:'Preço máximo',unsure:'Não tenho certeza',per:{t:'por tonelada',kg:'por kg',lme:'% da LME',unit:'por unidade',all:'pelo total'},
  softMiss:'💡 Preencher estes campos vai nos ajudar muito a vender ou comprar para você. Faltam {n} campos (marcados em vermelho).',fill:'Preencher',sendAny:'Enviar mesmo assim',
+ allNote:{sell:'Para dar andamento ao seu pedido e encontrar o comprador certo para você, precisamos do máximo de informações possível, de preferência todas. Cada informação que falta dificulta o processo e reduz significativamente as chances de fechar negócio.',buy:'Para dar andamento ao seu pedido e encontrar o vendedor certo para você, precisamos do máximo de informações possível, de preferência todas. Cada informação que falta dificulta o processo e reduz significativamente as chances de fechar negócio.',both:'Para dar andamento ao seu pedido e encontrar o comprador ou vendedor certo para você, precisamos do máximo de informações possível, de preferência todas. Cada informação que falta dificulta o processo e reduz significativamente as chances de fechar negócio.'},
  photo:'📷 Fotos',photoAdd:'＋ Toque para adicionar ou tirar uma',rec:'recomendado',must:'obrigatório',more:'Mais detalhes (opcional)',pack:'Como está embalado?',haz:'Material perigoso?',yes:'Sim',no:'Não',cert:'Precisa de um certificado de reciclagem nosso?',
  analysis:'Análise / XRF (se tiver)',msds:'Ficha de segurança (FDS)',upload:'📎 Enviar arquivo',ctr:'Tamanho do contêiner (só grandes quantidades)',ctrT:'Toneladas por contêiner',notes:'Observação',
  add:'＋ Adicionar outro item',gen:'Mais alguma coisa que devemos saber?',send:'Enviar',sending:'Enviando…',errC:'Informe um telefone ou e-mail',errN:'Adicione pelo menos um item (o que é)',errP:'Um item usado / novo precisa de pelo menos uma foto:',
@@ -312,6 +325,7 @@ zh:{dir:'ltr',lang:'🌐 我的语言',otherOpt:'其他语言…',other:'请输�
  whereS:'在哪里？',whereB:'需要送到哪里？',dir2:'这是：',dirs:{sell:'出售：我们收钱',disposal:'需要处理：我们付钱',unknown:'不确定'},
  priceS:'要价',priceD:'目前处理费每吨付多少？',priceB:'最高价格',unsure:'不确定',per:{t:'每吨',kg:'每公斤',lme:'LME 的 %',unit:'每件',all:'全部'},
  softMiss:'💡 填写这些栏目会大大帮助我们为您出售或采购。还缺 {n} 项（红色标出）。',fill:'去填写',sendAny:'仍然提交',
+ allNote:{sell:'为了推进您的需求并为您找到合适的买家，我们需要尽可能多的信息，最好全部填写。每缺少一项都会增加难度，并大大降低成交的机会。',buy:'为了推进您的需求并为您找到合适的卖家，我们需要尽可能多的信息，最好全部填写。每缺少一项都会增加难度，并大大降低成交的机会。',both:'为了推进您的需求并为您找到合适的买家或卖家，我们需要尽可能多的信息，最好全部填写。每缺少一项都会增加难度，并大大降低成交的机会。'},
  photo:'📷 照片',photoAdd:'＋ 点击添加或拍照',rec:'建议',must:'必填',more:'更多信息（选填）',pack:'如何包装？',haz:'危险品？',yes:'是',no:'否',cert:'需要我们开具回收证明吗？',
  analysis:'化验 / XRF（如有）',msds:'安全数据表（MSDS）',upload:'📎 上传文件',ctr:'集装箱尺寸（仅限大批量）',ctrT:'每个集装箱装多少吨',notes:'备注',
  add:'＋ 再加一项',gen:'还有什么需要我们知道的吗？',send:'提交',sending:'正在提交…',errC:'请填写电话或邮箱',errN:'请至少添加一项（是什么）',errP:'二手 / 全新物品至少需要一张照片：',
@@ -397,6 +411,8 @@ function render(){
     '<div class="hint">' + esc(t.contactHint) + '</div></div>' +
     st.items.map(item).join('') + '<button type="button" class="add" id="add">' + esc(t.add) + '</button>' +
     '<label>' + esc(t.gen) + '<textarea id="gen" rows="2">' + esc(st.gen) + '</textarea></label>' +
+    /* owner 15.12: "חשוב להסביר ... כמה שיותר סעיפים ואף את כולם ... לפני שהם לוחצים לשלוח": seller / buyer / both wording, every language */
+    '<div class="allnote" id="allnote" role="note">' + esc((t.allNote || T.en.allNote)[st.role] || T.en.allNote.sell) + '</div>' +
     '<div id="prog" role="status"></div>' + (st.msg ? '<div class="errbox" id="fail">' + st.msg + '</div>' : '') +
     '<button type="button" class="send" id="send">' + esc(t.send) + '</button></div></div>' +
     '<aside class="side" aria-label="' + esc(t.sum) + '"><details' + (st.sumOpen ? ' open' : '') + ' id="sumdet"><summary><span>📋 ' + esc(t.sum) + ' (<span id="sumn">' + sumCount() + '</span>)</span><span>▴</span></summary>' +
@@ -516,6 +532,7 @@ function submit(){
   if (np.length) { st._np = st.items.indexOf(np[0]); fail(t.errP + ' ' + np.map(function(x){ return x.name; }).join(', ')); return; }
   /* owner 15.12 (the earlier form had it): empty fields that help sell / buy are marked, with "complete" (jumps to the first one) or "send anyway" */
   if (!st.force) { var miss = softMiss(xs); if (miss.length) { document.querySelectorAll('.bad').forEach(function(e){ e.classList.remove('bad'); }); miss.forEach(function(e){ e.classList.add('bad'); });
+    var an = document.getElementById('allnote'); if (an) an.classList.add('hi');
     setProg('<div class="tip">' + esc(t.softMiss.replace('{n}', miss.length)) + '</div><div class="row2"><button type="button" class="send" data-act="fill">' + esc(t.fill) + '</button><button type="button" class="add" data-act="force">' + esc(t.sendAny) + '</button></div>');
     var pg = document.getElementById('prog'); if (pg) pg.scrollIntoView({behavior: 'smooth', block: 'center'}); return; } }
   st.force = 0;
