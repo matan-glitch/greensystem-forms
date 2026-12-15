@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="gt-build" content="2026-12-15T06:41:02.172Z">
+<meta name="gt-build" content="2026-12-15T11:24:23Z">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>GREEN SYSTEM</title>
 <style>
@@ -76,10 +76,33 @@ details.more{margin-top:12px}details.more>summary{cursor:pointer;color:var(--g);
 }
 @media (min-width:900px){.side details>summary{display:none}}
 [hidden]{display:none!important}
+/* Turnstile (owner 15.12): invisible unless Cloudflare needs a click; then it floats above the bottom bar */
+#ts{position:fixed;inset-inline:0;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:60;pointer-events:none}#ts>*{pointer-events:auto}
+@media (min-width:900px){#ts{bottom:24px}}
 </style></head><body>
 <div id="app"><div style="text-align:center;padding:30px;color:#5b6b62">טוען… · Loading…</div></div>
+<div id="ts"></div>
 <script>
 var EXEC = 'https://script.google.com/macros/s/AKfycbzNy9Hu-60YRAsCwzbqALQ2-XMyBkdTqPD6dQ4rJl1qx8dUpLXGBoo0mHZJMMdeckTLHA/exec';
+/* Owner 15.12: the form saves to Cloudflare first (the green-trade Worker: D1 + photos in KV, mirrored to the same sheet row the runs read).
+   Turnstile guards it (token on submit and on the first photo; later photos use the Worker's upload token). If the Worker cannot be
+   reached or refuses (network error, 5xx, Turnstile, anything but a rate limit), the same request goes to the old Apps Script (EXEC), so nothing is lost. */
+var WK = 'https://green-trade.matan-92b.workers.dev', TS_KEY = '0x4AAAAAAGwudihRbMS6Sd7T';
+var TS = {id: null, tok: '', err: 0}, UPTOK = '', UPWAIT = null, THUMBS = {};
+function tsLang(){ return ['he', 'ar', 'es', 'ru', 'fr', 'tr', 'it', 'de', 'pt'].indexOf(L) >= 0 ? L : L === 'zh' ? 'zh-cn' : 'en'; }
+function tsInit(){ if (TS.id !== null || !window.turnstile || !document.getElementById('ts')) return;
+  try { TS.id = window.turnstile.render('#ts', {sitekey: TS_KEY, appearance: 'interaction-only', language: tsLang(),
+    callback: function(v){ TS.tok = v; TS.err = 0; }, 'expired-callback': function(){ TS.tok = ''; try { window.turnstile.reset(TS.id); } catch (e) {} },
+    'error-callback': function(){ TS.tok = ''; TS.err = 1; return true; }}); } catch (e) { TS.id = null; } }
+window.onTsLoad = function(){ tsInit(); };
+/* One fresh (single-use) Turnstile token, or '' after ms (script blocked, challenge failed): the caller then uses the old backend. */
+function tsToken(ms){ return new Promise(function(res){ var t0 = Date.now(), done = 0;
+  (function poll(){ if (done) return; tsInit(); var v = TS.tok;
+    if (v || TS.err || Date.now() - t0 >= ms) { done = 1; TS.tok = ''; if (TS.err && TS.id !== null) { TS.err = 0; try { window.turnstile.reset(TS.id); } catch (e) {} } else if (v) { try { window.turnstile.reset(TS.id); } catch (e) {} } res(v || ''); return; }
+    setTimeout(poll, 200); })(); }); }
+function wkPost(path, body){ var ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(function(){ ac.abort(); }, 60000) : 0;
+  return fetch(WK + path, {method: 'POST', credentials: 'omit', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(body), signal: ac ? ac.signal : undefined})
+    .then(function(r){ clearTimeout(tm); return r.json().catch(function(){ return {}; }).then(function(j){ return {status: r.status, j: j || {}}; }); }, function(e){ clearTimeout(tm); throw e; }); }
 var Q = new URLSearchParams(location.search);
 var TOKEN = Q.get('t') || '';
 /* Languages (owner 14.12: "תיתן ללקוח לרשום את השפה שלו והטופס ישתנה לפי השפה שלו"). he is the default; ?lang=xx and old
@@ -313,7 +336,7 @@ function item(x, i){
   return h;
 }
 /* Drive links from the upload come back as a view URL; the thumbnail endpoint shows the picture. */
-function thumb(u){ var m = String(u).match(/[-\w]{25,}/); return m ? 'https://drive.google.com/thumbnail?id=' + m[0] + '&sz=w200' : u; }
+function thumb(u){ if (/^\/form\/photo\//.test(String(u))) return THUMBS[u] || ''; var m = String(u).match(/[-\w]{25,}/); return m ? 'https://drive.google.com/thumbnail?id=' + m[0] + '&sz=w200' : u; }
 function sumHtml(){
   var xs = st.items.filter(function(x){ return x.name.trim(); });
   var h = xs.length ? xs.map(function(x){
@@ -406,9 +429,28 @@ function bl(){ return L === 'he' ? 'he' : 'en'; }
 function tok(){ return TOKEN || ('new-seller-' + bl()); }
 function upPump(){ while (upRun < 3 && upQ.length) { upRun++; upQ.shift()(); } }
 function upMsg(x, k, s){ var i = st.items.indexOf(x), el = document.querySelector('[data-upst="' + i + ':' + k + '"]'); if (el) el.textContent = s; }
+function upOk(x, k, url){ upRun--; st.busy--; x.files[k].push(url); if (k === 'photos') render(); else upMsg(x, k, '✓ ' + x.files[k].length + ' ' + t.uploaded); drawSum(); saveSoon(); upDone(); upPump(); }
+function upBad(x, k){ upRun--; st.busy--; upMsg(x, k, t.upFail); upDone(); upPump(); }
+/* the old backend (Apps Script -> Drive), as before */
+function gsUp(x, k, name, mime, b64, tries){
+  gsPost({action: 'upload', token: tok(), name: name, mime: mime, b64: b64}).then(function(r){ if (!r || !r.ok) throw 0; upOk(x, k, r.url); })
+    .catch(function(){ if (tries < 1) { gsUp(x, k, name, mime, b64, tries + 1); return; } upBad(x, k); }); }
+/* Cloudflare first: the first photo of the session gets a Turnstile token, the Worker answers with an upload token for the rest */
 function doUp(x, k, name, mime, b64, tries){
-  gsPost({action: 'upload', token: tok(), name: name, mime: mime, b64: b64}).then(function(r){ if (!r || !r.ok) throw 0; upRun--; st.busy--; x.files[k].push(r.url); if (k === 'photos') render(); else upMsg(x, k, '✓ ' + x.files[k].length + ' ' + t.uploaded); drawSum(); saveSoon(); upDone(); upPump(); },
-    function(){ if (tries < 1) { doUp(x, k, name, mime, b64, tries + 1); return; } upRun--; st.busy--; upMsg(x, k, t.upFail); upDone(); upPump(); }).catch(function(){ upRun--; st.busy--; upMsg(x, k, t.upFail); upDone(); upPump(); });
+  if (!/^image\//.test(mime)) { gsUp(x, k, name, mime, b64, 0); return; }
+  if (!UPTOK && UPWAIT) { UPWAIT.then(function(){ doUp(x, k, name, mime, b64, tries); }); return; }
+  var rel = null; if (!UPTOK) UPWAIT = new Promise(function(r){ rel = r; });
+  var free = function(){ if (rel) { UPWAIT = null; rel(); rel = null; } };
+  (UPTOK ? Promise.resolve('') : tsToken(12000)).then(function(ts){
+    if (!UPTOK && !ts) { free(); gsUp(x, k, name, mime, b64, 0); return; }
+    wkPost('/form/photo', {token: tok(), name: name, mime: mime, b64: b64, turnstile: ts, up: UPTOK}).then(function(r){
+      if (r.status === 200 && r.j.ok && r.j.url) { UPTOK = r.j.up || UPTOK; THUMBS[r.j.url] = r.j.view || ''; free(); upOk(x, k, r.j.url); return; }
+      if (r.status === 403) UPTOK = '';
+      free();
+      if (r.status === 413 || r.status === 415 || r.status === 429) { if (tries < 1 && r.status !== 429) { doUp(x, k, name, mime, b64, tries + 1); return; } upBad(x, k); return; }
+      gsUp(x, k, name, mime, b64, 0);
+    }, function(){ free(); gsUp(x, k, name, mime, b64, 0); });
+  });
 }
 function upDone(){ if (st.busy > 0) { if (st.wantSend) setProg('<div class="tip">' + esc(t.wait) + ' (' + st.busy + ')</div>'); return; } if (st.wantSend) { st.wantSend = 0; setProg(''); submit(); } }
 function prep(file, ok, bad){
@@ -475,19 +517,28 @@ function submit(){
     return {id: x.id, name: x.name.trim(), removed: false, fields: f}; });
   var payload = {token: tok(), lang: bl(), materials: mats, notes: notes.slice(0, 2990)};
   var btn = document.getElementById('send'); btn.disabled = true; btn.textContent = t.sending;
-  gsPost(payload).then(function(r){
-    if (!r || !r.ok) throw 0;
-    try { localStorage.removeItem(DK); } catch (x) {}
-    st.done = true; render(); window.scrollTo(0, 0);
-  }).catch(function(){ btn.disabled = false; btn.textContent = t.send; fail(t.fail); });
+  var sendDone = function(){ try { localStorage.removeItem(DK); } catch (x) {} st.done = true; render(); window.scrollTo(0, 0); };
+  var sendFail = function(){ var b2 = document.getElementById('send'); if (b2) { b2.disabled = false; b2.textContent = t.send; } fail(t.fail); };
+  /* the old backend keeps only Drive photo links: our Cloudflare photos travel as signed links in the notes */
+  var gsSend = function(){ var own = [].concat.apply([], mats.map(function(m){ return m.fields.photos || []; })).filter(function(u){ return /^\/form\/photo\//.test(u); });
+    var p2 = {token: payload.token, lang: payload.lang, materials: payload.materials, notes: own.length ? (payload.notes + '\n[photos-cf] ' + own.map(function(u){ return THUMBS[u] || WK + u; }).join(' ')).slice(0, 2990) : payload.notes};
+    gsPost(p2).then(function(r){ if (!r || !r.ok) throw 0; sendDone(); }).catch(sendFail); };
+  tsToken(15000).then(function(ts){
+    if (!ts) { gsSend(); return; }
+    wkPost('/form/submit', {token: payload.token, lang: payload.lang, materials: payload.materials, notes: payload.notes, turnstile: ts}).then(function(r){
+      if (r.status === 200 && r.j.ok) { sendDone(); return; }
+      if (r.status === 429) { sendFail(); return; }
+      gsSend();   // anything else (5xx, Turnstile refused, an old Worker without the route): the old backend, so nothing is lost
+    }, function(){ gsSend(); });
+  });
 }
 /* ---------- draft in this browser only (14 days) ---------- */
 var DK = 'gs-form-v3-draft', SVT = 0;
 function saveSoon(){ clearTimeout(SVT); SVT = setTimeout(function(){ try { var any = st.c.name || st.c.biz || st.c.phone || st.c.email || st.items.some(function(x){ return x.name.trim(); }); if (!any) { localStorage.removeItem(DK); return; }
-  localStorage.setItem(DK, JSON.stringify({at: Date.now(), role: st.role, c: st.c, items: st.items, gen: st.gen, L: L, OTHER: OTHER, token: TOKEN})); } catch (e) {} }, 500); }
+  localStorage.setItem(DK, JSON.stringify({at: Date.now(), role: st.role, c: st.c, items: st.items, gen: st.gen, L: L, OTHER: OTHER, token: TOKEN, thumbs: THUMBS})); } catch (e) {} }, 500); }
 (function restore(){ try { var d = JSON.parse(localStorage.getItem(DK) || 'null'); if (d && d.at && Date.now() - d.at < 14 * 864e5 && (d.token || '') === TOKEN && d.items && d.items.length) {
   st.role = d.role || 'sell'; st.c = d.c || st.c; st.items = d.items.map(function(x){ var n = newItem(x.side); Object.keys(n).forEach(function(k){ if (x[k] !== undefined) n[k] = x[k]; }); n.files = {photos: (x.files && x.files.photos) || [], analysisFiles: (x.files && x.files.analysisFiles) || [], msdsFiles: (x.files && x.files.msdsFiles) || []}; return n; });
-  st.gen = d.gen || ''; st.restored = true; if (d.L && !Q.get('lang') && T[d.L]) { L = d.L; OTHER = d.OTHER || ''; } } } catch (e) {} })();
+  st.gen = d.gen || ''; st.restored = true; if (d.thumbs && typeof d.thumbs === 'object') THUMBS = d.thumbs; if (d.L && !Q.get('lang') && T[d.L]) { L = d.L; OTHER = d.OTHER || ''; } } } catch (e) {} })();
 /* A personal link (?t=<token>): the materials we already know are loaded as the seller's items, as before. */
 function boot(){
   if (!st.items.length) st.items.push(newItem('sell'));
@@ -501,4 +552,6 @@ function boot(){
     render(); }).catch(function(){ render(); });
 }
 boot();
-</script></body></html>
+</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTsLoad" async defer></script>
+</body></html>
