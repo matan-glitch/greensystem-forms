@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="gt-build" content="2026-12-15T06:27:41.854Z">
+<meta name="gt-build" content="2026-12-15T06:41:02.172Z">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>GREEN SYSTEM</title>
 <style>
@@ -54,7 +54,7 @@ details.more{margin-top:12px}details.more>summary{cursor:pointer;color:var(--g);
 .ghost{width:100%;margin-top:8px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);font:inherit;cursor:pointer;min-height:48px}
 .errbox{background:var(--badbg);border:1px solid var(--bad);color:var(--bad);border-radius:10px;padding:12px;font-size:15px;margin-top:10px}
 .tip{background:var(--gs);border:1px solid var(--g);border-radius:10px;padding:12px;font-size:15px;margin-top:10px}
-.bad input{border-color:var(--bad)}.bad .chips{outline:1.5px solid var(--bad);outline-offset:3px;border-radius:12px}
+.bad input{border-color:var(--bad)}.bad .chips,.chips.bad{outline:1.5px solid var(--bad);outline-offset:3px;border-radius:12px}
 .hint{font-size:13px;color:var(--mu);margin-top:4px}
 .done{background:var(--gs);border:1px solid var(--g);border-radius:12px;padding:18px;line-height:1.8;margin:16px}
 /* "your items" panel */
@@ -75,32 +75,6 @@ details.more{margin-top:12px}details.more>summary{cursor:pointer;color:var(--g);
  .side .sumbox h2{display:none}
 }
 @media (min-width:900px){.side details>summary{display:none}}
-/* Owner 15.12 chose design א (step by step, sketch https://claude.ai/artifact/Q7hEh1tza9XoPaCLqSqAkL): a progress bar and
-   "step X of 5", one topic per screen, big tap cards, sticky Back / Next, and a summary with edit links before sending. */
-.wrap{display:block;max-width:680px;padding-bottom:24px}
-.fh{padding:12px 16px}
-.fh .hd{margin-top:6px}
-.form{overflow:visible}
-.wz{border:1px solid var(--line);border-radius:22px;overflow:clip;background:var(--bg);margin-top:14px}
-.bar{height:6px;background:var(--gs)}.bar i{display:block;height:100%;background:var(--g);transition:width .3s}
-.wzh{padding:14px 18px 0;display:flex;justify-content:space-between;gap:8px;color:var(--mu);font-size:14px}
-.wzb{padding:4px 18px 18px}
-.wzb h2{font-size:clamp(22px,4.4vw,28px);line-height:1.15;margin:6px 0 10px}
-.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:8px 0}
-.big .chip{border-radius:18px;border-width:2px;min-height:76px;padding:14px;text-align:start;font-size:17px;font-weight:600}
-.big .chip[aria-pressed=true]{background:var(--gs);color:var(--fg);border-color:var(--g)}
-.big .chip.t-used[aria-pressed=true]{background:var(--us);border-color:var(--u)}
-.big .chip.t-new[aria-pressed=true]{background:var(--ns);border-color:var(--n)}
-.chip{min-height:46px;padding:8px 16px}
-input[type=text],input[type=tel],input[type=email],textarea{border-radius:12px;padding:12px;border-width:1.5px;min-height:50px}
-.nav{position:sticky;bottom:0;display:flex;justify-content:space-between;gap:10px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg);z-index:5}
-.nav .send{width:auto;margin:0;padding:0 28px;flex:1;max-width:260px;min-height:52px}
-.nav .back{min-height:52px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--fg);font:inherit;padding:0 20px;cursor:pointer}
-.ihead{display:flex;justify-content:space-between;align-items:center;color:var(--mu);font-size:14px}
-.ihead button{background:none;border:0;color:var(--mu);font:inherit;font-size:14px;cursor:pointer;min-height:40px}
-.mc .acts{display:flex;gap:8px;margin-top:6px}
-.mc .acts button{min-height:40px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--fg);font:inherit;font-size:14px;padding:4px 14px;cursor:pointer}
-.add{margin-top:14px}
 [hidden]{display:none!important}
 </style></head><body>
 <div id="app"><div style="text-align:center;padding:30px;color:#5b6b62">טוען… · Loading…</div></div>
@@ -127,13 +101,14 @@ function applyOther(){ var v = (OTHER === '1' ? '' : OTHER).trim().toLowerCase()
 var L = CODES.indexOf(Q.get('lang')) >= 0 ? Q.get('lang') : 'he', OTHER = '';
 if (!Q.get('lang') && /^new-seller-(he|en)$/.test(TOKEN)) L = TOKEN.slice(-2);
 var T = {
-he:{dir:'rtl',steps:['מי אתם','החומר או הפריט','פרטים','מחיר ותמונות','פרטי קשר ושליחה'],next:'המשך',back:'חזרה',stepOf:'שלב {n} מתוך {m}',edit:'✎ עריכה',lang:'🌐 השפה שלי',otherOpt:'שפה אחרת…',other:'כתבו את השפה שלכם',titles:{sell:'יש לכם חומר, ציוד או מלאי למכור?',buy:'מה אתם מחפשים לקנות?',both:'קונים ומוכרים?'},sub:'פסולת למחזור, ציוד יד שנייה או סחורה חדשה ועודפי מלאי. 2 דקות, ונחזור אליכם עם הצעה.',
+he:{dir:'rtl',lang:'🌐 השפה שלי',otherOpt:'שפה אחרת…',other:'כתבו את השפה שלכם',titles:{sell:'יש לכם חומר, ציוד או מלאי למכור?',buy:'מה אתם מחפשים לקנות?',both:'קונים ומוכרים?'},sub:'פסולת למחזור, ציוד יד שנייה או סחורה חדשה ועודפי מלאי. 2 דקות, ונחזור אליכם עם הצעה.',
  role:'אני:',roles:{sell:'מוכר',buy:'קונה',both:'גם וגם'},who:'פרטי קשר',name:'שם',biz:'שם העסק',phone:'טלפון / וואטסאפ',email:'מייל',contactHint:'טלפון או מייל, אחד מהם מספיק',
  sideQ:'הפריט הזה:',sides:{sell:'אני מוכר',buy:'אני קונה'},what:'מה זה?',types:{waste:'♻ פסולת / גרוטאות',used:'🔁 יד שנייה, תקין',new:'✨ חדש / עודפי מלאי'},item:'פריט',del:'✕ הסר',
  nmW:'איזה חומר?',nmG:'מה הפריט?',phW:'למשל: נחושת, קרטון, מצברים',phG:'למשל: מכונת אריזה, מלגזה, ברזים',
  month:'כמה בחודש (טון)',stock:'כמה יש עכשיו (טון)',bmonth:'כמה צריכים בחודש (טון)',bnow:'כמה צריכים עכשיו (טון)',units:'כמה יחידות?',bunits:'כמה יחידות צריכים?',wt:'משקל משוער',brand:'יצרן ודגם',year:'שנה',cond:'מצב',conds:{works:'עובד',fix:'צריך תיקון',parts:'לחלקים'},
  whereS:'איפה זה נמצא?',whereB:'לאן צריך את זה?',dir2:'זה:',dirs:{sell:'למכירה: מקבלים כסף',disposal:'צריך פינוי: מוכנים לשלם',unknown:'לא בטוח'},
  priceS:'כמה רוצים?',priceD:'כמה משלמים היום על הפינוי?',priceB:'המחיר המקסימלי',unsure:'לא בטוח',per:{t:'לטון',kg:'לק"ג',lme:'% מ-LME',unit:'ליחידה',all:'לכל הכמות'},
+ softMiss:'💡 השלמת השדות תעזור לנו מאוד למכור או לקנות בשבילכם. חסרים {n} שדות (מסומנים באדום).',fill:'להשלים',sendAny:'שלח בכל זאת',
  photo:'📷 תמונות',photoAdd:'＋ לחצו להוספה או צילום',rec:'מומלץ',must:'חובה',more:'עוד פרטים (לא חובה)',pack:'איך ארוז?',haz:'חומר מסוכן (חומ"ס)?',yes:'כן',no:'לא',cert:'צריכים מאיתנו אישור מחזור?',
  analysis:'אנליזה / XRF (אם יש)',msds:'גיליון בטיחות (MSDS)',upload:'📎 העלאת קובץ',ctr:'גודל מכולה (רק לכמות גדולה)',ctrT:'כמה טון נכנס במכולה',notes:'הערה',
  add:'＋ פריט נוסף',gen:'משהו נוסף שחשוב שנדע?',send:'שליחה',sending:'שולח…',errC:'נא למלא טלפון או מייל',errN:'נא להוסיף לפחות פריט אחד (מה הוא)',errP:'בפריט יד שנייה / חדש צריך לפחות תמונה אחת:',
@@ -141,13 +116,14 @@ he:{dir:'rtl',steps:['מי אתם','החומר או הפריט','פרטים','מ
  uploading:'מעלה…',uploaded:'הועלו',upFail:'ההעלאה לא הצליחה. נסו שוב.',wait:'רגע, עוד מעלה קבצים…',fail:'השליחה לא הצליחה. נסו שוב בעוד רגע.',
  doneH:'✓ נשלח בהצלחה',done2:'קיבלנו את הפרטים. אני אישית על זה כדי לקדם את העסקה, ואעדכן ברגע שיהיה חדש. מתן',restored:'שחזרנו את מה שמילאתם קודם (נשמר רק בדפדפן הזה).',startOver:'להתחיל מחדש',
  mats:['ברזל (גרוטאות)','אלומיניום','נחושת','פליז','אבץ / זמק','פלסטיק LDPE','פלסטיק HDPE','PET','צמיגים','עופרת / מצברים','נירוסטה','כבלים','קרטון','משטחי עץ']},
-en:{dir:'ltr',steps:['Who you are','The item','Details','Price and photos','Contact and send'],next:'Next',back:'Back',stepOf:'Step {n} of {m}',edit:'✎ Edit',lang:'🌐 My language',otherOpt:'Other language…',other:'Type your language',titles:{sell:'Have material, equipment or stock to sell?',buy:'What are you looking to buy?',both:'Buying and selling?'},sub:'Scrap for recycling, used equipment, or new goods and surplus stock. 2 minutes, and we will come back to you with an offer.',
+en:{dir:'ltr',lang:'🌐 My language',otherOpt:'Other language…',other:'Type your language',titles:{sell:'Have material, equipment or stock to sell?',buy:'What are you looking to buy?',both:'Buying and selling?'},sub:'Scrap for recycling, used equipment, or new goods and surplus stock. 2 minutes, and we will come back to you with an offer.',
  role:'I am:',roles:{sell:'Selling',buy:'Buying',both:'Both'},who:'Contact details',name:'Name',biz:'Company',phone:'Phone / WhatsApp',email:'Email',contactHint:'Phone or email, one is enough',
  sideQ:'This item:',sides:{sell:'I sell',buy:'I buy'},what:'What is it?',types:{waste:'♻ Scrap / waste',used:'🔁 Used, working',new:'✨ New / surplus stock'},item:'Item',del:'✕ Remove',
  nmW:'Which material?',nmG:'What is the item?',phW:'e.g. copper, cardboard, batteries',phG:'e.g. packing machine, forklift, taps',
  month:'Per month (tonnes)',stock:'Available now (tonnes)',bmonth:'Needed per month (tonnes)',bnow:'Needed now (tonnes)',units:'How many units?',bunits:'How many units do you need?',wt:'Approx. weight',brand:'Make and model',year:'Year',cond:'Condition',conds:{works:'Works',fix:'Needs repair',parts:'For parts'},
  whereS:'Where is it?',whereB:'Where do you need it?',dir2:'This is:',dirs:{sell:'For sale: we get paid',disposal:'Needs disposal: we pay',unknown:'Not sure'},
  priceS:'Asking price',priceD:'What do you pay today for disposal?',priceB:'Maximum price',unsure:'Not sure',per:{t:'per tonne',kg:'per kg',lme:'% of LME',unit:'per unit',all:'for all'},
+ softMiss:'💡 Completing these fields will help us a lot to sell or buy for you. {n} fields are missing (marked in red).',fill:'Complete them',sendAny:'Send anyway',
  photo:'📷 Photos',photoAdd:'＋ Tap to add or take one',rec:'recommended',must:'required',more:'More details (optional)',pack:'How is it packed?',haz:'Hazardous material?',yes:'Yes',no:'No',cert:'Do you need a recycling certificate from us?',
  analysis:'Analysis / XRF (if you have one)',msds:'Safety data sheet (MSDS)',upload:'📎 Upload a file',ctr:'Container size (large quantities only)',ctrT:'Tonnes per container',notes:'Note',
  add:'＋ Add another item',gen:'Anything else we should know?',send:'Send',sending:'Sending…',errC:'Please add a phone or an email',errN:'Please add at least one item (what it is)',errP:'A used / new item needs at least one photo:',
@@ -155,13 +131,14 @@ en:{dir:'ltr',steps:['Who you are','The item','Details','Price and photos','Cont
  uploading:'Uploading…',uploaded:'uploaded',upFail:'Upload failed. Please try again.',wait:'One moment, files are still uploading…',fail:'Sending failed. Please try again in a moment.',
  doneH:'✓ Sent successfully',done2:'We received your details. I am personally on it to move the deal forward, and I will update you as soon as there is news. Matan',restored:'We restored what you filled in earlier (kept only in this browser).',startOver:'Start over',
  mats:['Iron (scrap)','Aluminium','Copper','Brass','Zinc / Zamak','LDPE plastic','HDPE plastic','PET','Tyres','Lead / batteries','Stainless steel','Cables','Cardboard','Wooden pallets']},
-ar:{dir:'rtl',steps:['من أنتم','المادة أو القطعة','التفاصيل','السعر والصور','بيانات الاتصال والإرسال'],next:'التالي',back:'رجوع',stepOf:'الخطوة {n} من {m}',edit:'✎ تعديل',lang:'🌐 لغتي',otherOpt:'لغة أخرى…',other:'اكتبوا لغتكم',titles:{sell:'لديكم مواد أو معدات أو مخزون للبيع؟',buy:'ماذا تبحثون عن شرائه؟',both:'تشترون وتبيعون؟'},sub:'خردة لإعادة التدوير، معدات مستعملة، أو بضائع جديدة وفائض مخزون. دقيقتان، ونعود إليكم بعرض.',
+ar:{dir:'rtl',lang:'🌐 لغتي',otherOpt:'لغة أخرى…',other:'اكتبوا لغتكم',titles:{sell:'لديكم مواد أو معدات أو مخزون للبيع؟',buy:'ماذا تبحثون عن شرائه؟',both:'تشترون وتبيعون؟'},sub:'خردة لإعادة التدوير، معدات مستعملة، أو بضائع جديدة وفائض مخزون. دقيقتان، ونعود إليكم بعرض.',
  role:'أنا:',roles:{sell:'بائع',buy:'مشترٍ',both:'الاثنان'},who:'بيانات الاتصال',name:'الاسم',biz:'اسم الشركة',phone:'هاتف / واتساب',email:'البريد الإلكتروني',contactHint:'هاتف أو بريد إلكتروني، واحد يكفي',
  sideQ:'هذا البند:',sides:{sell:'أبيع',buy:'أشتري'},what:'ما هذا؟',types:{waste:'♻ خردة / نفايات',used:'🔁 مستعمل، يعمل',new:'✨ جديد / فائض مخزون'},item:'بند',del:'✕ حذف',
  nmW:'أي مادة؟',nmG:'ما هو البند؟',phW:'مثلاً: نحاس، كرتون، بطاريات',phG:'مثلاً: آلة تغليف، رافعة شوكية، حنفيات',
  month:'كم في الشهر (طن)',stock:'كم متوفر الآن (طن)',bmonth:'الكمية المطلوبة شهرياً (طن)',bnow:'الكمية المطلوبة الآن (طن)',units:'كم وحدة؟',bunits:'كم وحدة تحتاجون؟',wt:'الوزن التقريبي',brand:'الشركة المصنعة والطراز',year:'السنة',cond:'الحالة',conds:{works:'يعمل',fix:'يحتاج إصلاح',parts:'لقطع الغيار'},
  whereS:'أين توجد؟',whereB:'إلى أين تحتاجونها؟',dir2:'هذا:',dirs:{sell:'للبيع: نتقاضى مالاً',disposal:'يحتاج تخلّصاً: ندفع',unknown:'غير متأكد'},
  priceS:'السعر المطلوب',priceD:'كم تدفعون اليوم للتخلص منه؟',priceB:'أقصى سعر',unsure:'غير متأكد',per:{t:'للطن',kg:'للكيلو',lme:'% من LME',unit:'للوحدة',all:'للكمية كلها'},
+ softMiss:'💡 إكمال هذه الحقول يساعدنا كثيرًا في البيع أو الشراء لكم. ينقص {n} حقول (مُعلَّمة بالأحمر).',fill:'إكمالها',sendAny:'إرسال على أي حال',
  photo:'📷 صور',photoAdd:'＋ اضغطوا للإضافة أو التصوير',rec:'مُستحسن',must:'إلزامي',more:'تفاصيل إضافية (اختياري)',pack:'كيف هي مغلّفة؟',haz:'مادة خطرة؟',yes:'نعم',no:'لا',cert:'هل تحتاجون منا شهادة إعادة تدوير؟',
  analysis:'تحليل / XRF (إن وُجد)',msds:'صحيفة بيانات السلامة (MSDS)',upload:'📎 رفع ملف',ctr:'حجم الحاوية (للكميات الكبيرة فقط)',ctrT:'كم طناً في الحاوية',notes:'ملاحظة',
  add:'＋ بند آخر',gen:'هل هناك شيء آخر مهم أن نعرفه؟',send:'إرسال',sending:'جارٍ الإرسال…',errC:'يرجى إدخال هاتف أو بريد إلكتروني',errN:'يرجى إضافة بند واحد على الأقل (ما هو)',errP:'البند المستعمل / الجديد يحتاج صورة واحدة على الأقل:',
@@ -169,13 +146,14 @@ ar:{dir:'rtl',steps:['من أنتم','المادة أو القطعة','التف�
  uploading:'جارٍ الرفع…',uploaded:'تم الرفع',upFail:'فشل الرفع. حاولوا مرة أخرى.',wait:'لحظة، ما زالت الملفات تُرفع…',fail:'فشل الإرسال. حاولوا مرة أخرى بعد قليل.',
  doneH:'✓ تم الإرسال بنجاح',done2:'استلمنا بياناتكم. أتابع الأمر شخصياً لدفع الصفقة قُدماً، وسأخبركم فور وجود جديد. متان',restored:'استعدنا ما ملأتموه سابقاً (محفوظ في هذا المتصفح فقط).',startOver:'البدء من جديد',
  mats:['حديد (خردة)','ألمنيوم','نحاس','نحاس أصفر','زنك / زاماك','بلاستيك LDPE','بلاستيك HDPE','PET','إطارات','رصاص / بطاريات','ستانلس ستيل','كوابل','كرتون','منصات خشبية']},
-es:{dir:'ltr',steps:['Quién es','El artículo','Detalles','Precio y fotos','Contacto y envío'],next:'Siguiente',back:'Atrás',stepOf:'Paso {n} de {m}',edit:'✎ Editar',lang:'🌐 Mi idioma',otherOpt:'Otro idioma…',other:'Escriba su idioma',titles:{sell:'¿Tiene material, equipos o stock para vender?',buy:'¿Qué busca comprar?',both:'¿Compra y vende?'},sub:'Chatarra para reciclar, equipos usados, o mercancía nueva y excedentes. 2 minutos y le enviamos una oferta.',
+es:{dir:'ltr',lang:'🌐 Mi idioma',otherOpt:'Otro idioma…',other:'Escriba su idioma',titles:{sell:'¿Tiene material, equipos o stock para vender?',buy:'¿Qué busca comprar?',both:'¿Compra y vende?'},sub:'Chatarra para reciclar, equipos usados, o mercancía nueva y excedentes. 2 minutos y le enviamos una oferta.',
  role:'Soy:',roles:{sell:'Vendedor',buy:'Comprador',both:'Ambos'},who:'Datos de contacto',name:'Nombre',biz:'Empresa',phone:'Teléfono / WhatsApp',email:'Correo electrónico',contactHint:'Teléfono o correo, basta con uno',
  sideQ:'Este artículo:',sides:{sell:'Lo vendo',buy:'Lo compro'},what:'¿Qué es?',types:{waste:'♻ Chatarra / residuo',used:'🔁 Usado, funciona',new:'✨ Nuevo / excedente'},item:'Artículo',del:'✕ Quitar',
  nmW:'¿Qué material?',nmG:'¿Qué artículo es?',phW:'p. ej. cobre, cartón, baterías',phG:'p. ej. empacadora, montacargas, grifos',
  month:'Por mes (toneladas)',stock:'Disponible ahora (toneladas)',bmonth:'Necesito por mes (toneladas)',bnow:'Necesito ahora (toneladas)',units:'¿Cuántas unidades?',bunits:'¿Cuántas unidades necesita?',wt:'Peso aproximado',brand:'Marca y modelo',year:'Año',cond:'Estado',conds:{works:'Funciona',fix:'Necesita reparación',parts:'Para piezas'},
  whereS:'¿Dónde está?',whereB:'¿Dónde lo necesita?',dir2:'Esto es:',dirs:{sell:'En venta: cobramos',disposal:'Para retirar: pagamos',unknown:'No estoy seguro'},
  priceS:'Precio pedido',priceD:'¿Cuánto paga hoy por el retiro?',priceB:'Precio máximo',unsure:'No estoy seguro',per:{t:'por tonelada',kg:'por kg',lme:'% del LME',unit:'por unidad',all:'por todo'},
+ softMiss:'💡 Completar estos campos nos ayudará mucho a vender o comprar por usted. Faltan {n} campos (marcados en rojo).',fill:'Completarlos',sendAny:'Enviar de todos modos',
  photo:'📷 Fotos',photoAdd:'＋ Toque para añadir o sacar una',rec:'recomendado',must:'obligatorio',more:'Más detalles (opcional)',pack:'¿Cómo está embalado?',haz:'¿Material peligroso?',yes:'Sí',no:'No',cert:'¿Necesita de nosotros un certificado de reciclaje?',
  analysis:'Análisis / XRF (si lo tiene)',msds:'Ficha de datos de seguridad (MSDS)',upload:'📎 Subir un archivo',ctr:'Tamaño del contenedor (solo grandes cantidades)',ctrT:'Toneladas por contenedor',notes:'Nota',
  add:'＋ Añadir otro artículo',gen:'¿Algo más que debamos saber?',send:'Enviar',sending:'Enviando…',errC:'Añada un teléfono o un correo',errN:'Añada al menos un artículo (qué es)',errP:'Un artículo usado / nuevo necesita al menos una foto:',
@@ -183,13 +161,14 @@ es:{dir:'ltr',steps:['Quién es','El artículo','Detalles','Precio y fotos','Con
  uploading:'Subiendo…',uploaded:'subidas',upFail:'La subida falló. Inténtelo de nuevo.',wait:'Un momento, todavía se están subiendo archivos…',fail:'El envío falló. Inténtelo de nuevo en un momento.',
  doneH:'✓ Enviado con éxito',done2:'Hemos recibido sus datos. Me ocupo personalmente para avanzar con el negocio y le avisaré en cuanto haya novedades. Matan',restored:'Hemos recuperado lo que rellenó antes (solo en este navegador).',startOver:'Empezar de nuevo',
  mats:['Hierro (chatarra)','Aluminio','Cobre','Latón','Zinc / Zamak','Plástico LDPE','Plástico HDPE','PET','Neumáticos','Plomo / baterías','Acero inoxidable','Cables','Cartón','Palés de madera']},
-ru:{dir:'ltr',steps:['Кто вы','Товар','Детали','Цена и фото','Контакты и отправка'],next:'Далее',back:'Назад',stepOf:'Шаг {n} из {m}',edit:'✎ Изменить',lang:'🌐 Мой язык',otherOpt:'Другой язык…',other:'Напишите ваш язык',titles:{sell:'Есть материал, оборудование или запасы на продажу?',buy:'Что вы хотите купить?',both:'Покупаете и продаёте?'},sub:'Лом на переработку, б/у оборудование или новый товар и излишки. 2 минуты, и мы вернёмся с предложением.',
+ru:{dir:'ltr',lang:'🌐 Мой язык',otherOpt:'Другой язык…',other:'Напишите ваш язык',titles:{sell:'Есть материал, оборудование или запасы на продажу?',buy:'Что вы хотите купить?',both:'Покупаете и продаёте?'},sub:'Лом на переработку, б/у оборудование или новый товар и излишки. 2 минуты, и мы вернёмся с предложением.',
  role:'Я:',roles:{sell:'Продаю',buy:'Покупаю',both:'И то, и другое'},who:'Контакты',name:'Имя',biz:'Компания',phone:'Телефон / WhatsApp',email:'Эл. почта',contactHint:'Телефон или почта, достаточно одного',
  sideQ:'Эта позиция:',sides:{sell:'Продаю',buy:'Покупаю'},what:'Что это?',types:{waste:'♻ Лом / отходы',used:'🔁 Б/у, рабочее',new:'✨ Новое / излишки'},item:'Позиция',del:'✕ Удалить',
  nmW:'Какой материал?',nmG:'Что за позиция?',phW:'напр.: медь, картон, аккумуляторы',phG:'напр.: упаковочная машина, погрузчик, краны',
  month:'В месяц (тонн)',stock:'Есть сейчас (тонн)',bmonth:'Нужно в месяц (тонн)',bnow:'Нужно сейчас (тонн)',units:'Сколько единиц?',bunits:'Сколько единиц нужно?',wt:'Примерный вес',brand:'Производитель и модель',year:'Год',cond:'Состояние',conds:{works:'Работает',fix:'Нужен ремонт',parts:'На запчасти'},
  whereS:'Где находится?',whereB:'Куда нужно доставить?',dir2:'Это:',dirs:{sell:'Продажа: нам платят',disposal:'Нужен вывоз: мы платим',unknown:'Не уверен'},
  priceS:'Желаемая цена',priceD:'Сколько вы платите сейчас за вывоз?',priceB:'Максимальная цена',unsure:'Не уверен',per:{t:'за тонну',kg:'за кг',lme:'% от LME',unit:'за единицу',all:'за всё'},
+ softMiss:'💡 Заполнение этих полей очень поможет нам продать или купить для вас. Не заполнено полей: {n} (отмечены красным).',fill:'Заполнить',sendAny:'Отправить всё равно',
  photo:'📷 Фото',photoAdd:'＋ Нажмите, чтобы добавить или сфотографировать',rec:'желательно',must:'обязательно',more:'Подробнее (необязательно)',pack:'Как упаковано?',haz:'Опасный материал?',yes:'Да',no:'Нет',cert:'Нужен ли от нас сертификат переработки?',
  analysis:'Анализ / XRF (если есть)',msds:'Паспорт безопасности (MSDS)',upload:'📎 Загрузить файл',ctr:'Размер контейнера (только для больших объёмов)',ctrT:'Тонн в контейнере',notes:'Примечание',
  add:'＋ Добавить позицию',gen:'Что-то ещё, что нам важно знать?',send:'Отправить',sending:'Отправка…',errC:'Укажите телефон или почту',errN:'Добавьте хотя бы одну позицию (что это)',errP:'Для б/у или новой позиции нужно хотя бы одно фото:',
@@ -197,13 +176,14 @@ ru:{dir:'ltr',steps:['Кто вы','Товар','Детали','Цена и фо
  uploading:'Загрузка…',uploaded:'загружено',upFail:'Загрузка не удалась. Попробуйте ещё раз.',wait:'Минуту, файлы ещё загружаются…',fail:'Не удалось отправить. Попробуйте ещё раз чуть позже.',
  doneH:'✓ Успешно отправлено',done2:'Мы получили ваши данные. Я лично занимаюсь этим, чтобы продвинуть сделку, и сообщу, как только будут новости. Матан',restored:'Мы восстановили то, что вы заполнили ранее (хранится только в этом браузере).',startOver:'Начать заново',
  mats:['Железо (лом)','Алюминий','Медь','Латунь','Цинк / ЦАМ','Пластик LDPE','Пластик HDPE','ПЭТ','Шины','Свинец / аккумуляторы','Нержавеющая сталь','Кабели','Картон','Деревянные поддоны']},
-fr:{dir:'ltr',steps:['Qui êtes-vous','L’article','Détails','Prix et photos','Contact et envoi'],next:'Suivant',back:'Retour',stepOf:'Étape {n} sur {m}',edit:'✎ Modifier',lang:'🌐 Ma langue',otherOpt:'Autre langue…',other:'Écrivez votre langue',titles:{sell:'Vous avez des matières, du matériel ou du stock à vendre ?',buy:'Que cherchez-vous à acheter ?',both:'Vous achetez et vendez ?'},sub:'Déchets à recycler, matériel d’occasion, ou marchandise neuve et surplus de stock. 2 minutes, et nous revenons vers vous avec une offre.',
+fr:{dir:'ltr',lang:'🌐 Ma langue',otherOpt:'Autre langue…',other:'Écrivez votre langue',titles:{sell:'Vous avez des matières, du matériel ou du stock à vendre ?',buy:'Que cherchez-vous à acheter ?',both:'Vous achetez et vendez ?'},sub:'Déchets à recycler, matériel d’occasion, ou marchandise neuve et surplus de stock. 2 minutes, et nous revenons vers vous avec une offre.',
  role:'Je suis :',roles:{sell:'Vendeur',buy:'Acheteur',both:'Les deux'},who:'Coordonnées',name:'Nom',biz:'Entreprise',phone:'Téléphone / WhatsApp',email:'E-mail',contactHint:'Téléphone ou e-mail, l’un des deux suffit',
  sideQ:'Cet article :',sides:{sell:'Je vends',buy:'J’achète'},what:'Qu’est-ce que c’est ?',types:{waste:'♻ Ferraille / déchets',used:'🔁 Occasion, fonctionne',new:'✨ Neuf / surplus de stock'},item:'Article',del:'✕ Retirer',
  nmW:'Quelle matière ?',nmG:'Quel article ?',phW:'ex. : cuivre, carton, batteries',phG:'ex. : emballeuse, chariot élévateur, robinets',
  month:'Par mois (tonnes)',stock:'Disponible maintenant (tonnes)',bmonth:'Besoin par mois (tonnes)',bnow:'Besoin maintenant (tonnes)',units:'Combien d’unités ?',bunits:'Combien d’unités vous faut-il ?',wt:'Poids approximatif',brand:'Marque et modèle',year:'Année',cond:'État',conds:{works:'Fonctionne',fix:'À réparer',parts:'Pour pièces'},
  whereS:'Où se trouve-t-il ?',whereB:'Où en avez-vous besoin ?',dir2:'C’est :',dirs:{sell:'À vendre : nous sommes payés',disposal:'À évacuer : nous payons',unknown:'Pas sûr'},
  priceS:'Prix demandé',priceD:'Combien payez-vous aujourd’hui pour l’évacuation ?',priceB:'Prix maximum',unsure:'Pas sûr',per:{t:'la tonne',kg:'le kg',lme:'% du LME',unit:'l’unité',all:'le tout'},
+ softMiss:'💡 Compléter ces champs nous aidera beaucoup à vendre ou acheter pour vous. Il manque {n} champs (en rouge).',fill:'Les compléter',sendAny:'Envoyer quand même',
  photo:'📷 Photos',photoAdd:'＋ Touchez pour ajouter ou prendre une photo',rec:'recommandé',must:'obligatoire',more:'Plus de détails (facultatif)',pack:'Comment est-ce emballé ?',haz:'Matière dangereuse ?',yes:'Oui',no:'Non',cert:'Avez-vous besoin d’un certificat de recyclage de notre part ?',
  analysis:'Analyse / XRF (si vous en avez une)',msds:'Fiche de données de sécurité (FDS)',upload:'📎 Joindre un fichier',ctr:'Taille du conteneur (grandes quantités uniquement)',ctrT:'Tonnes par conteneur',notes:'Remarque',
  add:'＋ Ajouter un article',gen:'Autre chose que nous devrions savoir ?',send:'Envoyer',sending:'Envoi…',errC:'Ajoutez un téléphone ou un e-mail',errN:'Ajoutez au moins un article (ce que c’est)',errP:'Un article d’occasion / neuf doit avoir au moins une photo :',
@@ -211,13 +191,14 @@ fr:{dir:'ltr',steps:['Qui êtes-vous','L’article','Détails','Prix et photos',
  uploading:'Envoi du fichier…',uploaded:'envoyées',upFail:'L’envoi du fichier a échoué. Réessayez.',wait:'Un instant, des fichiers sont encore en cours d’envoi…',fail:'L’envoi a échoué. Réessayez dans un instant.',
  doneH:'✓ Envoyé avec succès',done2:'Nous avons bien reçu vos informations. Je m’en occupe personnellement pour faire avancer l’affaire et je vous tiens au courant dès qu’il y a du nouveau. Matan',restored:'Nous avons restauré ce que vous aviez rempli (conservé uniquement dans ce navigateur).',startOver:'Recommencer',
  mats:['Fer (ferraille)','Aluminium','Cuivre','Laiton','Zinc / Zamak','Plastique LDPE','Plastique HDPE','PET','Pneus','Plomb / batteries','Inox','Câbles','Carton','Palettes en bois']},
-tr:{dir:'ltr',steps:['Siz kimsiniz','Ürün','Ayrıntılar','Fiyat ve fotoğraflar','İletişim ve gönderim'],next:'Devam',back:'Geri',stepOf:'Adım {n} / {m}',edit:'✎ Düzenle',lang:'🌐 Dilim',otherOpt:'Başka bir dil…',other:'Dilinizi yazın',titles:{sell:'Satacak malzemeniz, ekipmanınız veya stokunuz mu var?',buy:'Ne satın almak istiyorsunuz?',both:'Hem alıp hem satıyor musunuz?'},sub:'Geri dönüşüm için hurda, ikinci el ekipman ya da yeni mal ve stok fazlası. 2 dakika, size bir teklifle döneriz.',
+tr:{dir:'ltr',lang:'🌐 Dilim',otherOpt:'Başka bir dil…',other:'Dilinizi yazın',titles:{sell:'Satacak malzemeniz, ekipmanınız veya stokunuz mu var?',buy:'Ne satın almak istiyorsunuz?',both:'Hem alıp hem satıyor musunuz?'},sub:'Geri dönüşüm için hurda, ikinci el ekipman ya da yeni mal ve stok fazlası. 2 dakika, size bir teklifle döneriz.',
  role:'Ben:',roles:{sell:'Satıcıyım',buy:'Alıcıyım',both:'İkisi de'},who:'İletişim bilgileri',name:'Ad',biz:'Şirket',phone:'Telefon / WhatsApp',email:'E-posta',contactHint:'Telefon veya e-posta, biri yeterli',
  sideQ:'Bu kalem:',sides:{sell:'Satıyorum',buy:'Alıyorum'},what:'Bu nedir?',types:{waste:'♻ Hurda / atık',used:'🔁 İkinci el, çalışır',new:'✨ Yeni / stok fazlası'},item:'Kalem',del:'✕ Kaldır',
  nmW:'Hangi malzeme?',nmG:'Hangi ürün?',phW:'örn. bakır, karton, akü',phG:'örn. paketleme makinesi, forklift, musluk',
  month:'Aylık (ton)',stock:'Şu an mevcut (ton)',bmonth:'Aylık ihtiyaç (ton)',bnow:'Şu an ihtiyaç (ton)',units:'Kaç adet?',bunits:'Kaç adet gerekiyor?',wt:'Yaklaşık ağırlık',brand:'Marka ve model',year:'Yıl',cond:'Durum',conds:{works:'Çalışıyor',fix:'Tamir gerekli',parts:'Parça için'},
  whereS:'Nerede?',whereB:'Nereye lazım?',dir2:'Bu:',dirs:{sell:'Satılık: para alıyoruz',disposal:'Bertaraf: ödüyoruz',unknown:'Emin değilim'},
  priceS:'İstenen fiyat',priceD:'Bertaraf için bugün ne ödüyorsunuz?',priceB:'En yüksek fiyat',unsure:'Emin değilim',per:{t:'ton başına',kg:'kg başına',lme:'LME’nin %’si',unit:'adet başına',all:'tamamı için'},
+ softMiss:'💡 Bu alanları doldurmak sizin için satmamıza veya almamıza çok yardımcı olur. {n} alan eksik (kırmızıyla işaretli).',fill:'Tamamla',sendAny:'Yine de gönder',
  photo:'📷 Fotoğraflar',photoAdd:'＋ Eklemek veya çekmek için dokunun',rec:'önerilir',must:'zorunlu',more:'Daha fazla ayrıntı (isteğe bağlı)',pack:'Nasıl paketlenmiş?',haz:'Tehlikeli madde mi?',yes:'Evet',no:'Hayır',cert:'Bizden geri dönüşüm belgesi gerekiyor mu?',
  analysis:'Analiz / XRF (varsa)',msds:'Güvenlik bilgi formu (MSDS)',upload:'📎 Dosya yükle',ctr:'Konteyner boyutu (yalnızca büyük miktarlar)',ctrT:'Konteyner başına ton',notes:'Not',
  add:'＋ Başka kalem ekle',gen:'Bilmemiz gereken başka bir şey var mı?',send:'Gönder',sending:'Gönderiliyor…',errC:'Lütfen telefon veya e-posta ekleyin',errN:'Lütfen en az bir kalem ekleyin (ne olduğunu)',errP:'İkinci el / yeni bir kalem için en az bir fotoğraf gerekir:',
@@ -225,13 +206,14 @@ tr:{dir:'ltr',steps:['Siz kimsiniz','Ürün','Ayrıntılar','Fiyat ve fotoğrafl
  uploading:'Yükleniyor…',uploaded:'yüklendi',upFail:'Yükleme başarısız. Tekrar deneyin.',wait:'Bir dakika, dosyalar hâlâ yükleniyor…',fail:'Gönderilemedi. Biraz sonra tekrar deneyin.',
  doneH:'✓ Başarıyla gönderildi',done2:'Bilgilerinizi aldık. Anlaşmayı ilerletmek için bizzat ilgileniyorum; yeni bir gelişme olur olmaz size haber vereceğim. Matan',restored:'Daha önce doldurduklarınızı geri yükledik (yalnızca bu tarayıcıda saklanır).',startOver:'Baştan başla',
  mats:['Demir (hurda)','Alüminyum','Bakır','Pirinç','Çinko / Zamak','LDPE plastik','HDPE plastik','PET','Lastik','Kurşun / akü','Paslanmaz çelik','Kablo','Karton','Ahşap palet']},
-it:{dir:'ltr',steps:['Chi siete','L’articolo','Dettagli','Prezzo e foto','Contatti e invio'],next:'Avanti',back:'Indietro',stepOf:'Passo {n} di {m}',edit:'✎ Modifica',lang:'🌐 La mia lingua',otherOpt:'Altra lingua…',other:'Scrivete la vostra lingua',titles:{sell:'Avete materiale, attrezzature o stock da vendere?',buy:'Cosa cercate di comprare?',both:'Comprate e vendete?'},sub:'Rottami da riciclare, attrezzature usate, o merce nuova ed eccedenze. 2 minuti, e vi rispondiamo con un’offerta.',
+it:{dir:'ltr',lang:'🌐 La mia lingua',otherOpt:'Altra lingua…',other:'Scrivete la vostra lingua',titles:{sell:'Avete materiale, attrezzature o stock da vendere?',buy:'Cosa cercate di comprare?',both:'Comprate e vendete?'},sub:'Rottami da riciclare, attrezzature usate, o merce nuova ed eccedenze. 2 minuti, e vi rispondiamo con un’offerta.',
  role:'Sono:',roles:{sell:'Venditore',buy:'Acquirente',both:'Entrambi'},who:'Contatti',name:'Nome',biz:'Azienda',phone:'Telefono / WhatsApp',email:'E-mail',contactHint:'Telefono o e-mail, ne basta uno',
  sideQ:'Questo articolo:',sides:{sell:'Lo vendo',buy:'Lo compro'},what:'Che cos’è?',types:{waste:'♻ Rottami / rifiuti',used:'🔁 Usato, funzionante',new:'✨ Nuovo / eccedenze'},item:'Articolo',del:'✕ Rimuovi',
  nmW:'Quale materiale?',nmG:'Che articolo è?',phW:'es. rame, cartone, batterie',phG:'es. imballatrice, carrello elevatore, rubinetti',
  month:'Al mese (tonnellate)',stock:'Disponibile ora (tonnellate)',bmonth:'Serve al mese (tonnellate)',bnow:'Serve ora (tonnellate)',units:'Quante unità?',bunits:'Quante unità vi servono?',wt:'Peso approssimativo',brand:'Marca e modello',year:'Anno',cond:'Condizioni',conds:{works:'Funziona',fix:'Da riparare',parts:'Per ricambi'},
  whereS:'Dove si trova?',whereB:'Dove vi serve?',dir2:'Questo è:',dirs:{sell:'In vendita: veniamo pagati',disposal:'Da smaltire: paghiamo noi',unknown:'Non so'},
  priceS:'Prezzo richiesto',priceD:'Quanto pagate oggi per lo smaltimento?',priceB:'Prezzo massimo',unsure:'Non so',per:{t:'a tonnellata',kg:'al kg',lme:'% del LME',unit:'a unità',all:'per tutto'},
+ softMiss:'💡 Completare questi campi ci aiuterà molto a vendere o comprare per voi. Mancano {n} campi (in rosso).',fill:'Completali',sendAny:'Invia comunque',
  photo:'📷 Foto',photoAdd:'＋ Toccate per aggiungere o scattare',rec:'consigliate',must:'obbligatorie',more:'Altri dettagli (facoltativo)',pack:'Com’è imballato?',haz:'Materiale pericoloso?',yes:'Sì',no:'No',cert:'Vi serve da noi un certificato di riciclo?',
  analysis:'Analisi / XRF (se c’è)',msds:'Scheda di sicurezza (SDS)',upload:'📎 Carica un file',ctr:'Dimensione container (solo grandi quantità)',ctrT:'Tonnellate per container',notes:'Nota',
  add:'＋ Aggiungi un articolo',gen:'Altro che dovremmo sapere?',send:'Invia',sending:'Invio…',errC:'Inserite un telefono o un’e-mail',errN:'Aggiungete almeno un articolo (che cos’è)',errP:'Un articolo usato / nuovo richiede almeno una foto:',
@@ -239,13 +221,14 @@ it:{dir:'ltr',steps:['Chi siete','L’articolo','Dettagli','Prezzo e foto','Cont
  uploading:'Caricamento…',uploaded:'caricate',upFail:'Caricamento non riuscito. Riprovate.',wait:'Un momento, i file si stanno ancora caricando…',fail:'Invio non riuscito. Riprovate tra poco.',
  doneH:'✓ Inviato con successo',done2:'Abbiamo ricevuto i vostri dati. Me ne occupo personalmente per far avanzare l’affare e vi aggiorno appena ci sono novità. Matan',restored:'Abbiamo ripristinato quanto compilato prima (salvato solo in questo browser).',startOver:'Ricomincia',
  mats:['Ferro (rottame)','Alluminio','Rame','Ottone','Zinco / Zama','Plastica LDPE','Plastica HDPE','PET','Pneumatici','Piombo / batterie','Acciaio inox','Cavi','Cartone','Pallet in legno']},
-de:{dir:'ltr',steps:['Wer Sie sind','Der Artikel','Details','Preis und Fotos','Kontakt und Senden'],next:'Weiter',back:'Zurück',stepOf:'Schritt {n} von {m}',edit:'✎ Bearbeiten',lang:'🌐 Meine Sprache',otherOpt:'Andere Sprache…',other:'Ihre Sprache eingeben',titles:{sell:'Haben Sie Material, Geräte oder Lagerbestand zu verkaufen?',buy:'Was möchten Sie kaufen?',both:'Sie kaufen und verkaufen?'},sub:'Schrott zum Recycling, gebrauchte Geräte oder Neuware und Restposten. 2 Minuten, und wir melden uns mit einem Angebot.',
+de:{dir:'ltr',lang:'🌐 Meine Sprache',otherOpt:'Andere Sprache…',other:'Ihre Sprache eingeben',titles:{sell:'Haben Sie Material, Geräte oder Lagerbestand zu verkaufen?',buy:'Was möchten Sie kaufen?',both:'Sie kaufen und verkaufen?'},sub:'Schrott zum Recycling, gebrauchte Geräte oder Neuware und Restposten. 2 Minuten, und wir melden uns mit einem Angebot.',
  role:'Ich bin:',roles:{sell:'Verkäufer',buy:'Käufer',both:'Beides'},who:'Kontaktdaten',name:'Name',biz:'Firma',phone:'Telefon / WhatsApp',email:'E-Mail',contactHint:'Telefon oder E-Mail, eines genügt',
  sideQ:'Diese Position:',sides:{sell:'Ich verkaufe',buy:'Ich kaufe'},what:'Was ist es?',types:{waste:'♻ Schrott / Abfall',used:'🔁 Gebraucht, funktionsfähig',new:'✨ Neu / Restposten'},item:'Position',del:'✕ Entfernen',
  nmW:'Welches Material?',nmG:'Was ist es genau?',phW:'z. B. Kupfer, Karton, Batterien',phG:'z. B. Verpackungsmaschine, Stapler, Armaturen',
  month:'Pro Monat (Tonnen)',stock:'Jetzt verfügbar (Tonnen)',bmonth:'Bedarf pro Monat (Tonnen)',bnow:'Bedarf jetzt (Tonnen)',units:'Wie viele Stück?',bunits:'Wie viele Stück brauchen Sie?',wt:'Ungefähres Gewicht',brand:'Hersteller und Modell',year:'Baujahr',cond:'Zustand',conds:{works:'Funktioniert',fix:'Reparaturbedürftig',parts:'Für Ersatzteile'},
  whereS:'Wo befindet es sich?',whereB:'Wohin brauchen Sie es?',dir2:'Das ist:',dirs:{sell:'Verkauf: wir bekommen Geld',disposal:'Entsorgung: wir zahlen',unknown:'Nicht sicher'},
  priceS:'Preisvorstellung',priceD:'Was zahlen Sie heute für die Entsorgung?',priceB:'Höchstpreis',unsure:'Nicht sicher',per:{t:'pro Tonne',kg:'pro kg',lme:'% vom LME',unit:'pro Stück',all:'für alles'},
+ softMiss:'💡 Wenn Sie diese Felder ausfüllen, hilft uns das sehr beim Verkauf oder Einkauf für Sie. Es fehlen {n} Felder (rot markiert).',fill:'Ergänzen',sendAny:'Trotzdem senden',
  photo:'📷 Fotos',photoAdd:'＋ Tippen zum Hinzufügen oder Fotografieren',rec:'empfohlen',must:'Pflicht',more:'Weitere Angaben (optional)',pack:'Wie ist es verpackt?',haz:'Gefahrstoff?',yes:'Ja',no:'Nein',cert:'Brauchen Sie von uns einen Recyclingnachweis?',
  analysis:'Analyse / RFA (falls vorhanden)',msds:'Sicherheitsdatenblatt (SDB)',upload:'📎 Datei hochladen',ctr:'Containergröße (nur bei großen Mengen)',ctrT:'Tonnen pro Container',notes:'Anmerkung',
  add:'＋ Weitere Position',gen:'Gibt es noch etwas, das wir wissen sollten?',send:'Senden',sending:'Wird gesendet…',errC:'Bitte Telefon oder E-Mail angeben',errN:'Bitte mindestens eine Position angeben (was es ist)',errP:'Eine gebrauchte / neue Position braucht mindestens ein Foto:',
@@ -253,13 +236,14 @@ de:{dir:'ltr',steps:['Wer Sie sind','Der Artikel','Details','Preis und Fotos','K
  uploading:'Wird hochgeladen…',uploaded:'hochgeladen',upFail:'Hochladen fehlgeschlagen. Bitte erneut versuchen.',wait:'Einen Moment, Dateien werden noch hochgeladen…',fail:'Senden fehlgeschlagen. Bitte gleich noch einmal versuchen.',
  doneH:'✓ Erfolgreich gesendet',done2:'Wir haben Ihre Angaben erhalten. Ich kümmere mich persönlich darum, das Geschäft voranzubringen, und melde mich, sobald es Neuigkeiten gibt. Matan',restored:'Wir haben Ihre früheren Eingaben wiederhergestellt (nur in diesem Browser gespeichert).',startOver:'Neu beginnen',
  mats:['Eisen (Schrott)','Aluminium','Kupfer','Messing','Zink / Zamak','LDPE-Kunststoff','HDPE-Kunststoff','PET','Reifen','Blei / Batterien','Edelstahl','Kabel','Karton','Holzpaletten']},
-pt:{dir:'ltr',steps:['Quem é você','O item','Detalhes','Preço e fotos','Contato e envio'],next:'Avançar',back:'Voltar',stepOf:'Passo {n} de {m}',edit:'✎ Editar',lang:'🌐 Meu idioma',otherOpt:'Outro idioma…',other:'Escreva o seu idioma',titles:{sell:'Tem material, equipamento ou estoque para vender?',buy:'O que procura comprar?',both:'Compra e vende?'},sub:'Sucata para reciclar, equipamento usado, ou mercadoria nova e excedentes. 2 minutos, e voltamos com uma proposta.',
+pt:{dir:'ltr',lang:'🌐 Meu idioma',otherOpt:'Outro idioma…',other:'Escreva o seu idioma',titles:{sell:'Tem material, equipamento ou estoque para vender?',buy:'O que procura comprar?',both:'Compra e vende?'},sub:'Sucata para reciclar, equipamento usado, ou mercadoria nova e excedentes. 2 minutos, e voltamos com uma proposta.',
  role:'Sou:',roles:{sell:'Vendedor',buy:'Comprador',both:'Ambos'},who:'Contato',name:'Nome',biz:'Empresa',phone:'Telefone / WhatsApp',email:'E-mail',contactHint:'Telefone ou e-mail, basta um',
  sideQ:'Este item:',sides:{sell:'Eu vendo',buy:'Eu compro'},what:'O que é?',types:{waste:'♻ Sucata / resíduo',used:'🔁 Usado, funcionando',new:'✨ Novo / excedente'},item:'Item',del:'✕ Remover',
  nmW:'Qual material?',nmG:'Qual é o item?',phW:'ex.: cobre, papelão, baterias',phG:'ex.: embaladora, empilhadeira, torneiras',
  month:'Por mês (toneladas)',stock:'Disponível agora (toneladas)',bmonth:'Preciso por mês (toneladas)',bnow:'Preciso agora (toneladas)',units:'Quantas unidades?',bunits:'Quantas unidades precisa?',wt:'Peso aproximado',brand:'Marca e modelo',year:'Ano',cond:'Estado',conds:{works:'Funciona',fix:'Precisa de conserto',parts:'Para peças'},
  whereS:'Onde está?',whereB:'Onde precisa?',dir2:'Isto é:',dirs:{sell:'Para venda: recebemos',disposal:'Para descarte: pagamos',unknown:'Não tenho certeza'},
  priceS:'Preço pedido',priceD:'Quanto paga hoje pelo descarte?',priceB:'Preço máximo',unsure:'Não tenho certeza',per:{t:'por tonelada',kg:'por kg',lme:'% da LME',unit:'por unidade',all:'pelo total'},
+ softMiss:'💡 Preencher estes campos vai nos ajudar muito a vender ou comprar para você. Faltam {n} campos (marcados em vermelho).',fill:'Preencher',sendAny:'Enviar mesmo assim',
  photo:'📷 Fotos',photoAdd:'＋ Toque para adicionar ou tirar uma',rec:'recomendado',must:'obrigatório',more:'Mais detalhes (opcional)',pack:'Como está embalado?',haz:'Material perigoso?',yes:'Sim',no:'Não',cert:'Precisa de um certificado de reciclagem nosso?',
  analysis:'Análise / XRF (se tiver)',msds:'Ficha de segurança (FDS)',upload:'📎 Enviar arquivo',ctr:'Tamanho do contêiner (só grandes quantidades)',ctrT:'Toneladas por contêiner',notes:'Observação',
  add:'＋ Adicionar outro item',gen:'Mais alguma coisa que devemos saber?',send:'Enviar',sending:'Enviando…',errC:'Informe um telefone ou e-mail',errN:'Adicione pelo menos um item (o que é)',errP:'Um item usado / novo precisa de pelo menos uma foto:',
@@ -267,13 +251,14 @@ pt:{dir:'ltr',steps:['Quem é você','O item','Detalhes','Preço e fotos','Conta
  uploading:'Enviando arquivo…',uploaded:'enviadas',upFail:'O envio do arquivo falhou. Tente de novo.',wait:'Um momento, ainda estamos enviando arquivos…',fail:'O envio falhou. Tente de novo em instantes.',
  doneH:'✓ Enviado com sucesso',done2:'Recebemos seus dados. Estou cuidando pessoalmente para avançar o negócio e aviso assim que houver novidades. Matan',restored:'Recuperamos o que você preencheu antes (salvo só neste navegador).',startOver:'Recomeçar',
  mats:['Ferro (sucata)','Alumínio','Cobre','Latão','Zinco / Zamak','Plástico LDPE','Plástico HDPE','PET','Pneus','Chumbo / baterias','Aço inox','Cabos','Papelão','Paletes de madeira']},
-zh:{dir:'ltr',steps:['您是谁','物品','详细信息','价格和照片','联系方式并提交'],next:'下一步',back:'返回',stepOf:'第 {n} 步，共 {m} 步',edit:'✎ 编辑',lang:'🌐 我的语言',otherOpt:'其他语言…',other:'请输入您的语言',titles:{sell:'有材料、设备或库存要出售吗？',buy:'您想买什么？',both:'既买又卖？'},sub:'可回收废料、二手设备，或全新货物和库存积压。只需 2 分钟，我们会给您报价。',
+zh:{dir:'ltr',lang:'🌐 我的语言',otherOpt:'其他语言…',other:'请输入您的语言',titles:{sell:'有材料、设备或库存要出售吗？',buy:'您想买什么？',both:'既买又卖？'},sub:'可回收废料、二手设备，或全新货物和库存积压。只需 2 分钟，我们会给您报价。',
  role:'我是：',roles:{sell:'卖家',buy:'买家',both:'两者都是'},who:'联系方式',name:'姓名',biz:'公司名称',phone:'电话 / WhatsApp',email:'电子邮箱',contactHint:'电话或邮箱，填一个即可',
  sideQ:'此项：',sides:{sell:'我卖',buy:'我买'},what:'这是什么？',types:{waste:'♻ 废料 / 废品',used:'🔁 二手，可正常使用',new:'✨ 全新 / 库存积压'},item:'项目',del:'✕ 删除',
  nmW:'什么材料？',nmG:'什么物品？',phW:'例如：铜、纸板、电池',phG:'例如：包装机、叉车、水龙头',
  month:'每月（吨）',stock:'现有（吨）',bmonth:'每月需要（吨）',bnow:'现在需要（吨）',units:'多少件？',bunits:'需要多少件？',wt:'大约重量',brand:'品牌和型号',year:'年份',cond:'状况',conds:{works:'可用',fix:'需维修',parts:'拆件用'},
  whereS:'在哪里？',whereB:'需要送到哪里？',dir2:'这是：',dirs:{sell:'出售：我们收钱',disposal:'需要处理：我们付钱',unknown:'不确定'},
  priceS:'要价',priceD:'目前处理费每吨付多少？',priceB:'最高价格',unsure:'不确定',per:{t:'每吨',kg:'每公斤',lme:'LME 的 %',unit:'每件',all:'全部'},
+ softMiss:'💡 填写这些栏目会大大帮助我们为您出售或采购。还缺 {n} 项（红色标出）。',fill:'去填写',sendAny:'仍然提交',
  photo:'📷 照片',photoAdd:'＋ 点击添加或拍照',rec:'建议',must:'必填',more:'更多信息（选填）',pack:'如何包装？',haz:'危险品？',yes:'是',no:'否',cert:'需要我们开具回收证明吗？',
  analysis:'化验 / XRF（如有）',msds:'安全数据表（MSDS）',upload:'📎 上传文件',ctr:'集装箱尺寸（仅限大批量）',ctrT:'每个集装箱装多少吨',notes:'备注',
  add:'＋ 再加一项',gen:'还有什么需要我们知道的吗？',send:'提交',sending:'正在提交…',errC:'请填写电话或邮箱',errN:'请至少添加一项（是什么）',errP:'二手 / 全新物品至少需要一张照片：',
@@ -289,7 +274,7 @@ var METAL_RE = /ברזל|פלדה|נחושת|פליז|אלומיניום|אבץ|
 var ITS = ['waste', 'used', 'new'], CONDS = ['works', 'fix', 'parts'];
 function num(x){ var n = String(x || '').replace(/,/g, '.').match(/\d+(?:\.\d+)?/g); return n ? Math.max.apply(null, n.map(Number)) : 0; }
 function newItem(side){ return {side: side || 'sell', itemType: 'waste', name: '', month: '', stock: '', units: '', brand: '', year: '', cond: '', wt: '', where: '', dir: 'sell', price: '', unsure: false, per: '', cur: '', pack: '', haz: '', cert: '', ctr: '', ctrT: '', analysis: '', notes: '', open: false, files: {photos: [], analysisFiles: [], msdsFiles: []}}; }
-var st = {role: 'sell', c: {name: '', biz: '', phone: '', email: ''}, items: [], gen: '', msg: '', busy: 0, wantSend: 0, restored: false, done: false, sumOpen: false, step: 0, ci: 0};
+var st = {role: 'sell', c: {name: '', biz: '', phone: '', email: ''}, items: [], gen: '', msg: '', busy: 0, wantSend: 0, restored: false, done: false, sumOpen: false};
 function goods(x){ return x.itemType !== 'waste'; }
 function isBuy(x){ return st.role === 'buy' || (st.role === 'both' && x.side === 'buy'); }
 function bigQty(x){ return !goods(x) && Math.max(num(x.month), num(x.stock)) > 14; }
@@ -299,41 +284,33 @@ function units(x){ return goods(x) ? ['unit', 'all'] : isBuy(x) ? ['t', 'kg', 'l
 function chip(attr, val, cur, label, cls){ return '<button type="button" class="chip' + (cls ? ' ' + cls : '') + '" ' + attr + '="' + esc(val) + '" aria-pressed="' + (cur === val) + '">' + esc(label) + '</button>'; }
 function inp(i, f, label, v, extra){ return '<label data-f="' + f + '">' + esc(label) + '<input type="text" data-i="' + i + '" data-k="' + f + '" value="' + esc(v) + '"' + (extra || '') + '></label>'; }
 function fileBtn(i, k, label){ var n = st.items[i].files[k].length; return '<label class="fbtn">' + esc(label) + '<input type="file" data-up="' + i + '" data-uk="' + k + '" accept="image/*,application/pdf" multiple hidden></label><span class="up" data-upst="' + i + ':' + k + '">' + (n ? '✓ ' + n + ' ' + esc(t.uploaded) : '') + '</span>'; }
-/* The item fields, split over the three item steps (1: what, 2: details, 3: price and photos). Same fields as the one-page form. */
-function itemPart(x, i, part){
+function item(x, i){
   var w = !goods(x), b = isBuy(x), us = units(x);
   if (us.indexOf(x.per) < 0) x.per = us[0];
   if (!x.cur) x.cur = curDef();
-  var h = '<div data-item="' + i + '">';
-  if (st.items.length > 1) h += '<div class="ihead"><span>' + esc(t.item) + ' ' + (i + 1) + ' / ' + st.items.length + '</span>' + (part === 1 ? '<button type="button" data-del="' + i + '">' + esc(t.del) + '</button>' : '') + '</div>';
-  if (part === 1) {
-    if (st.role === 'both') h += '<div class="q">' + esc(t.sideQ) + '</div><div class="big">' + chip('data-side', 'sell', x.side, t.sides.sell) + chip('data-side', 'buy', x.side, t.sides.buy) + '</div>';
-    h += '<div class="q">' + esc(t.what) + '</div><div class="big">' + ITS.map(function(ty){ return chip('data-ty', ty, x.itemType, t.types[ty], 't-' + ty); }).join('') + '</div>';
-    h += '<label data-f="name">' + esc(w ? t.nmW : t.nmG) + '<input type="text" data-i="' + i + '" data-k="name" value="' + esc(x.name) + '" placeholder="' + esc(w ? t.phW : t.phG) + '"' + (w ? ' list="mats"' : '') + '></label>';
-  }
-  if (part === 2) {
-    if (w) h += '<div class="row2 st">' + inp(i, 'month', b ? t.bmonth : t.month, x.month, ' inputmode="decimal"') + inp(i, 'stock', b ? t.bnow : t.stock, x.stock, ' inputmode="decimal"') + '</div>';
-    else h += '<div class="row2 st">' + inp(i, 'units', b ? t.bunits : t.units, x.units, ' inputmode="numeric"') + inp(i, 'brand', t.brand, x.brand) + '</div>';
-    if (x.itemType === 'used') h += '<div class="row2 st">' + inp(i, 'year', t.year, x.year, ' inputmode="numeric"') + '<div><div class="q">' + esc(t.cond) + '</div><div class="chips">' + CONDS.map(function(c){ return chip('data-cond', c, x.cond, t.conds[c]); }).join('') + '</div></div></div>';
-    h += inp(i, 'where', b ? t.whereB : t.whereS, x.where);
-    if (w && !b) h += '<div class="q">' + esc(t.dir2) + '</div><div class="big">' + ['sell', 'disposal', 'unknown'].map(function(d){ return chip('data-dir', d, x.dir, t.dirs[d]); }).join('') + '</div>';
-  }
-  if (part === 3) {
-    var pl = b ? t.priceB : (w && x.dir === 'disposal' ? t.priceD : t.priceS);
-    if (w && !b && x.dir === 'unknown') h += '';
-    else if (x.unsure) h += '<div class="q">' + esc(pl) + ': ' + chip('data-unsure', '1', '1', t.unsure) + '</div>';
-    else h += '<div class="row2"><label data-f="price">' + esc(pl) + '<input type="text" data-i="' + i + '" data-k="price" inputmode="decimal" value="' + esc(x.price) + '"></label><div style="align-self:end">' + chip('data-unsure', '1', '', t.unsure) + '</div></div>' +
-      '<div class="chips">' + us.map(function(u){ return chip('data-per', u, x.per, t.per[u]); }).join('') + '</div>' +
-      (x.per === 'lme' ? '' : '<div class="chips">' + ['₪', '$', '€'].map(function(c){ return chip('data-cur', c, x.cur, c); }).join('') + '</div>');
-    h += '<label class="photo" data-f="photos">' + esc(t.photo) + ' · ' + (w ? esc(t.rec) : '<span class="req">' + esc(t.must) + '</span>') + '<br><b>' + esc(t.photoAdd) + '</b><input type="file" accept="image/*" multiple data-up="' + i + '" data-uk="photos" hidden></label>' +
-      '<div class="up" data-upst="' + i + ':photos"></div>' +
-      (x.files.photos.length ? '<div class="thumbs">' + x.files.photos.map(function(u, j){ return '<span class="th"><img src="' + esc(thumb(u)) + '" alt="📷" loading="lazy" referrerpolicy="no-referrer" onerror="this.removeAttribute(\'src\')"><button type="button" data-i="' + i + '" data-rm="' + j + '" aria-label="✕">✕</button></span>'; }).join('') + '</div>' : '');
-    // owner 14.12: "תשאיר את האפשרות לסמן בפסולת רק את הנושא של המחזור. כל השאר לא צריך": a waste seller gets only the recycling-certificate question
-    if (w && !b) h += '<div class="q">' + esc(t.cert) + '</div><div class="chips">' + chip('data-cert', 'yes', x.cert, t.yes) + chip('data-cert', 'no', x.cert, t.no) + '</div>';
-    h += '<button type="button" class="add" id="add">' + esc(t.add) + '</button>';
-  }
+  var h = '<div class="item" data-item="' + i + '"><h3><span>' + esc(t.item) + ' ' + (i + 1) + '</span>' + (st.items.length > 1 ? '<button type="button" data-del="' + i + '">' + esc(t.del) + '</button>' : '') + '</h3>';
+  if (st.role === 'both') h += '<div class="q">' + esc(t.sideQ) + '</div><div class="chips">' + chip('data-side', 'sell', x.side, t.sides.sell) + chip('data-side', 'buy', x.side, t.sides.buy) + '</div>';
+  h += '<div class="q">' + esc(t.what) + '</div><div class="chips">' + ITS.map(function(ty){ return chip('data-ty', ty, x.itemType, t.types[ty], 't-' + ty); }).join('') + '</div>';
+  h += '<label data-f="name">' + esc(w ? t.nmW : t.nmG) + '<input type="text" data-i="' + i + '" data-k="name" value="' + esc(x.name) + '" placeholder="' + esc(w ? t.phW : t.phG) + '"' + (w ? ' list="mats"' : '') + '></label>';
+  if (w) h += '<div class="row2 st">' + inp(i, 'month', b ? t.bmonth : t.month, x.month, ' inputmode="decimal"') + inp(i, 'stock', b ? t.bnow : t.stock, x.stock, ' inputmode="decimal"') + '</div>';
+  else h += '<div class="row2 st">' + inp(i, 'units', b ? t.bunits : t.units, x.units, ' inputmode="numeric"') + inp(i, 'brand', t.brand, x.brand) + '</div>';
+  if (x.itemType === 'used') h += '<div class="row2 st">' + inp(i, 'year', t.year, x.year, ' inputmode="numeric"') + '<div><div class="q">' + esc(t.cond) + '</div><div class="chips">' + CONDS.map(function(c){ return chip('data-cond', c, x.cond, t.conds[c]); }).join('') + '</div></div></div>';
+  h += inp(i, 'where', b ? t.whereB : t.whereS, x.where);
+  if (w && !b) h += '<div class="q">' + esc(t.dir2) + '</div><div class="chips">' + ['sell', 'disposal', 'unknown'].map(function(d){ return chip('data-dir', d, x.dir, t.dirs[d]); }).join('') + '</div>';
+  var pl = b ? t.priceB : (w && x.dir === 'disposal' ? t.priceD : t.priceS);
+  if (w && !b && x.dir === 'unknown') h += '';
+  else if (x.unsure) h += '<div class="q">' + esc(pl) + ': ' + chip('data-unsure', '1', '1', t.unsure) + '</div>';
+  else h += '<div class="row2"><label data-f="price">' + esc(pl) + '<input type="text" data-i="' + i + '" data-k="price" inputmode="decimal" value="' + esc(x.price) + '"></label><div style="align-self:end">' + chip('data-unsure', '1', '', t.unsure) + '</div></div>' +
+    '<div class="chips">' + us.map(function(u){ return chip('data-per', u, x.per, t.per[u]); }).join('') + '</div>' +
+    (x.per === 'lme' ? '' : '<div class="chips">' + ['₪', '$', '€'].map(function(c){ return chip('data-cur', c, x.cur, c); }).join('') + '</div>');
+  h += '<label class="photo" data-f="photos">' + esc(t.photo) + ' · ' + (w ? esc(t.rec) : '<span class="req">' + esc(t.must) + '</span>') + '<br><b>' + esc(t.photoAdd) + '</b><input type="file" accept="image/*" multiple data-up="' + i + '" data-uk="photos" hidden></label>' +
+    '<div class="up" data-upst="' + i + ':photos"></div>' +
+    (x.files.photos.length ? '<div class="thumbs">' + x.files.photos.map(function(u, j){ return '<span class="th"><img src="' + esc(thumb(u)) + '" alt="📷" loading="lazy" referrerpolicy="no-referrer" onerror="this.removeAttribute(\'src\')"><button type="button" data-i="' + i + '" data-rm="' + j + '" aria-label="✕">✕</button></span>'; }).join('') + '</div>' : '');
   x._vis = (showAn(x) ? 1 : 0) + (bigQty(x) ? 2 : 0);
-  return h + '</div>';
+  // owner 14.12: "תשאיר את האפשרות לסמן בפסולת רק את הנושא של המחזור. כל השאר לא צריך": no "more details" fold; a waste seller gets only the recycling-certificate question
+  if (w && !b) h += '<div class="q">' + esc(t.cert) + '</div><div class="chips">' + chip('data-cert', 'yes', x.cert, t.yes) + chip('data-cert', 'no', x.cert, t.no) + '</div>';
+  h += '</div>';
+  return h;
 }
 /* Drive links from the upload come back as a view URL; the thumbnail endpoint shows the picture. */
 function thumb(u){ var m = String(u).match(/[-\w]{25,}/); return m ? 'https://drive.google.com/thumbnail?id=' + m[0] + '&sz=w200' : u; }
@@ -343,8 +320,7 @@ function sumHtml(){
     var w = !goods(x), q = w ? [x.month ? x.month + ' ' + t.tW + ' ' + t.perM : '', x.stock ? x.stock + ' ' + t.tW + ' ' + t.now : ''].filter(Boolean).join(', ') : (x.units ? x.units + ' ' + t.unitsW : '');
     var pr = x.unsure || (w && !isBuy(x) && x.dir === 'unknown') ? t.noPrice : (x.price ? x.price + (x.per === 'lme' ? '' : ' ' + x.cur) + ' ' + t.per[x.per] : '');
     var d = [q, x.brand, x.itemType === 'used' && x.cond ? t.conds[x.cond] : '', w && !isBuy(x) && x.dir === 'disposal' ? t.dirs.disposal : '', pr, x.where ? '📍 ' + x.where : '', x.files.photos.length ? '📷 ' + x.files.photos.length : ''].filter(Boolean).join(' · ');
-    var i = st.items.indexOf(x);
-    return '<div class="mc" data-item="' + i + '"><span class="tag tg-' + x.itemType + '">' + esc(t.types[x.itemType]) + '</span><span class="tag">' + esc(isBuy(x) ? t.sumBuy : t.sumSell) + '</span><div class="t">' + esc(x.name) + '</div><div class="d">' + esc(d || '—') + '</div><div class="acts"><button type="button" data-edit="' + i + '">' + esc(t.edit) + '</button>' + (st.items.length > 1 ? '<button type="button" data-del="' + i + '">' + esc(t.del) + '</button>' : '') + '</div></div>'; }).join('')
+    return '<div class="mc"><span class="tag tg-' + x.itemType + '">' + esc(t.types[x.itemType]) + '</span><span class="tag">' + esc(isBuy(x) ? t.sumBuy : t.sumSell) + '</span><div class="t">' + esc(x.name) + '</div><div class="d">' + esc(d || '—') + '</div></div>'; }).join('')
     : '<div class="d" style="color:var(--mu);font-size:14px">' + esc(t.sumEmpty) + '</div>';
   var c = [st.c.biz, st.c.name, st.c.phone, st.c.email].filter(function(v){ return String(v).trim(); });
   if (c.length) h += '<div class="d" style="font-size:14px;color:var(--mu);margin-top:6px">👤 ' + esc(c.join(' · ')) + '</div>';
@@ -352,53 +328,37 @@ function sumHtml(){
 }
 function sumCount(){ return st.items.filter(function(x){ return x.name.trim(); }).length; }
 function drawSum(){ var b = document.getElementById('sumbody'), n = document.getElementById('sumn'); if (b) b.innerHTML = sumHtml(); if (n) n.textContent = sumCount(); }
-var NSTEP = 5;
 function render(){
   t = T[L]; document.documentElement.lang = L; document.documentElement.dir = t.dir; document.title = 'GREEN SYSTEM';
   if (st.done) { document.getElementById('app').innerHTML = '<div class="done"><b style="font-size:19px">' + esc(t.doneH) + '</b><p>' + esc(t.done2) + '</p></div>'; return; }
-  if (!st.items.length) st.items.push(newItem(st.role === 'buy' ? 'buy' : 'sell'));
-  if (st.ci >= st.items.length) st.ci = st.items.length - 1; if (st.ci < 0) st.ci = 0;
-  var c = st.c, S = st.step, x = st.items[st.ci];
-  var h = '<div class="wrap"><div class="form" style="border:0"><div class="fh" style="border-radius:16px"><div class="langrow"><span>' + esc(t.lang) + '</span><select id="lang" aria-label="language">' +
+  var c = st.c;
+  var h = '<div class="wrap"><div class="form"><div class="fh"><div class="langrow"><span>' + esc(t.lang) + '</span><select id="lang" aria-label="language">' +
     CODES.map(function(k){ return '<option value="' + k + '"' + (k === L && !OTHER ? ' selected' : '') + '>' + esc(NAMES[k]) + '</option>'; }).join('') + '<option value="other"' + (OTHER ? ' selected' : '') + '>' + esc(t.otherOpt) + '</option></select>' +
     (OTHER || st.otherOn ? '<input id="otherlang" enterkeyhint="done" value="' + esc(OTHER === '1' ? '' : OTHER) + '" placeholder="' + esc(T.en.other) + '" dir="auto"><button type="button" class="langok" id="langok" aria-label="OK">✓ OK</button>' +
       (st.otherOk && OTHER && OTHER !== '1' ? '<div class="langsaved" role="status">' + esc(LANG_OK.en + OTHER) + '. The form is in English.</div>' : '') : '') + '</div>' +
-    (S === 0 ? '<div class="hd"><h1>' + esc(t.titles[st.role]) + '</h1><p>' + esc(t.sub) + '</p></div>' : '') + '</div>' +
-    '<div class="wz"><div class="bar"><i style="width:' + Math.round((S + 1) / NSTEP * 100) + '%"></i></div>' +
-    '<div class="wzh"><span>' + esc(t.stepOf.replace('{n}', S + 1).replace('{m}', NSTEP)) + '</span><span>' + esc(t.steps[S]) + '</span></div>' +
-    '<div class="wzb"><h2>' + esc(S === 0 ? t.role.replace(/[:：]\s*$/, '') : S === 4 ? t.who : t.steps[S]) + '</h2>' +
-    (st.msg ? '<div class="errbox" id="fail">' + st.msg + '</div>' : '');
-  if (S === 0) h += (st.restored ? '<div class="tip">' + esc(t.restored) + ' <button type="button" class="chip" data-reset>' + esc(t.startOver) + '</button></div>' : '') +
-    '<div class="big">' + ['sell', 'buy', 'both'].map(function(r){ return chip('data-role', r, st.role, t.roles[r]); }).join('') + '</div>';
-  else if (S <= 3) h += itemPart(x, st.ci, S);
-  else h += '<div id="contactbox"><div class="row2 st"><label>' + esc(t.name) + '<input type="text" data-c="name" value="' + esc(c.name) + '" autocomplete="name"></label><label>' + esc(t.biz) + '<input type="text" data-c="biz" value="' + esc(c.biz) + '" autocomplete="organization"></label></div>' +
+    '<h1>' + esc(t.titles[st.role]) + '</h1><p>' + esc(t.sub) + '</p></div><div class="fb">' +
+    (st.restored ? '<div class="tip">' + esc(t.restored) + ' <button type="button" class="chip" data-reset>' + esc(t.startOver) + '</button></div>' : '') +
+    '<div class="q">' + esc(t.role) + '</div><div class="chips">' + ['sell', 'buy', 'both'].map(function(r){ return chip('data-role', r, st.role, t.roles[r]); }).join('') + '</div>' +
+    '<div class="sec">' + esc(t.who) + '</div><div id="contactbox"><div class="row2 st"><label>' + esc(t.name) + '<input type="text" data-c="name" value="' + esc(c.name) + '" autocomplete="name"></label><label>' + esc(t.biz) + '<input type="text" data-c="biz" value="' + esc(c.biz) + '" autocomplete="organization"></label></div>' +
     '<div class="row2 st"><label>' + esc(t.phone) + '<input type="tel" data-c="phone" inputmode="tel" dir="ltr" style="text-align:start" value="' + esc(c.phone) + '" autocomplete="tel"></label><label>' + esc(t.email) + '<input type="email" data-c="email" inputmode="email" dir="ltr" style="text-align:start" value="' + esc(c.email) + '" autocomplete="email"></label></div>' +
     '<div class="hint">' + esc(t.contactHint) + '</div></div>' +
+    st.items.map(item).join('') + '<button type="button" class="add" id="add">' + esc(t.add) + '</button>' +
     '<label>' + esc(t.gen) + '<textarea id="gen" rows="2">' + esc(st.gen) + '</textarea></label>' +
-    '<div class="sec">📋 ' + esc(t.sum) + ' (<span id="sumn">' + sumCount() + '</span>)</div><div class="sumbox" style="border:0;padding:6px 0"><div id="sumbody">' + sumHtml() + '</div></div>' +
-    '<button type="button" class="add" id="add">' + esc(t.add) + '</button>' +
-    '<div id="prog" role="status"></div>';
-  h += '</div><div class="nav">' + (S > 0 ? '<button type="button" class="back" data-nav="back">' + esc(t.back) + '</button>' : '<span></span>') +
-    (S < 4 ? '<button type="button" class="send" data-nav="next">' + esc(t.next) + '</button>' : '<button type="button" class="send" id="send">' + esc(t.send) + '</button>') + '</div></div></div></div>' +
+    '<div id="prog" role="status"></div>' + (st.msg ? '<div class="errbox" id="fail">' + st.msg + '</div>' : '') +
+    '<button type="button" class="send" id="send">' + esc(t.send) + '</button></div></div>' +
+    '<aside class="side" aria-label="' + esc(t.sum) + '"><details' + (st.sumOpen ? ' open' : '') + ' id="sumdet"><summary><span>📋 ' + esc(t.sum) + ' (<span id="sumn">' + sumCount() + '</span>)</span><span>▴</span></summary>' +
+    '<div class="sumbox"><h2>' + esc(t.sum) + '</h2><div id="sumbody">' + sumHtml() + '</div></div></details></aside></div>' +
     '<datalist id="mats">' + t.mats.map(function(m){ return '<option value="' + esc(m) + '">'; }).join('') + '</datalist>';
   document.getElementById('app').innerHTML = h;
+  var sd = document.getElementById('sumdet'); if (sd && window.matchMedia('(min-width:900px)').matches) sd.open = true;
   saveSoon();
-}
-function go(step, ci){ st.msg = ''; st.step = step; if (ci !== undefined) st.ci = ci; render(); window.scrollTo(0, 0); }
-function nav(d){
-  var S = st.step, x = st.items[st.ci];
-  if (d < 0) { if (S === 1 && st.ci > 0) return go(3, st.ci - 1); if (S === 4) return go(3, st.items.length - 1); return go(Math.max(0, S - 1)); }
-  if (S === 1 && !x.name.trim()) { st.msg = esc(t.errN); render(); var f = document.querySelector('[data-f="name"]'); if (f) { f.classList.add('bad'); var ip = f.querySelector('input'); if (ip) ip.focus(); } return; }
-  if (S === 3 && goods(x) && !isBuy(x) && !x.files.photos.length) { st.msg = esc(t.errP + ' ' + x.name); render(); var ph = document.querySelector('.photo'); if (ph) ph.scrollIntoView({block: 'center'}); return; }
-  if (S === 3 && st.ci < st.items.length - 1) return go(1, st.ci + 1);
-  go(Math.min(4, S + 1));
 }
 /* ---------- events ---------- */
 document.addEventListener('input', function(e){
   var el = e.target;
   if (el.id === 'gen') { st.gen = el.value; saveSoon(); return; }
   if (el.id === 'otherlang') { OTHER = el.value.trim() || '1'; if (st.otherOk) { st.otherOk = false; var ls = document.querySelector('.langsaved'); if (ls) ls.remove(); } saveSoon(); return; }
-  if (el.dataset.c) { st.c[el.dataset.c] = el.value; var cb = document.getElementById('contactbox'); if (cb) cb.classList.remove('bad'); drawSum(); saveSoon(); return; }
+  if (el.dataset.c) { st.c[el.dataset.c] = el.value; var cb = document.getElementById('contactbox'); if (cb) cb.classList.remove('bad'); var cl = el.closest('label'); if (cl) cl.classList.remove('bad'); drawSum(); saveSoon(); return; }
   if (el.dataset.k && el.dataset.i !== undefined) { var x = st.items[+el.dataset.i]; x[el.dataset.k] = el.value; var f = el.closest('[data-f]'); if (f) f.classList.remove('bad');
     drawSum(); saveSoon();
     /* the analysis / container questions follow the name and the quantity: redraw when they change visibility */
@@ -417,15 +377,13 @@ document.addEventListener('keydown', function(e){ if (e.target.id === 'otherlang
 document.addEventListener('click', function(e){
   if (e.target.id === 'langok') { applyOther(); return; }
   var b = e.target.closest('button'); if (!b || b.closest('#app') === null) return;
-  if (b.dataset.nav) { nav(b.dataset.nav === 'back' ? -1 : 1); return; }
-  if (b.id === 'add') { st.items.push(newItem(st.role === 'buy' ? 'buy' : 'sell')); go(1, st.items.length - 1); var li = document.querySelector('input[data-k="name"]'); if (li) li.focus({preventScroll: true}); return; }
-  if (b.dataset.edit !== undefined) { go(1, +b.dataset.edit); return; }
+  if (b.id === 'add') { st.items.push(newItem(st.role === 'buy' ? 'buy' : 'sell')); render(); var all = document.querySelectorAll('[data-item]'), li = all[all.length - 1].querySelector('input[data-k="name"]'); li.scrollIntoView({behavior: 'smooth', block: 'center'}); li.focus({preventScroll: true}); return; }
   if (b.id === 'send') { submit(); return; }
-  if (b.hasAttribute('data-reset')) { st = {role: 'sell', c: {name: '', biz: '', phone: '', email: ''}, items: [newItem('sell')], gen: '', msg: '', busy: 0, wantSend: 0, restored: false, done: false, step: 0, ci: 0}; try { localStorage.removeItem(DK); } catch (x) {} render(); return; }
+  if (b.hasAttribute('data-reset')) { st = {role: 'sell', c: {name: '', biz: '', phone: '', email: ''}, items: [newItem('sell')], gen: '', msg: '', busy: 0, wantSend: 0, restored: false, done: false}; try { localStorage.removeItem(DK); } catch (x) {} render(); return; }
   if (b.dataset.role) { st.role = b.dataset.role; st.items.forEach(function(x){ if (st.role !== 'both') x.side = st.role; }); render(); return; }
   if (b.dataset.act) { act(b.dataset.act); return; }
   var box = b.closest('[data-item]'); if (!box) return; var i = +box.dataset.item, x = st.items[i]; st.msg = '';
-  if (b.dataset.del !== undefined) { var di = +b.dataset.del; st.items.splice(di, 1); if (st.ci >= di && st.ci > 0) st.ci--; if (!st.items.length) { st.items.push(newItem(st.role === 'buy' ? 'buy' : 'sell')); st.step = 1; } render(); return; }
+  if (b.dataset.del !== undefined) { st.items.splice(+b.dataset.del, 1); render(); return; }
   if (b.dataset.side) x.side = b.dataset.side;
   if (b.dataset.ty) { x.itemType = b.dataset.ty; x.per = ''; }
   if (b.dataset.cond) x.cond = x.cond === b.dataset.cond ? '' : b.dataset.cond;
@@ -465,17 +423,30 @@ function prep(file, ok, bad){
 /* ---------- submit ---------- */
 function setProg(h){ var p = document.getElementById('prog'); if (p) p.innerHTML = h; }
 function fail(msg, el){ st.msg = esc(msg); render(); var f = el ? document.querySelector(el) : document.getElementById('fail'); if (f) f.scrollIntoView({behavior: 'smooth', block: 'center'}); }
-function act(a){ if (a === 'addphoto') { var p = document.querySelector('.photo'); st.msg = ''; render(); p = document.querySelector('[data-item="' + (st._np || 0) + '"] .photo'); if (p) p.scrollIntoView({behavior: 'smooth', block: 'center'}); } }
+function act(a){ if (a === 'force') { st.force = 1; setProg(''); submit(); return; } if (a === 'fill') { setProg(''); var bf = document.querySelector('.item .bad, #contactbox .bad, .bad'); if (bf) { bf.scrollIntoView({behavior: 'smooth', block: 'center'}); var fi = bf.querySelector('input'); if (fi) try { fi.focus({preventScroll: true}); } catch (e) {} } return; } if (a === 'addphoto') { var p = document.querySelector('.photo'); st.msg = ''; render(); p = document.querySelector('[data-item="' + (st._np || 0) + '"] .photo'); if (p) p.scrollIntoView({behavior: 'smooth', block: 'center'}); } }
+function softMiss(xs){ var out = [], q = function(sel){ var e = document.querySelector(sel); return e ? (e.closest('label') || e.closest('[data-f]') || e) : null; };
+  var nm = q('[data-c="name"]'); if (nm && !String(st.c.name).trim()) out.push(nm);
+  xs.forEach(function(x){ var i = st.items.indexOf(x), w = !goods(x), b = isBuy(x), f = function(k){ var e = q('[data-item="' + i + '"] [data-k="' + k + '"]'); if (e) out.push(e); };
+    if (w) { if (!x.month.trim() && !x.stock.trim()) { f('month'); f('stock'); } } else { if (!x.units.trim()) f('units'); if (!x.brand.trim()) f('brand'); }
+    if (x.itemType === 'used') { if (!x.year.trim()) f('year'); if (!x.cond) { var c = document.querySelector('[data-item="' + i + '"] [data-cond]'); if (c) out.push(c.parentNode); } }
+    if (!x.where.trim()) f('where');
+    if (!(w && !b && x.dir === 'unknown') && !x.unsure && !String(x.price).trim()) f('price'); });
+  return out.filter(Boolean); }
 function priceText(x, ui){ if (x.unsure || (!goods(x) && !isBuy(x) && x.dir === 'unknown') || !String(x.price).trim()) return ''; return String(x.price).trim() + (x.per === 'lme' ? '% LME' : ' ' + x.cur) + ' ' + ui.per[x.per]; }
 function submit(){
   st.msg = '';
   if (st.busy > 0) { st.wantSend = 1; setProg('<div class="tip">' + esc(t.wait) + ' (' + st.busy + ')</div>'); return; }
   var c = st.c;
-  if (!(String(c.phone).trim() || /@/.test(c.email))) { st.step = 4; fail(t.errC); var cb = document.getElementById('contactbox'); if (cb) { cb.classList.add('bad'); cb.scrollIntoView({behavior: 'smooth', block: 'center'}); } return; }
+  if (!(String(c.phone).trim() || /@/.test(c.email))) { fail(t.errC); var cb = document.getElementById('contactbox'); if (cb) { cb.classList.add('bad'); cb.scrollIntoView({behavior: 'smooth', block: 'center'}); } return; }
   var xs = st.items.filter(function(x){ return x.name.trim(); });
-  if (!xs.length) { st.step = 1; st.ci = 0; fail(t.errN); return; }
+  if (!xs.length) { fail(t.errN); return; }
   var np = xs.filter(function(x){ return goods(x) && !isBuy(x) && !x.files.photos.length; });
-  if (np.length) { st._np = st.items.indexOf(np[0]); st.step = 3; st.ci = st._np; fail(t.errP + ' ' + np.map(function(x){ return x.name; }).join(', ')); return; }
+  if (np.length) { st._np = st.items.indexOf(np[0]); fail(t.errP + ' ' + np.map(function(x){ return x.name; }).join(', ')); return; }
+  /* owner 15.12 (the earlier form had it): empty fields that help sell / buy are marked, with "complete" (jumps to the first one) or "send anyway" */
+  if (!st.force) { var miss = softMiss(xs); if (miss.length) { document.querySelectorAll('.bad').forEach(function(e){ e.classList.remove('bad'); }); miss.forEach(function(e){ e.classList.add('bad'); });
+    setProg('<div class="tip">' + esc(t.softMiss.replace('{n}', miss.length)) + '</div><div class="row2"><button type="button" class="send" data-act="fill">' + esc(t.fill) + '</button><button type="button" class="add" data-act="force">' + esc(t.sendAny) + '</button></div>');
+    var pg = document.getElementById('prog'); if (pg) pg.scrollIntoView({behavior: 'smooth', block: 'center'}); return; } }
+  st.force = 0;
   /* What the backend and the import read (unchanged since 14.12): seller items as materials[].fields; buyer items in "[buyer]";
      the item type / goods fields again in "[items]"; contact and role in "[contact]" / "[role]"; the customer's language in "[lang]". */
   var ui = T[bl()], sells = xs.filter(function(x){ return !isBuy(x); }), buys = xs.filter(isBuy);
@@ -503,7 +474,7 @@ function submit(){
     if (x.notes.trim()) f.notes = x.notes.trim(); f.photos = x.files.photos;
     return {id: x.id, name: x.name.trim(), removed: false, fields: f}; });
   var payload = {token: tok(), lang: bl(), materials: mats, notes: notes.slice(0, 2990)};
-  var btn = document.getElementById('send') || {}; btn.disabled = true; btn.textContent = t.sending;
+  var btn = document.getElementById('send'); btn.disabled = true; btn.textContent = t.sending;
   gsPost(payload).then(function(r){
     if (!r || !r.ok) throw 0;
     try { localStorage.removeItem(DK); } catch (x) {}
@@ -513,10 +484,10 @@ function submit(){
 /* ---------- draft in this browser only (14 days) ---------- */
 var DK = 'gs-form-v3-draft', SVT = 0;
 function saveSoon(){ clearTimeout(SVT); SVT = setTimeout(function(){ try { var any = st.c.name || st.c.biz || st.c.phone || st.c.email || st.items.some(function(x){ return x.name.trim(); }); if (!any) { localStorage.removeItem(DK); return; }
-  localStorage.setItem(DK, JSON.stringify({at: Date.now(), role: st.role, c: st.c, items: st.items, gen: st.gen, L: L, OTHER: OTHER, token: TOKEN, step: st.step, ci: st.ci})); } catch (e) {} }, 500); }
+  localStorage.setItem(DK, JSON.stringify({at: Date.now(), role: st.role, c: st.c, items: st.items, gen: st.gen, L: L, OTHER: OTHER, token: TOKEN})); } catch (e) {} }, 500); }
 (function restore(){ try { var d = JSON.parse(localStorage.getItem(DK) || 'null'); if (d && d.at && Date.now() - d.at < 14 * 864e5 && (d.token || '') === TOKEN && d.items && d.items.length) {
   st.role = d.role || 'sell'; st.c = d.c || st.c; st.items = d.items.map(function(x){ var n = newItem(x.side); Object.keys(n).forEach(function(k){ if (x[k] !== undefined) n[k] = x[k]; }); n.files = {photos: (x.files && x.files.photos) || [], analysisFiles: (x.files && x.files.analysisFiles) || [], msdsFiles: (x.files && x.files.msdsFiles) || []}; return n; });
-  st.gen = d.gen || ''; st.restored = true; st.step = Math.min(4, Math.max(0, +d.step || 0)); st.ci = Math.max(0, +d.ci || 0); if (d.L && !Q.get('lang') && T[d.L]) { L = d.L; OTHER = d.OTHER || ''; } } } catch (e) {} })();
+  st.gen = d.gen || ''; st.restored = true; if (d.L && !Q.get('lang') && T[d.L]) { L = d.L; OTHER = d.OTHER || ''; } } } catch (e) {} })();
 /* A personal link (?t=<token>): the materials we already know are loaded as the seller's items, as before. */
 function boot(){
   if (!st.items.length) st.items.push(newItem('sell'));
