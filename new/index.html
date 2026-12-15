@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="gt-build" content="2026-12-15T11:24:23Z">
+<meta name="gt-build" content="2026-12-15T12:17:35.949Z">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>GREEN SYSTEM</title>
 <style>
@@ -119,10 +119,40 @@ var ALIAS = {he:['עברית','hebrew','ivrit','hébreu','hebreo','иврит','
   zh:['chinese','中文','汉语','普通话','סינית','الصينية','китайский','chino','chinois','cinese','chinesisch','chinês','çince','mandarin']};
 var LANG_OK = {he:'✓ נשמר: נחזור אליכם ב', en:'✓ Saved: we will reply in '};
 function applyOther(){ var v = (OTHER === '1' ? '' : OTHER).trim().toLowerCase(); if (!v) return;
-  for (var k in ALIAS) if (ALIAS[k].indexOf(v) >= 0 || NAMES[k].toLowerCase() === v || k === v) { OTHER = ''; st.otherOn = false; L = k; render(); return; }
+  for (var k in ALIAS) if (ALIAS[k].indexOf(v) >= 0 || NAMES[k].toLowerCase() === v || k === v) { OTHER = ''; st.otherOn = false; L = k; rememberLang(); render(); return; }
   st.otherOk = true; render(); }
 var L = CODES.indexOf(Q.get('lang')) >= 0 ? Q.get('lang') : 'he', OTHER = '';
 if (!Q.get('lang') && /^new-seller-(he|en)$/.test(TOKEN)) L = TOKEN.slice(-2);
+/*GEO*/
+/* The visitor's language by country (owner 15.12: "מישהו נכנס לקישור הזה אתה מזהה מאיזה מדינה הוא מגיע ובוחר שהטופס יהיה לפי השפה שלו").
+   Country (ISO-2, from the Worker's GET /form/geo) -> language; only a language the form has (CODES) is used, so a language added to
+   CODES / T later (hi, ja, pl, ...) starts working for its countries by itself. Not supported or geo failed -> the browser's languages
+   -> Hebrew for Israel (or an Israeli time zone), English for everyone else. Pure, tested in test/form-geo.test.ts. */
+var GEO_LANG = (function(){ var m = {}, g = {
+  he: 'IL', ar: 'PS JO EG SA AE QA KW BH OM YE IQ SY LB LY TN DZ MA SD MR', ru: 'RU BY KZ KG TJ', uk: 'UA', tr: 'TR AZ', zh: 'CN TW HK MO SG',
+  es: 'ES MX AR CO CL PE VE EC GT CU BO DO HN PY SV NI CR PA UY PR GQ', fr: 'FR BE MC LU SN CI CM ML BF NE TD GN BJ TG CD CG GA MG HT',
+  de: 'DE AT CH LI', it: 'IT SM VA', pt: 'PT BR AO MZ CV GW ST', hi: 'IN', ja: 'JP', ko: 'KR', pl: 'PL', nl: 'NL SR', ro: 'RO MD', el: 'GR CY',
+  fa: 'IR AF', ur: 'PK', vi: 'VN', th: 'TH', id: 'ID', ms: 'MY', bn: 'BD', am: 'ET', hu: 'HU', cs: 'CZ', sk: 'SK', bg: 'BG', sr: 'RS',
+  hr: 'HR', sv: 'SE', da: 'DK', no: 'NO', fi: 'FI', ka: 'GE', hy: 'AM', uz: 'UZ', az: 'AZ' };
+  for (var k in g) g[k].split(' ').forEach(function(c){ if (!m[c]) m[c] = k; }); return m; })();
+function geoPick(country, navLangs, codes, tz){
+  var cc = String(country || '').toUpperCase(), has = function(x){ return codes.indexOf(x) >= 0; };
+  if (GEO_LANG[cc] && has(GEO_LANG[cc])) return GEO_LANG[cc];
+  for (var i = 0; i < (navLangs || []).length; i++) { var b = String(navLangs[i] || '').toLowerCase().split(/[-_]/)[0]; if (b === 'iw') b = 'he'; if (b && has(b)) return b; }
+  if (cc === 'IL' || (!cc && /^Asia\/(Jerusalem|Tel_Aviv)$/.test(tz || ''))) return has('he') ? 'he' : codes[0];
+  return has('en') ? 'en' : codes[0];
+}
+/*/GEO*/
+/* The language is fixed by ?lang=, an open-form token (new-seller-he/-en), a personal token's sheet row (boot below), the visitor's
+   own earlier pick (LK, set by the language switch) or a restored draft; only when none of these, the country decides (askGeo). */
+var LK = 'gs-form-lang', LANG_FIXED = !!Q.get('lang') && CODES.indexOf(Q.get('lang')) >= 0 || /^new-seller-(he|en)$/.test(TOKEN), LANG_PICKED = false;
+if (!LANG_FIXED) { try { var lk = localStorage.getItem(LK); if (lk && CODES.indexOf(lk) >= 0) { L = lk; LANG_PICKED = true; } } catch (e) {} }
+function rememberLang(){ try { localStorage.setItem(LK, L); } catch (e) {} }
+function askGeo(){ return new Promise(function(res){ var done = 0, fin = function(cc){ if (done) return; done = 1; var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    L = geoPick(cc, navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''], CODES, tz); res(); };
+  setTimeout(function(){ fin(''); }, 1500);
+  try { fetch(WK + '/form/geo', {credentials: 'omit', cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : {}; }).then(function(j){ fin(j && j.country); }, function(){ fin(''); }); } catch (e) { fin(''); } }); }
 var T = {
 he:{dir:'rtl',lang:'🌐 השפה שלי',otherOpt:'שפה אחרת…',other:'כתבו את השפה שלכם',titles:{sell:'יש לכם חומר, ציוד או מלאי למכור?',buy:'מה אתם מחפשים לקנות?',both:'קונים ומוכרים?'},sub:'פסולת למחזור, ציוד יד שנייה או סחורה חדשה ועודפי מלאי. 2 דקות, ונחזור אליכם עם הצעה.',
  role:'אני:',roles:{sell:'מוכר',buy:'קונה',both:'גם וגם'},who:'פרטי קשר',name:'שם',biz:'שם העסק',phone:'טלפון / וואטסאפ',email:'מייל',contactHint:'טלפון או מייל, אחד מהם מספיק',
@@ -391,7 +421,7 @@ document.addEventListener('input', function(e){
 document.addEventListener('toggle', function(e){ var d = e.target; if (d.dataset && d.dataset.det !== undefined) { var x = st.items[+d.dataset.det]; if (!x || x.open === d.open) return; x.open = d.open; saveSoon(); if (d.open && x._vis !== (showAn(x) ? 1 : 0) + (bigQty(x) ? 2 : 0)) render(); } if (d.id === 'sumdet') st.sumOpen = d.open; }, true);
 document.addEventListener('change', function(e){
   var el = e.target;
-  if (el.id === 'lang') { if (el.value === 'other') { OTHER = '1'; L = 'en'; st.otherOn = true; } else { OTHER = ''; st.otherOn = false; L = el.value; } render(); var o = document.getElementById('otherlang'); if (o) o.focus(); return; }
+  if (el.id === 'lang') { if (el.value === 'other') { OTHER = '1'; L = 'en'; st.otherOn = true; } else { OTHER = ''; st.otherOn = false; L = el.value; } rememberLang(); render(); var o = document.getElementById('otherlang'); if (o) o.focus(); return; }
   if (el.dataset.up !== undefined) { var x = st.items[+el.dataset.up], k = el.dataset.uk, stEl = document.querySelector('[data-upst="' + el.dataset.up + ':' + k + '"]');
     Array.prototype.forEach.call(el.files || [], function(file){ st.busy++; if (stEl) stEl.textContent = t.uploading; upQ.push(function(){ prep(file, function(name, mime, b64){ doUp(x, k, name, mime, b64, 0); }, function(){ st.busy--; upRun--; upMsg(x, k, t.upFail); upDone(); upPump(); }); }); });
     el.value = ''; upPump(); }
@@ -538,10 +568,12 @@ function saveSoon(){ clearTimeout(SVT); SVT = setTimeout(function(){ try { var a
   localStorage.setItem(DK, JSON.stringify({at: Date.now(), role: st.role, c: st.c, items: st.items, gen: st.gen, L: L, OTHER: OTHER, token: TOKEN, thumbs: THUMBS})); } catch (e) {} }, 500); }
 (function restore(){ try { var d = JSON.parse(localStorage.getItem(DK) || 'null'); if (d && d.at && Date.now() - d.at < 14 * 864e5 && (d.token || '') === TOKEN && d.items && d.items.length) {
   st.role = d.role || 'sell'; st.c = d.c || st.c; st.items = d.items.map(function(x){ var n = newItem(x.side); Object.keys(n).forEach(function(k){ if (x[k] !== undefined) n[k] = x[k]; }); n.files = {photos: (x.files && x.files.photos) || [], analysisFiles: (x.files && x.files.analysisFiles) || [], msdsFiles: (x.files && x.files.msdsFiles) || []}; return n; });
-  st.gen = d.gen || ''; st.restored = true; if (d.thumbs && typeof d.thumbs === 'object') THUMBS = d.thumbs; if (d.L && !Q.get('lang') && T[d.L]) { L = d.L; OTHER = d.OTHER || ''; } } } catch (e) {} })();
+  st.gen = d.gen || ''; st.restored = true; if (d.thumbs && typeof d.thumbs === 'object') THUMBS = d.thumbs; if (d.L && !Q.get('lang') && T[d.L]) { L = d.L; OTHER = d.OTHER || ''; LANG_PICKED = true; } } } catch (e) {} })();
 /* A personal link (?t=<token>): the materials we already know are loaded as the seller's items, as before. */
 function boot(){
   if (!st.items.length) st.items.push(newItem('sell'));
+  /* no flicker: the "Loading…" line stays until the language is known (geo answers in well under 1.5 s, or the fallback decides) */
+  if (!LANG_FIXED && !LANG_PICKED) { LANG_PICKED = true; askGeo().then(boot); return; }
   if (!TOKEN || st.restored) { render(); return; }
   fetch(EXEC + '?format=json&t=' + encodeURIComponent(TOKEN) + '&lang=' + bl(), {credentials: 'omit', redirect: 'follow'}).then(function(r){ return r.json(); }).then(function(r){
     if (r && r.ok) { if (!Q.get('lang') && !/^new-seller-(he|en)$/.test(TOKEN) && r.data.lang && T[r.data.lang]) L = r.data.lang;
