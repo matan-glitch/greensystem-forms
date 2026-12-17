@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="gt-build" content="2026-12-17T09:16:04.891Z">
+<meta name="gt-build" content="2026-12-17T10:31:30.228Z">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>GREEN SYSTEM</title>
 <style>
@@ -1163,13 +1163,21 @@ function boot(){
   if (!st.items.length) st.items.push(newItem('sell'));
   /* no flicker: the "Loading…" line stays until the language is known (geo answers in well under 1.5 s, or the fallback decides) */
   if (!LANG_FIXED && !LANG_PICKED) { LANG_PICKED = true; askGeo().then(boot); return; }
-  if (!TOKEN || st.restored) { render(); return; }
+  if (!TOKEN) { render(); return; }
   fetch(EXEC + '?format=json&t=' + encodeURIComponent(TOKEN) + '&lang=' + bl(), {credentials: 'omit', redirect: 'follow'}).then(function(r){ return r.json(); }).then(function(r){
     if (r && r.ok) { if (!Q.get('lang') && !/^new-seller-(he|en)$/.test(TOKEN) && r.data.lang && T[r.data.lang]) L = r.data.lang;
-      if (r.data.materials && r.data.materials.length) { st.role = 'sell'; var cp = String(r.data.contact || '').split(' | '); st.c.name = cp[0] || ''; st.c.phone = cp[1] || ''; st.c.email = r.data.email || ''; st.c.biz = (r.data.seller && r.data.seller !== 'GREEN SYSTEM') ? r.data.seller : '';
-        st.items = r.data.materials.map(function(m){ var x = newItem('sell'), p = m.prefill || {}; x.id = m.id; x.name = m.name || ''; if (ITS.indexOf(p.itemType) >= 0) x.itemType = p.itemType;
+      if (r.data.materials && r.data.materials.length) {
+        var mk = function(m){ var x = newItem('sell'), p = m.prefill || {}; x.id = m.id; x.name = m.name || ''; if (ITS.indexOf(p.itemType) >= 0) x.itemType = p.itemType;
           if (p.monthlyTons != null) x.month = String(p.monthlyTons); if (p.stockTons != null) x.stock = String(p.stockTons); if (p.pickup != null) x.where = String(p.pickup); if (p.price != null) x.price = String(p.price);
-          if (['sell', 'disposal', 'unknown'].indexOf(p.direction) >= 0) x.dir = p.direction; return x; }); } }
+          if (['sell', 'disposal', 'unknown'].indexOf(p.direction) >= 0) x.dir = p.direction; return x; };
+        if (st.restored) {
+          /* a saved draft in this browser: keep what was typed, add the materials we have since put on the list (owner 17.12: "בדפדפן זה עדיין לא שם") */
+          var have = {}; st.items.forEach(function(i){ have[String(i.name || '').trim().toLowerCase()] = 1; });
+          r.data.materials.forEach(function(m){ if (!have[String(m.name || '').trim().toLowerCase()]) st.items.push(mk(m)); });
+        } else {
+          st.role = 'sell'; var cp = String(r.data.contact || '').split(' | '); st.c.name = cp[0] || ''; st.c.phone = cp[1] || ''; st.c.email = r.data.email || ''; st.c.biz = (r.data.seller && r.data.seller !== 'GREEN SYSTEM') ? r.data.seller : '';
+          st.items = r.data.materials.map(mk);
+        } } }
     render(); }).catch(function(){ render(); });
 }
 boot();
