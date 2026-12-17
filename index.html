@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="gt-build" content="2026-12-15T18:11:14.980Z">
+<meta name="gt-build" content="2026-12-17T09:16:04.891Z">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>GREEN SYSTEM</title>
 <style>
@@ -1095,6 +1095,8 @@ function submit(){
   st.msg = '';
   if (st.busy > 0) { st.wantSend = 1; setProg('<div class="tip">' + esc(t.wait) + ' (' + st.busy + ')</div>'); return; }
   var c = st.c;
+  /* a full name at least (owner 16.12: "איש קשר וטלפון אמורים להספיק, לא חייב שם חברה, אבל לפחות שם מלא"): a company name, or two words in the name */
+  if (!(String(c.biz).trim() || String(c.name).trim().split(/\s+/).filter(Boolean).length >= 2)) { fail(L === 'he' ? 'נא למלא שם מלא (או שם חברה)' : 'Please enter your full name (or a company name)'); var nb = document.getElementById('contactbox'); if (nb) { nb.classList.add('bad'); nb.scrollIntoView({behavior: 'smooth', block: 'center'}); } return; }
   if (!(String(c.phone).trim() || /@/.test(c.email))) { fail(t.errC); var cb = document.getElementById('contactbox'); if (cb) { cb.classList.add('bad'); cb.scrollIntoView({behavior: 'smooth', block: 'center'}); } return; }
   var xs = st.items.filter(function(x){ return x.name.trim(); });
   if (!xs.length) { fail(t.errN); return; }
@@ -1164,7 +1166,7 @@ function boot(){
   if (!TOKEN || st.restored) { render(); return; }
   fetch(EXEC + '?format=json&t=' + encodeURIComponent(TOKEN) + '&lang=' + bl(), {credentials: 'omit', redirect: 'follow'}).then(function(r){ return r.json(); }).then(function(r){
     if (r && r.ok) { if (!Q.get('lang') && !/^new-seller-(he|en)$/.test(TOKEN) && r.data.lang && T[r.data.lang]) L = r.data.lang;
-      if (r.data.materials && r.data.materials.length) { st.role = 'sell'; st.c.name = r.data.contact || ''; st.c.biz = (r.data.seller && r.data.seller !== 'GREEN SYSTEM') ? r.data.seller : '';
+      if (r.data.materials && r.data.materials.length) { st.role = 'sell'; var cp = String(r.data.contact || '').split(' | '); st.c.name = cp[0] || ''; st.c.phone = cp[1] || ''; st.c.email = r.data.email || ''; st.c.biz = (r.data.seller && r.data.seller !== 'GREEN SYSTEM') ? r.data.seller : '';
         st.items = r.data.materials.map(function(m){ var x = newItem('sell'), p = m.prefill || {}; x.id = m.id; x.name = m.name || ''; if (ITS.indexOf(p.itemType) >= 0) x.itemType = p.itemType;
           if (p.monthlyTons != null) x.month = String(p.monthlyTons); if (p.stockTons != null) x.stock = String(p.stockTons); if (p.pickup != null) x.where = String(p.pickup); if (p.price != null) x.price = String(p.price);
           if (['sell', 'disposal', 'unknown'].indexOf(p.direction) >= 0) x.dir = p.direction; return x; }); } }
