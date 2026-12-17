@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="gt-build" content="2026-12-17T10:31:30.228Z">
+<meta name="gt-build" content="2026-12-17T12:38:41.193Z">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>GREEN SYSTEM</title>
 <style>
@@ -1166,6 +1166,12 @@ function boot(){
   if (!TOKEN) { render(); return; }
   fetch(EXEC + '?format=json&t=' + encodeURIComponent(TOKEN) + '&lang=' + bl(), {credentials: 'omit', redirect: 'follow'}).then(function(r){ return r.json(); }).then(function(r){
     if (r && r.ok) { if (!Q.get('lang') && !/^new-seller-(he|en)$/.test(TOKEN) && r.data.lang && T[r.data.lang]) L = r.data.lang;
+      /* personal link with no materials yet (a new customer, owner 17.12: Tal at Supersold): still fill the contact details we know, only into empty fields; the role stays his to choose */
+      if (!/^new-seller-(he|en)$/.test(TOKEN) && !(r.data.materials && r.data.materials.length)) {
+        var cp0 = String(r.data.contact || '').split(' | ');
+        if (!st.c.name) st.c.name = cp0[0] || ''; if (!st.c.phone) st.c.phone = cp0[1] || ''; if (!st.c.email) st.c.email = r.data.email || cp0[2] || '';
+        if (!st.c.biz && r.data.seller && r.data.seller !== 'GREEN SYSTEM') st.c.biz = r.data.seller;
+      }
       if (r.data.materials && r.data.materials.length) {
         var mk = function(m){ var x = newItem('sell'), p = m.prefill || {}; x.id = m.id; x.name = m.name || ''; if (ITS.indexOf(p.itemType) >= 0) x.itemType = p.itemType;
           if (p.monthlyTons != null) x.month = String(p.monthlyTons); if (p.stockTons != null) x.stock = String(p.stockTons); if (p.pickup != null) x.where = String(p.pickup); if (p.price != null) x.price = String(p.price);
